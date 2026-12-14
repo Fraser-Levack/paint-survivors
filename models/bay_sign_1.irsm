@@ -1,0 +1,10 @@
+// export-res: 60
+// Bay number sign "1" with a landing arrow, 2.4 m along Z, facing +X. Centred on the origin.
+board = cube(0.1, 1.2, 2.4)
+frame = difference(cube(0.16, 1.3, 2.5), cube(0.4, 1.14, 2.34))
+digit = group(move(0.1, 0, 0.5, cube(0.05, 0.8, 0.16)), move(0.1, -0.36, 0.5, cube(0.05, 0.14, 0.5)), move(0.1, 0.3, 0.62, cube(0.05, 0.14, 0.2)))
+arrow = group(move(0.1, 0.14, -0.5, cube(0.05, 0.5, 0.16)), intersection(move(0.1, -0.06, -0.5, rotateX(45, cube(0.05, 0.5, 0.5))), move(0.1, -0.26, -0.5, cube(0.2, 0.4, 1.0))))
+material(matte, paint(#10141B, board))
+material(plastic, paint(#59636F, frame))
+material(neon, paint(#FFC02E, digit))
+material(neon, paint(#2ED0FF, arrow))

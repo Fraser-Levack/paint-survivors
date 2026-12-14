@@ -1,0 +1,11 @@
+// export-res: 42
+// What the artists left behind: spray cans, one on its side, and a milk crate to stand on. Ground y = 0.
+crate = difference(move(0, 0.17, 0, cube(0.42, 0.34, 0.42)), group(move(0, 0.2, 0, cube(0.36, 0.3, 0.36)), move(0, 0.2, 0, cube(0.6, 0.1, 0.28)), move(0, 0.2, 0, cube(0.28, 0.1, 0.6))))
+canA = group(move(0.36, 0.11, 0.1, cylinder(0.045, 0.22)), move(-0.05, 0.15, 0.05, cylinder(0.045, 0.22)))
+canB = group(move(0.42, 0.11, -0.12, cylinder(0.045, 0.22)), move(0.3, 0.045, 0.42, rotateY(40, rotateZ(90, cylinder(0.045, 0.22)))))
+capsA = group(move(0.36, 0.25, 0.1, cylinder(0.035, 0.07)), move(-0.05, 0.29, 0.05, cylinder(0.035, 0.07)))
+capsB = group(move(0.42, 0.25, -0.12, cylinder(0.035, 0.07)), move(0.55, 0.03, 0.3, cylinder(0.035, 0.06)))
+material(plastic, paint(#2A6BB0, crate))
+material(plastic, paint(#C9CED6, canA, canB))
+material(plastic, paint(#1FB5A0, capsA))
+material(plastic, paint(#E23B6A, capsB))

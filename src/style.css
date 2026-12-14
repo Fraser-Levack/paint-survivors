@@ -1,0 +1,1663 @@
+/*
+ * The look: a wall taped off for painting. Flat colour butted against flat
+ * colour, hard edges, no outlines, gradients or shadows.
+ *
+ *   blue     painter's tape: the bare, unpainted ground of every screen
+ *   --you    the paint you picked (orange to begin with; see paintColor.js): your paint, your health, your share of the arena
+ *   purple   them, always: their paint, the health you've lost, losing the run
+ *   yellow   what to press, or what needs attention
+ *   cyan     XP, the colour of the gems
+ *
+ * A card's colour is its rarity (--rar, set from RARITIES in upgrades.js).
+ */
+:root {
+  --tape: #1436ff;
+  --tape-deep: #0a1c99;
+  --you: #ff6a13;
+  --you-deep: #d94f00; /* the same, for use on white */
+  --them: #7b2cd6;
+  --them-deep: #3d0f78;
+  --act: #ffd60a;
+  --xp: #3ff0ff;
+  /* Anybody's plus sign is tiny, and this game is full of them: Archivo is loaded
+     with only + × → in it (see index.html), and everything else is Anybody. */
+  --face: 'Archivo', 'Anybody', 'Arial Black', system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--tape);
+  color: #fff;
+  font: 600 16px/1.35 var(--face);
+  font-stretch: 100%;
+  user-select: none;
+}
+
+h1,
+h2,
+h3,
+p,
+dl,
+dd,
+ul {
+  margin: 0;
+  padding: 0;
+}
+ul {
+  list-style: none;
+}
+h1,
+h2,
+h3 {
+  font-weight: 900;
+  line-height: 1;
+}
+b {
+  font-weight: 900;
+}
+canvas {
+  display: block;
+}
+.hidden {
+  display: none !important;
+}
+.sr {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+/* ---------- Pictograms (src/icons.js) ---------- */
+.icon {
+  --paint: #fff;
+  display: block;
+  flex: none;
+  width: 1.5em;
+  height: 1.5em;
+  overflow: visible;
+}
+.icon .f {
+  fill: currentColor;
+}
+.icon .s {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 7;
+}
+.icon .pf {
+  fill: var(--paint);
+}
+.icon .ps {
+  fill: none;
+  stroke: var(--paint);
+  stroke-width: 7;
+}
+.icon .t {
+  stroke-width: 4;
+}
+.gun-icon {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* A power-up or gun, small: its icon on its rarity's colour. */
+.chip {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  background: var(--rar);
+  color: #000;
+}
+.chip .icon {
+  width: 72%;
+  height: 72%;
+}
+.chip.wide {
+  width: 92px;
+  padding: 3px;
+}
+
+/* Rank, as the tabs on a paint chip: black is painted, yellow is next. */
+.strip {
+  display: flex;
+  gap: 2px;
+}
+.strip i {
+  flex: 1;
+  padding: 4px 0 3px;
+  background: color-mix(in srgb, var(--rar) 45%, #fff);
+  color: #000;
+  font: 800 12px/1 var(--face);
+  text-align: center;
+}
+.strip i.on {
+  background: #000;
+  color: #fff;
+}
+.strip i.next {
+  background: var(--next, var(--act));
+}
+
+kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 8px;
+  background: #fff;
+  color: #000;
+  font: 900 15px/1 var(--face);
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  --fill: var(--act);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 16px 28px;
+  border: 0;
+  background: var(--fill);
+  color: #000;
+  font: 900 24px/1 var(--face);
+  font-stretch: 120%;
+  cursor: pointer;
+}
+.btn .icon {
+  --paint: var(--tape);
+  width: 1em;
+  height: 1em;
+}
+.btn.quiet {
+  --fill: #fff;
+  font-size: 17px;
+  font-stretch: 100%;
+}
+.btn:hover:enabled {
+  background: #000;
+  color: #fff;
+}
+.btn:hover:enabled .icon {
+  --paint: var(--you);
+}
+.btn[hidden] {
+  display: none;
+}
+:focus-visible {
+  outline: 4px solid #fff;
+  outline-offset: 4px;
+}
+
+/* ---------- Splash ---------- */
+#splash {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  overflow: hidden;
+  background: var(--tape);
+  /* The game's own orange, like its icon, whatever paint you play with. */
+  --you: #ff6a13;
+  --you-deep: #d94f00;
+  cursor: pointer;
+  transition: opacity 0.25s 0.4s;
+}
+#trail {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#trail .ball circle {
+  fill: var(--you);
+}
+#trail .ball .seam {
+  fill: none;
+  stroke: var(--you-deep);
+  stroke-width: 0.08;
+}
+#trail .ball .glint {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 0.16;
+  stroke-linecap: round;
+}
+#trail .burst {
+  fill: var(--you);
+}
+#trail .burst > g {
+  scale: 0;
+  rotate: -50deg;
+}
+#splash.ready .ball {
+  display: none;
+}
+#splash.ready .burst > g {
+  scale: 1;
+  rotate: 0deg;
+  transition: scale 0.4s cubic-bezier(0.2, 1.7, 0.4, 1), rotate 0.4s ease-out;
+}
+#splash.leaving .burst > g {
+  scale: 14;
+  transition: scale 0.5s cubic-bezier(0.6, 0, 0.8, 0.4);
+}
+#splash.leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The name: both words stretched to the same measure, like lettering painted to fill a lane. */
+.wordmark {
+  font-size: calc(var(--size) * 1);
+  line-height: 0.86;
+  letter-spacing: -0.02em;
+}
+.wordmark span {
+  display: block;
+}
+.wordmark span:first-child {
+  font-stretch: 150%;
+  font-size: 1.235em;
+  margin-left: -0.055em;
+}
+.wordmark span:last-child {
+  font-stretch: 92%;
+}
+#splash .wordmark {
+  --size: min(12.2vw, 25vh);
+  position: absolute;
+  top: 8vh;
+  left: 4.5vw;
+}
+#splash .foot {
+  position: absolute;
+  left: 4.5vw;
+  bottom: 5.5vh;
+  height: 72px;
+  display: flex;
+  align-items: center;
+}
+#splash-status {
+  font-size: 24px;
+  font-weight: 800;
+}
+#splash-status:empty {
+  display: none;
+}
+#splash-go {
+  padding: 22px 40px;
+  font-size: 32px;
+}
+
+/* ---------- HUD ---------- */
+#hud {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+body.no-hud #hud {
+  display: none;
+}
+#crosshair {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Everything on the HUD is a lane running in from the edge of the screen. */
+.lane {
+  display: flex;
+  height: 48px;
+}
+.cap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  font-size: 24px;
+  line-height: 1;
+  white-space: nowrap;
+}
+.cap .icon {
+  width: 28px;
+  height: 28px;
+}
+.meter {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  background: var(--tape-deep);
+}
+.meter > div {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 0;
+}
+
+#health {
+  position: absolute;
+  top: 20px;
+  left: 0;
+  width: min(330px, 27vw);
+}
+#health .cap {
+  background: #000;
+  color: var(--you);
+}
+/* Your coat of paint; what you've lost shows as their purple. */
+#health .meter {
+  background: var(--them);
+}
+#hp-fill {
+  background: var(--you);
+  transition: width 0.15s;
+}
+#hp-text {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  translate: 0 -50%;
+  font-size: 30px;
+  line-height: 1;
+  color: #000;
+}
+#health.low .cap {
+  background: var(--act);
+  color: #000;
+  animation: beat 0.6s steps(2, jump-none) infinite;
+}
+#health.low #hp-text {
+  color: #fff;
+}
+@keyframes beat {
+  to {
+    background: #000;
+    color: var(--act);
+  }
+}
+
+#xp {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% 0;
+  width: min(460px, 34vw);
+  height: 38px;
+}
+#xp .cap {
+  background: #000;
+  color: var(--xp);
+}
+#xp .cap .icon {
+  --paint: #000;
+  width: 22px;
+  height: 22px;
+}
+#xp-fill {
+  background: var(--xp);
+  transition: width 0.2s;
+}
+
+#run {
+  position: absolute;
+  top: 20px;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+#kills-lane {
+  background: var(--tape);
+}
+#kills-lane .icon {
+  --paint: var(--tape);
+}
+#timer {
+  min-width: 112px;
+  padding: 0 14px;
+  background: #fff;
+  color: #000;
+  font-size: 32px;
+  font-weight: 900;
+  line-height: 50px;
+  text-align: center;
+}
+/* Your build at a glance. */
+#tray {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 3px;
+  width: 216px;
+}
+#tray .chip {
+  width: 40px;
+  height: 40px;
+}
+#tray .chip .icon {
+  width: 30px;
+  height: 30px;
+  margin: 0 6px 4px 0;
+}
+#tray .chip b {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  min-width: 15px;
+  padding: 2px 2px 1px;
+  background: #000;
+  color: #fff;
+  font-size: 11px;
+  line-height: 1;
+  text-align: center;
+}
+
+#gun {
+  position: absolute;
+  left: 0;
+  bottom: 20px;
+}
+#gun .lane {
+  height: 84px;
+}
+#gun-pic {
+  width: 160px;
+  padding: 8px 10px;
+  background: var(--rar);
+}
+#ammo {
+  position: relative;
+  min-width: 176px;
+  padding: 10px 16px 0;
+  background: var(--tape);
+}
+#ammo-count {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  white-space: nowrap;
+}
+#ammo-cur {
+  font-size: 52px;
+  line-height: 1;
+}
+#ammo-max {
+  font-size: 16px;
+  font-weight: 800;
+}
+#ammo kbd {
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  font-size: 13px;
+  background: #000;
+  color: #fff;
+}
+#ammo.low {
+  background: var(--act);
+  color: #000;
+}
+#ammo.empty {
+  background: #fff;
+  color: #000;
+}
+#reload-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 10px;
+  background: var(--tape-deep);
+}
+#reload-fill {
+  height: 100%;
+  background: #fff;
+}
+#ammo.low #reload-fill,
+#ammo.empty #reload-fill {
+  background: var(--you);
+}
+#ammo.reloading #reload-fill {
+  background: var(--act);
+}
+#gun-name {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 7px 14px 6px;
+  background: #000;
+  font-size: 16px;
+  line-height: 1.1;
+}
+#gun-rank {
+  font-weight: 700;
+  color: var(--act);
+}
+#notes {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  margin-bottom: 6px;
+}
+.note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px 5px 10px;
+  background: var(--act);
+  color: #000;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.note .icon {
+  width: 20px;
+  height: 20px;
+}
+.note.synergy {
+  background: #fff;
+}
+
+#turf {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  translate: -50% 0;
+  display: flex;
+  width: min(600px, 42vw);
+  height: 38px;
+}
+#turf .cap {
+  font-size: 18px;
+}
+#turf .icon {
+  width: 24px;
+  height: 24px;
+}
+#turf-you {
+  background: var(--you);
+  color: #000;
+}
+#turf-them {
+  background: var(--them);
+}
+#turf .meter {
+  background: #fff;
+}
+#turf .meter > div {
+  transition: width 0.3s;
+}
+#turf-player {
+  background: var(--you);
+}
+#turf .meter #turf-enemy {
+  left: auto;
+  right: 0;
+  background: var(--them);
+}
+
+#ground-hint {
+  position: absolute;
+  bottom: 50px;
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px 6px 10px;
+  font-size: 16px;
+  font-weight: 800;
+  white-space: nowrap;
+  visibility: hidden;
+}
+#ground-hint.mine {
+  visibility: visible;
+  background: var(--you);
+  color: #000;
+}
+#ground-hint.theirs {
+  visibility: visible;
+  background: var(--them);
+}
+#ground-hint.water {
+  visibility: visible;
+  background: var(--tape);
+}
+
+#toast {
+  position: absolute;
+  top: 27%;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 24px;
+  background: var(--act);
+  color: #000;
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 1.1;
+  white-space: nowrap;
+  visibility: hidden;
+  translate: -50% 0;
+}
+#toast.synergy {
+  background: #fff;
+  font-size: 32px;
+}
+#toast.synergy .icon {
+  color: var(--tape);
+}
+#toast.fusion {
+  background: #ff3d8b;
+  font-size: 36px;
+}
+#toast.show {
+  animation: toast 1.7s linear;
+}
+/* Painted on from the left, and off again. */
+@keyframes toast {
+  0% { visibility: visible; clip-path: inset(0 100% 0 0); }
+  10% { clip-path: inset(0); }
+  88% { clip-path: inset(0); }
+  100% { visibility: visible; clip-path: inset(0 0 0 100%); }
+}
+
+#damage-vignette {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(ellipse at center, transparent 50%, rgba(123, 44, 214, 0.75) 100%);
+}
+#splats {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.screen-splat {
+  position: absolute;
+  opacity: 0.85;
+  /* The one place with shading: it's wet paint on your visor, not part of the interface. */
+  box-shadow: inset -8px -10px 0 rgba(0, 0, 0, 0.15), inset 6px 8px 0 rgba(255, 255, 255, 0.12);
+  animation: drip 2.6s ease-in forwards;
+}
+@keyframes drip {
+  0% { opacity: 0.9; }
+  60% { opacity: 0.75; }
+  100% { opacity: 0; margin-top: 60px; }
+}
+
+/* ---------- Level-up cards ---------- */
+#levelup {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  overflow-y: auto;
+  background: rgb(20 54 255 / 0.95);
+}
+#levelup::before,
+#levelup::after {
+  content: '';
+  margin: auto; /* centred, but still scrolls from the top when it doesn't fit */
+}
+#levelup header {
+  display: flex;
+  align-items: baseline;
+  gap: 24px;
+  width: min(100%, calc(var(--n, 3) * 290px - 20px));
+  margin: 0 auto 18px;
+}
+#levelup:has(.card:nth-child(4)) {
+  --n: 4;
+}
+#levelup h2 {
+  font-size: 60px;
+  font-stretch: 130%;
+  letter-spacing: -0.02em;
+}
+#levelup header p {
+  font-size: 18px;
+}
+#cards {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+}
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 270px;
+  padding: 0;
+  border: 0;
+  background: #fff;
+  color: #000;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.card .field {
+  position: relative;
+  display: grid;
+  place-items: end center;
+  height: 200px;
+  padding: 0 14px 18px;
+  background: var(--rar);
+}
+.card .field > .icon {
+  width: 132px;
+  height: 132px;
+}
+.card .field > .gun-icon {
+  position: relative;
+  height: 128px;
+}
+/* Yellow on gold doesn't show. */
+.card.legendary {
+  --next: #fff;
+}
+.card .num {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  background: #000;
+  color: #fff;
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 1;
+}
+.card .rarity {
+  position: absolute;
+  top: 13px;
+  right: 12px;
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: right;
+}
+.card .rarity b {
+  display: block;
+}
+.card .strip {
+  gap: 0;
+}
+.card .strip i {
+  padding: 7px 0 6px;
+  font-size: 14px;
+}
+.card .label {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  min-height: 178px;
+  padding: 16px 16px 18px;
+  font-size: 15px;
+}
+/* Under your pointer, the card's colour runs down over its label. */
+.card .label {
+  background: linear-gradient(var(--rar), var(--rar)) no-repeat top / 100% 0%;
+  transition: background-size 0.16s ease-out;
+}
+.card:hover .label,
+.card:focus-visible .label {
+  background-size: 100% 100%;
+}
+.card h3 {
+  font-size: 25px;
+  letter-spacing: -0.01em;
+}
+.card .change {
+  margin-top: auto;
+  font-size: 18px;
+  line-height: 1.2;
+}
+.card .specs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.card .specs li {
+  padding: 3px 7px;
+  background: #000;
+  color: #fff;
+  font-size: 13px;
+  line-height: 1.2;
+}
+.card .recipe {
+  font-weight: 800;
+}
+.card .loses {
+  font-weight: 800;
+  color: #c00022;
+}
+.card:hover .loses {
+  color: #000;
+}
+.card .foot {
+  margin-top: auto;
+  font-size: 13px;
+}
+.syn {
+  display: flex;
+  gap: 10px;
+  padding: 12px 14px;
+  background: #000;
+  color: #fff;
+  font-size: 14px;
+}
+.syn .icon {
+  width: 24px;
+  height: 24px;
+  color: var(--act);
+}
+.syn b {
+  color: var(--act);
+}
+.legend {
+  margin: 18px auto 0;
+  font-size: 15px;
+  text-align: center;
+}
+
+/* Just opened: the colour is still being painted on, and clicks don't count yet. */
+#cards.locked .card {
+  pointer-events: none;
+}
+#cards.locked .field {
+  background: linear-gradient(var(--rar), var(--rar)) no-repeat bottom / 100% 100%, color-mix(in srgb, var(--rar) 40%, #fff);
+  animation: paint-up var(--lock) linear;
+}
+#cards.locked .num {
+  visibility: hidden;
+}
+@keyframes paint-up {
+  from {
+    background-size: 100% 0%, auto;
+  }
+}
+
+/* ---------- Full-screen menus ---------- */
+#overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+}
+
+/* Map select: a lane per map. */
+#overlay.select {
+  display: flex;
+  flex-direction: column;
+}
+.select header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 18px 28px 14px;
+  background: var(--tape);
+  font-size: 20px;
+}
+.select .wordmark {
+  --size: 34px;
+}
+.maps {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+.map {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #000;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: flex-grow 0.25s ease-out;
+}
+.map:hover,
+.map:focus-visible {
+  flex-grow: 1.35;
+}
+.map:focus-visible {
+  outline-color: #000;
+  outline-offset: -8px;
+}
+.map.subway {
+  --lane: var(--act);
+}
+.map.pool {
+  --lane: var(--xp);
+}
+.map.hangar {
+  --lane: #4dff88;
+}
+.map .art {
+  flex: 1;
+  background: center / cover no-repeat;
+}
+.map .num {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  background: #000;
+  color: #fff;
+  font-size: 30px;
+  font-weight: 900;
+}
+.map .plate {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-content: start;
+  column-gap: 18px;
+  row-gap: 8px;
+  height: 232px;
+  padding: 22px 24px;
+  background: var(--lane);
+}
+.map .plate > .icon {
+  grid-row: 1 / 4;
+  width: 76px;
+  height: 76px;
+}
+.map .name {
+  font-size: clamp(24px, 2.5vw, 38px);
+  font-weight: 900;
+  line-height: 1;
+}
+.map .blurb {
+  max-width: 44ch;
+}
+.map .foe {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 900;
+}
+.map .foe .icon {
+  --paint: var(--lane);
+  width: 24px;
+  height: 24px;
+}
+.map:hover .plate {
+  background: #000;
+  color: #fff;
+}
+.map:hover .icon {
+  --paint: var(--lane);
+}
+
+/* Start screen: a taped-off sheet beside the live map. */
+#overlay.start {
+  overflow-y: auto;
+}
+.sheet {
+  display: flex;
+  flex-direction: column;
+  width: min(640px, 100%);
+  min-height: 100%;
+  background: var(--tape);
+}
+.sheet h1 {
+  padding: 5vh 40px 0;
+  font-size: 62px;
+  font-stretch: 112%;
+  letter-spacing: -0.02em;
+}
+.sheet .tagline {
+  padding: 12px 40px 0;
+  font-size: 19px;
+}
+.controls {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 12px 24px;
+  margin: auto 0;
+  padding: 24px 40px;
+  font-size: 18px;
+}
+.controls li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.controls .how {
+  display: flex;
+  gap: 3px;
+}
+.controls .icon {
+  --paint: var(--act);
+  width: 44px;
+  height: 44px;
+  margin-right: 4px;
+}
+/* Swatches, like a paint chart. The one you're using runs down into "your paint". */
+.paints {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0 6px;
+  margin: 0;
+  padding: 0 40px;
+  border: 0;
+}
+.paints legend {
+  padding: 0 0 10px;
+  font-size: 22px;
+  font-weight: 900;
+}
+.paints label {
+  position: relative;
+  height: 66px;
+  padding-bottom: 10px;
+  cursor: pointer;
+}
+.paints span {
+  display: flex;
+  align-items: flex-end;
+  height: 100%;
+  padding: 6px 10px;
+  background: var(--c);
+  color: #000;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1;
+}
+.paints input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.paints label:hover span {
+  background: #000;
+  color: var(--c);
+}
+.paints label:has(:checked) {
+  padding-bottom: 0;
+}
+.paints label:has(:checked) span {
+  background: var(--c);
+  color: #000;
+  font-weight: 900;
+}
+.paints label:has(:checked) span::before {
+  content: '';
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  width: 18px;
+  height: 9px;
+  border: solid #000;
+  border-width: 0 0 5px 5px;
+  rotate: -45deg;
+}
+.paints input:focus-visible + span {
+  outline: 4px solid #fff;
+}
+.rule {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 10px 40px;
+  font-size: 18px;
+}
+.rule .icon {
+  width: 44px;
+  height: 44px;
+}
+.rule.you {
+  background: var(--you);
+  color: #000;
+}
+.rule.them {
+  background: var(--them);
+}
+.rule.them .icon {
+  --paint: var(--act);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.sheet .actions {
+  padding: 28px 40px 5vh;
+}
+.sheet .go {
+  padding: 22px 48px;
+  font-size: 32px;
+}
+
+/* Pause and game over: the run, you, and your build, in three lanes. */
+#overlay.report {
+  display: grid;
+  grid-template-columns: minmax(330px, 1fr) minmax(330px, 1fr) minmax(420px, 1.5fr);
+  background: var(--tape-deep);
+}
+.report section {
+  min-height: 0;
+  padding: 5vh 32px;
+  overflow-y: auto;
+}
+.report h2 {
+  margin-bottom: 18px;
+  font-size: 30px;
+}
+.report .run {
+  display: flex;
+  flex-direction: column;
+  background: var(--tape);
+}
+.report h1 {
+  font-size: clamp(44px, 4.6vw, 76px);
+  letter-spacing: -0.02em;
+  font-stretch: 125%;
+}
+.over h1 {
+  font-stretch: 78%;
+}
+.run dl {
+  display: grid;
+  gap: 2.4vh;
+  margin: auto 0;
+  padding: 20px 0;
+}
+.run dl div {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  column-gap: 18px;
+  align-items: center;
+}
+.run dl .icon {
+  --paint: var(--tape);
+  grid-row: 1 / 3;
+  width: 56px;
+  height: 56px;
+}
+.run dd {
+  font-size: 42px;
+  font-weight: 900;
+  line-height: 0.95;
+  font-variant-numeric: tabular-nums;
+}
+.run dt {
+  font-size: 17px;
+}
+.run .actions {
+  flex-direction: column;
+}
+.run .btn {
+  justify-content: flex-start;
+}
+.run .go {
+  padding: 20px 24px;
+  font-size: 28px;
+}
+
+.you {
+  background: #fff;
+  color: #000;
+}
+.you .hp {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 46px;
+  margin-bottom: 10px;
+  padding: 0 12px;
+  background: var(--them);
+  color: #000;
+  isolation: isolate;
+}
+/* Over half gone: the figure moves onto the purple. */
+.you .hp.low {
+  justify-content: flex-end;
+  color: #fff;
+}
+.you .hp i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: -1;
+  background: var(--you);
+}
+.you .hp b {
+  font-size: 22px;
+}
+.you dl div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0.85vh 12px;
+}
+.you dl div:nth-child(odd) {
+  background: #e6eaff;
+}
+.you dl .icon {
+  --paint: var(--you-deep);
+  width: 30px;
+  height: 30px;
+}
+.you dt {
+  flex: 1;
+}
+.you dd {
+  font-size: 20px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+/* Painted: your build has changed this one. */
+.you .up dd,
+.you .down dd {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 2px 8px;
+  background: var(--you);
+}
+.you .down dd {
+  background: var(--them);
+  color: #fff;
+}
+.you .up dd::after,
+.you .down dd::after {
+  content: '';
+  width: 11px;
+  height: 10px;
+  background: currentColor;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.you .down dd::after {
+  rotate: 180deg;
+}
+
+.held {
+  display: flex;
+  background: #fff;
+  color: #000;
+}
+.held .pic {
+  width: 190px;
+  height: 108px;
+  padding: 10px 12px;
+  background: var(--rar);
+}
+.held .what {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 0 0 16px;
+}
+.held b {
+  font-size: 22px;
+  line-height: 1.05;
+}
+.held .strip {
+  margin: auto 0 0 -16px;
+}
+.ups {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+.ups li {
+  display: flex;
+  background: #fff;
+  color: #000;
+}
+.ups .chip {
+  width: 66px;
+  height: auto;
+  min-height: 66px;
+}
+.ups .chip .icon {
+  width: 50px;
+  height: 50px;
+}
+.ups li > div {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 7px 0 0 10px;
+}
+.ups b {
+  line-height: 1.1;
+}
+.ups small {
+  margin-bottom: 5px;
+  font-size: 13px;
+  line-height: 1.2;
+}
+.ups .strip {
+  gap: 1px;
+  margin: auto 0 0 -10px;
+}
+.ups .strip i {
+  padding: 3px 0 2px;
+  font-size: 10px;
+}
+.build .none {
+  margin-top: 16px;
+}
+.build h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 26px 0 10px;
+  font-size: 20px;
+}
+.build h3 .icon {
+  --paint: #fff;
+  color: var(--act);
+  width: 24px;
+  height: 24px;
+}
+.combos {
+  display: grid;
+  gap: 6px;
+  font-size: 15px;
+}
+.combos li {
+  display: flex;
+  align-items: center;
+}
+.combos p {
+  padding-left: 14px;
+}
+
+/* Game over: you've been painted over. */
+#overlay.over {
+  background: var(--them-deep);
+  animation: pour 0.45s ease-in;
+}
+.over .run {
+  background: var(--them);
+}
+.over .run dl .icon {
+  --paint: var(--them);
+}
+@keyframes pour {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+/* The buttons fill with paint, and work once they're full (see Hud.showGameOver). */
+.over .btn:disabled {
+  background: linear-gradient(var(--fill), var(--fill)) no-repeat left / 100% 100%, #b98cf0;
+  animation: fill-in var(--lock) linear;
+  cursor: default;
+}
+@keyframes fill-in {
+  from {
+    background-size: 0% 100%, auto;
+  }
+}
+
+/* ---------- Smaller windows ---------- */
+@media (max-height: 760px) {
+  #levelup {
+    padding-block: 10px;
+  }
+  #levelup header {
+    margin-bottom: 10px;
+  }
+  #levelup h2 {
+    font-size: 40px;
+  }
+  .card .label {
+    padding-block: 12px;
+    font-size: 14px;
+  }
+  .card .field {
+    height: 160px;
+  }
+  .card .field > .icon {
+    width: 104px;
+    height: 104px;
+  }
+  .card .field > .gun-icon {
+    height: 100px;
+  }
+  .legend {
+    display: none;
+  }
+  .map .plate {
+    height: 210px;
+    padding: 16px 20px;
+  }
+  .sheet h1 {
+    font-size: 48px;
+  }
+  .controls {
+    gap: 8px 24px;
+  }
+  .sheet .actions {
+    padding-block: 18px;
+  }
+}
+@media (max-width: 1180px) {
+  #cards {
+    gap: 12px;
+  }
+  .card {
+    width: auto;
+    flex: 1 1 0;
+    max-width: 270px;
+  }
+  .map .plate {
+    display: flex;
+    flex-direction: column;
+    height: 300px;
+  }
+  .map .plate > .icon {
+    width: 48px;
+    height: 48px;
+  }
+  #gun-pic {
+    width: 116px;
+  }
+  #ammo {
+    min-width: 150px;
+  }
+  #overlay.report {
+    grid-template-columns: 1fr 1fr;
+    grid-auto-rows: max-content;
+    overflow-y: auto;
+  }
+  .report .build {
+    grid-column: 1 / -1;
+  }
+  .report section {
+    overflow: visible;
+  }
+}
+@media (max-width: 760px) {
+  #cards {
+    flex-direction: column;
+    align-items: center;
+  }
+  .card {
+    width: 100%;
+    max-width: 420px;
+  }
+  .select header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .maps {
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  .map {
+    flex: none;
+  }
+  .map .art {
+    flex: none;
+    height: 140px;
+  }
+  .map .plate {
+    height: auto;
+  }
+  #overlay.report {
+    display: block;
+    overflow-y: auto;
+  }
+  .controls {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Big screens: the same layouts, larger ---------- */
+@media (min-width: 1700px) and (min-height: 940px) {
+  #hud,
+  #levelup,
+  #overlay {
+    zoom: 1.25;
+  }
+  .report h1 {
+    font-size: 66px;
+  }
+}
+@media (min-width: 2400px) and (min-height: 1300px) {
+  #hud,
+  #levelup,
+  #overlay {
+    zoom: 1.7;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+  #splash.leaving .burst > g {
+    scale: 1;
+  }
+  #overlay.over,
+  #health.low .cap {
+    animation: none;
+  }
+  #toast.show {
+    animation: toast-still 1.7s steps(1);
+  }
+  @keyframes toast-still {
+    0%, 99% { visibility: visible; }
+  }
+}
+
+/* ---------- Dev console (` during a run) ---------- */
+#devconsole {
+  position: fixed;
+  left: 50%;
+  top: 16px;
+  translate: -50% 0;
+  width: min(900px, calc(100vw - 32px));
+  z-index: 50;
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  background: var(--tape);
+  color: #fff;
+  font: 13px/1.4 ui-monospace, Consolas, monospace;
+}
+#devconsole.on {
+  display: flex;
+}
+#devconsole .dc-head {
+  display: flex;
+  justify-content: space-between;
+}
+#devconsole .dc-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+#devconsole button {
+  padding: 5px 9px;
+  border: 0;
+  background: var(--rar, #fff);
+  color: #000;
+  font: inherit;
+  cursor: pointer;
+}
+#devconsole button:hover {
+  background: #000;
+  color: #fff;
+}
+#devconsole button.on {
+  background: var(--act);
+}
+#devconsole .dc-log {
+  height: 160px;
+  padding: 6px 8px;
+  overflow-y: auto;
+  background: #000;
+  white-space: pre-wrap;
+}
+#devconsole .dc-log .cmd {
+  color: var(--xp);
+}
+#devconsole .dc-log .ok {
+  color: #4dff88;
+}
+#devconsole .dc-log .err {
+  color: var(--act);
+}
+#devconsole .dc-input {
+  padding: 8px 9px;
+  border: 0;
+  outline: none;
+  background: #fff;
+  color: #000;
+  font: inherit;
+}

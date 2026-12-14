@@ -1,0 +1,10 @@
+// export-res: 64
+// Potted plant for the lobby: a tall pot with a bushy top. Ground y = 0.
+pot = move(0, 0.3, 0, cone(0.24, 0.3, 0.6))
+soil = move(0, 0.58, 0, cylinder(0.27, 0.04))
+stem = move(0, 0.85, 0, cylinder(0.04, 0.6))
+leaves = smooth_union(0.15, smooth_union(0.15, move(0, 1.25, 0, scale(1, 0.8, 1, sphere(0.42))), move(0.25, 1.05, 0.1, sphere(0.28))), smooth_union(0.15, move(-0.2, 1.1, -0.15, sphere(0.3)), move(0.05, 1.5, -0.1, sphere(0.25))))
+material(plastic, paint(#C8915A, pot))
+material(matte, paint(#4A3424, soil))
+material(matte, paint(#3D6B2E, stem))
+material(matte, paint(#4E9A3E, leaves))

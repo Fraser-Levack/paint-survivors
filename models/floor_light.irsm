@@ -1,0 +1,6 @@
+// export-res: 20
+// Landing light set into the floor beside a channel. Ground y = 0.
+bezel = move(0, 0.025, 0, cylinder(0.17, 0.05))
+lens = move(0, 0.045, 0, cylinder(0.12, 0.05))
+material(plastic, paint(#39414D, bezel))
+material(neon, paint(#FFC02E, lens))

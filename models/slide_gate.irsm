@@ -1,0 +1,16 @@
+// export-res: 72
+// Launch gate over the slide's mouth: a yellow hoop with a grab bar and a green light. Riders go out along +X. Platform at y = 0.
+hoop = intersection(move(0, 0.9, 0, rotateZ(90, torus(0.92, 0.09))), move(0, 1.9, 0, cube(1, 2, 3)))
+legs = group(move(0, 0.45, 0.92, cylinder(0.09, 0.9)), move(0, 0.45, -0.92, cylinder(0.09, 0.9)))
+bar = move(0.02, 1.35, 0, rotateX(90, cylinder(0.035, 1.6)))
+hangers = group(move(0.01, 1.5, 0.45, cylinder(0.028, 0.4)), move(0.01, 1.5, -0.45, cylinder(0.028, 0.4)))
+lampBox = move(-0.04, 1.95, 0, group(cube(0.2, 0.24, 0.46), move(0, 0, 0.23, rotateZ(90, cylinder(0.12, 0.2))), move(0, 0, -0.23, rotateZ(90, cylinder(0.12, 0.2)))))
+go = move(-0.15, 1.95, -0.17, rotateZ(90, cylinder(0.085, 0.05)))
+stop = move(-0.15, 1.95, 0.17, rotateZ(90, cylinder(0.085, 0.05)))
+cheeks = group(move(0.0, 0.42, 0.8, rotateX(90, cylinder(0.42, 0.08))), move(0.0, 0.42, -0.8, rotateX(90, cylinder(0.42, 0.08))))
+material(plastic, paint(#F6B52A, hoop, legs))
+material(plastic, paint(#C9D1D8, bar, hangers))
+material(plastic, paint(#17324A, lampBox))
+material(neon, paint(#49F07C, go))
+material(plastic, paint(#7A2020, stop))
+material(plastic, paint(#1B86A8, cheeks))

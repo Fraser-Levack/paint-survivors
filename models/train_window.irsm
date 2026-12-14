@@ -1,0 +1,46 @@
+// export-res: 42
+// Subway car window bay, 2.5 m long. The car runs along X; Z is across it.
+// Units are metres. The floor top is at y = 0 (platform height), and the outer body is 3.4 m wide.
+// Open windows (you can shoot through them) and a bench seat along each wall.
+L = 2.5
+HW = 1.7
+T = 0.18
+H = 2.45
+floor = move(0, -0.125, 0, cube(L, 0.25, 2 * HW))
+skirt = move(0, -0.55, 0, cube(L, 0.6, 2.9))
+roofSlab = move(0, 2.55, 0, cube(L, 0.2, 2 * HW))
+roofArc = intersection(move(0, 2.45, 0, scale(1, 0.26, 1, rotateZ(90, cylinder(HW, L)))), move(0, 2.8, 0, cube(L, 0.7, 2 * HW)))
+roof = union(roofSlab, roofArc)
+lowL = move(0, 0.275, HW - T / 2, cube(L, 0.55, T))
+lowR = move(0, 0.275, -(HW - T / 2), cube(L, 0.55, T))
+// The stripe stands slightly proud of the body, so its edges are real creases and don't alias.
+bandL = move(0, 0.675, HW - T / 2, cube(L, 0.25, T + 0.12))
+bandR = move(0, 0.675, -(HW - T / 2), cube(L, 0.25, T + 0.12))
+upL = move(0, 1.625, HW - T / 2, cube(L, 1.65, T))
+upR = move(0, 1.625, -(HW - T / 2), cube(L, 1.65, T))
+hole = move(0, 1.4, 0, cube(1.6, 1.0, 2 * HW + 0.4))
+upper = difference(group(upL, upR), hole)
+// Bench seats with a dark base and backrest.
+seatL = move(0, 0.38, 1.3, cube(2.2, 0.16, 0.48))
+seatR = move(0, 0.38, -1.3, cube(2.2, 0.16, 0.48))
+baseL = move(0, 0.19, 1.38, cube(2.1, 0.38, 0.3))
+baseR = move(0, 0.19, -1.38, cube(2.1, 0.38, 0.3))
+backL = move(0, 0.7, 1.46, cube(2.2, 0.5, 0.16))
+backR = move(0, 0.7, -1.46, cube(2.2, 0.5, 0.16))
+// Light strip and ad panels above the windows.
+lamp = move(0, 2.37, 0, cube(2.2, 0.18, 0.34))
+adL = move(0, 2.13, 1.44, cube(1.6, 0.32, 0.2))
+adR = move(0, 2.13, -1.44, cube(1.6, 0.32, 0.2))
+// Horizontal grab rails, hung from the ceiling.
+railL = move(0, 1.95, 0.8, rotateZ(90, cylinder(0.06, L)))
+railR = move(0, 1.95, -0.8, rotateZ(90, cylinder(0.06, L)))
+
+material(plastic, paint(#C9CED6, upper, lowL, lowR, roof))
+material(plastic, paint(#2F6DB5, bandL, bandR))
+material(matte, paint(#4A4E55, floor))
+material(matte, paint(#22252A, skirt, baseL, baseR))
+material(plastic, paint(#2C5E9E, seatL, seatR, backL, backR))
+material(neon, paint(#F4F7FF, lamp))
+material(plastic, paint(#E8D36A, adL))
+material(plastic, paint(#E07AA8, adR))
+material(plastic, paint(#C4CAD2, railL, railR))

@@ -1,0 +1,47 @@
+// export-res: 420
+// "Wet Edge": a katana with a paint-soaked edge. Blade along +X, units are 10 cm.
+// The guard (tsuba) is at x 0.1; the blade runs to the tip at x ~15.3; the
+// handle (tsuka) runs back to x -5.7. The blade curves up gently (sori):
+// it is a band of a huge ring centred above it.
+
+// --- Blade: a slice of a ring (radius ~120) so it curves, cut to length.
+ringOuter = move(0.4, 120, 0, rotateX(90, cylinder(120.35, 0.16)))
+ringInner = move(0.4, 120, 0, rotateX(90, cylinder(119.65, 0.4)))
+band = difference(ringOuter, ringInner)
+bladeRaw = intersection(band, move(7.9, 0.5, 0, cube(15, 4, 1)))
+// Kissaki: the tip, cut at an angle from the edge up to the spine.
+blade = difference(bladeRaw, move(15.6, 0.2, 0, rotateZ(32, cube(2.4, 1.2, 1))))
+// The wet edge (hamon line in paint) and the blood groove (bo-hi) along the spine.
+edgeBand = difference(move(0.4, 120, 0, rotateX(90, cylinder(120.36, 0.18))), move(0.4, 120, 0, rotateX(90, cylinder(120.12, 0.5))))
+edge = intersection(edgeBand, intersection(scale(1, 1, 1.1, blade), move(7.9, 0.5, 0, cube(15, 4, 1))))
+grooveBand = difference(move(0.4, 120, 0, rotateX(90, cylinder(119.86, 1))), move(0.4, 120, 0, rotateX(90, cylinder(119.76, 1))))
+groove = intersection(grooveBand, move(5.5, 0.3, 0, cube(9, 4, 0.16)))
+drips = group(move(4.2, -0.42, 0.04, scale(0.7, 1.6, 0.5, sphere(0.09))), move(7.6, -0.2, -0.04, scale(0.7, 1.9, 0.5, sphere(0.08))), move(11.1, 0.15, 0.04, scale(0.7, 1.5, 0.5, sphere(0.07))))
+
+// --- Habaki collar, seppa washers and the oval tsuba guard.
+habaki = move(0.55, 0.0, 0, cube(0.45, 0.82, 0.26))
+seppa = group(move(0.27, 0, 0, rotateZ(90, cylinder(0.5, 0.05))), move(-0.07, 0, 0, rotateZ(90, cylinder(0.5, 0.05))))
+tsubaDisk = scale(1, 1, 0.8, move(0.1, 0, 0, rotateZ(90, cylinder(0.95, 0.16))))
+tsubaHoles = group(move(0.1, 0.55, 0, rotateZ(90, cylinder(0.14, 0.4))), move(0.1, -0.55, 0, rotateZ(90, cylinder(0.14, 0.4))))
+tsuba = difference(tsubaDisk, tsubaHoles)
+tsubaRim = scale(1, 1, 0.8, move(0.1, 0, 0, rotateZ(90, torus(0.92, 0.06))))
+
+// --- Handle: a ray-skin core with a diamond cord wrap, gold ornaments, end cap.
+handleCore = smooth_intersection(0.08, move(-2.85, 0, 0, cube(5.6, 0.62, 0.46)), move(-2.85, 0, 0, scale(1, 1, 0.8, rotateZ(90, cylinder(0.36, 5.8)))))
+// Diamond windows in the cord wrap show the ray skin underneath (on the sides and top/bottom).
+wrapPattern = intersection(repeat(0.62, 0, 0, group(rotateZ(45, cube(0.34, 0.34, 2)), rotateX(90, rotateZ(45, cube(0.34, 0.34, 2))))), move(-2.9, 0, 0, cube(5.2, 2, 2)))
+wrapClip = intersection(difference(scale(1, 1.1, 1.12, handleCore), wrapPattern), move(-2.9, 0, 0, cube(5.2, 2, 2)))
+menuki = group(move(-2.2, 0, 0.27, scale(1.4, 0.6, 0.4, sphere(0.16))), move(-3.4, 0, -0.27, scale(1.4, 0.6, 0.4, sphere(0.16))))
+fuchi = move(-0.25, 0, 0, scale(1, 1, 0.8, rotateZ(90, cylinder(0.4, 0.3))))
+kashira = move(-5.65, 0, 0, scale(1, 1, 0.8, smooth_union(0.06, rotateZ(90, cylinder(0.38, 0.3)), move(-0.15, 0, 0, scale(0.6, 1, 1, sphere(0.36))))))
+tassel = group(move(-5.9, -0.15, 0, rotateZ(-30, cylinder(0.05, 0.6))), move(-6.05, -0.5, 0, sphere(0.1)))
+
+material(metal, paint(#D7DCE3, blade))
+material(neon, paint(#FF7A1A, edge, drips))
+material(metal, paint(#9AA3AE, groove))
+material(metal, paint(#C9A24A, habaki, seppa, menuki, fuchi, kashira))
+material(metal, paint(#2A2D33, tsuba))
+material(metal, paint(#C9A24A, tsubaRim))
+material(plastic, paint(#EDE6D6, handleCore))
+material(plastic, paint(#1E1B2E, wrapClip))
+material(plastic, paint(#FF4F9A, tassel))

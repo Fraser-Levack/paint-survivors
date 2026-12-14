@@ -1,0 +1,43 @@
+// export-res: 190
+// "Sightliner": a bullpup assault rifle with a built-in carry scope.
+// Barrel +X, units are 10 cm. The muzzle tip is at (4.75, 0.2, 0).
+// Scope eyepiece (the game adds the eyecup and lens): cup at x -0.9, y 1.15, r 0.29.
+
+// --- Two-tone moulded body: smooth shell, darker lower half, ejection cover, cocking handle.
+shell = smooth_union(0.3, move(-0.4, 0.1, 0, cube(4.6, 1.0, 0.7)), move(1.6, -0.15, 0, cube(1.2, 0.7, 0.66)))
+lowerHalf = intersection(scale(1.01, 1.01, 1.04, shell), move(-0.4, -0.35, 0, cube(6, 0.5, 2)))
+ejectCover = move(-1.6, 0.25, 0.36, cube(0.9, 0.35, 0.04))
+cocking = group(move(0.8, 0.45, -0.4, cube(0.7, 0.12, 0.08)), move(1.12, 0.45, -0.46, cube(0.1, 0.16, 0.12)))
+vents = intersection(repeat(0.18, 0, 0, cube(0.07, 0.3, 0.74)), move(2.0, 0.0, 0, cube(0.8, 0.3, 0.74)))
+
+// --- Barrel, flash hider.
+barrel = move(3.35, 0.2, 0, rotateZ(90, cylinder(0.17, 2.5)))
+muzzle = difference(move(4.55, 0.2, 0, rotateZ(90, cylinder(0.27, 0.4))), group(move(4.65, 0.2, 0, rotateZ(90, cylinder(0.15, 0.4))), move(4.65, 0.2, 0, cube(0.3, 0.6, 0.07))))
+
+// --- Built-in carry scope: tube, front lens hood, eyepiece cup, adjustment knob.
+scope = move(0.4, 1.15, 0, rotateZ(90, cylinder(0.3, 2.2)))
+hoodF = difference(move(1.6, 1.15, 0, rotateZ(90, cylinder(0.33, 0.3))), move(1.65, 1.15, 0, rotateZ(90, cylinder(0.27, 0.4))))
+lens = move(1.55, 1.15, 0, rotateZ(90, cylinder(0.26, 0.1)))
+rail = move(0.4, 0.72, 0, cube(1.6, 0.25, 0.4))
+railSlots = intersection(repeat(0.25, 0, 0, cube(0.1, 0.1, 0.44)), move(0.4, 0.66, 0, cube(1.5, 0.1, 0.44)))
+bellB = difference(move(-0.78, 1.15, 0, rotateZ(90, cylinder(0.35, 0.24))), move(-0.9, 1.15, 0, rotateZ(90, cylinder(0.29, 0.14))))
+knob = move(0.4, 1.15, 0.34, rotateX(90, cylinder(0.12, 0.18)))
+knobTop = move(0.4, 1.48, 0, cylinder(0.1, 0.1))
+
+// --- Grips (with a folding foregrip), magazine with a window, stock pad, trigger guard.
+fgrip = move(1.9, -0.95, 0, rotateZ(8, cube(0.45, 1.1, 0.45)))
+fgripRings = move(1.9, -0.95, 0, rotateZ(8, intersection(repeat(0, 0.22, 0, cube(0.49, 0.06, 0.49)), cube(0.49, 0.8, 0.49))))
+grip = move(0.7, -0.85, 0, rotateZ(-12, cube(0.5, 1.1, 0.48)))
+guard = move(1.3, -0.55, 0, cube(1.3, 0.14, 0.4))
+trigger = move(0.95, -0.4, 0, rotateZ(-10, cube(0.08, 0.22, 0.08)))
+mag = difference(move(-0.9, -0.85, 0, rotateZ(-12, cube(0.6, 1.1, 0.46))), move(-0.9, -0.85, -0.22, rotateZ(-12, cube(0.16, 0.7, 0.08))))
+magBase = move(-0.78, -1.42, 0, rotateZ(-12, cube(0.68, 0.1, 0.52)))
+butt = move(-2.75, 0.05, 0, cube(0.3, 1.1, 0.72))
+
+material(plastic, paint(#3E7D5A, shell))
+material(plastic, paint(#2E5E44, lowerHalf, ejectCover))
+material(plastic, paint(#23252B, scope, hoodF, rail, fgrip, grip, guard, butt, bellB, knob, knobTop, cocking, trigger, magBase))
+material(plastic, paint(#141518, vents, fgripRings, railSlots))
+material(metal, paint(#4A4E56, barrel))
+material(plastic, paint(#FF7A1A, muzzle, mag))
+material(neon, paint(#FF4F9A, lens))

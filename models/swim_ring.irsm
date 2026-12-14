@@ -1,0 +1,8 @@
+// export-res: 46
+// Inflatable ring like a watermelon slice, lying flat. Centred on y = 0.
+ring = scale(1, 0.8, 1, torus(0.42, 0.17))
+inner = intersection(scale(1, 0.8, 1, torus(0.42, 0.172)), cylinder(0.43, 1))
+seeds = intersection(scale(1, 0.8, 1, torus(0.42, 0.18)), group(move(0.36, 0.1, 0, sphere(0.05)), move(0.255, 0.1, 0.255, sphere(0.05)), move(2.2e-17, 0.1, 0.36, sphere(0.05)), move(-0.255, 0.1, 0.255, sphere(0.05)), move(-0.36, 0.1, 4.41e-17, sphere(0.05)), move(-0.255, 0.1, -0.255, sphere(0.05)), move(-6.61e-17, 0.1, -0.36, sphere(0.05)), move(0.255, 0.1, -0.255, sphere(0.05))))
+material(plastic, paint(#2F9440, ring))
+material(plastic, paint(#EE5D6C, inner))
+material(plastic, paint(#1C1C1C, seeds))

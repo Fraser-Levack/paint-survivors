@@ -1,0 +1,12 @@
+// export-res: 64
+// Middle section of a hangar blast door: 4 m along Z, 2.9 m tall, hangar side facing +X.
+// Each door is two sections wide and three high (see src/hangar.js). Bottom edge at y = 0.
+slab = move(0, 1.45, 0, cube(0.3, 2.9, 4.0))
+inset = difference(move(0.14, 1.45, 0, cube(0.12, 2.8, 3.9)), move(0.2, 1.45, 0, cube(0.2, 2.3, 3.3)))
+ribs = group(move(0.14, 1.45, -1.1, cube(0.1, 2.3, 0.14)), move(0.14, 1.45, 0, cube(0.1, 2.3, 0.14)), move(0.14, 1.45, 1.1, cube(0.1, 2.3, 0.14)))
+brace = intersection(move(0.13, 1.45, 0, cube(0.1, 2.3, 3.3)), group(move(0.13, 1.45, 0, rotateX(35, cube(0.1, 0.16, 6))), move(0.13, 1.45, 0, rotateX(-35, cube(0.1, 0.16, 6)))))
+bolts = group(move(0.2, 0.3, -1.85, sphere(0.06)), move(0.2, 1.45, -1.85, sphere(0.06)), move(0.2, 2.6, -1.85, sphere(0.06)), move(0.2, 0.3, 1.85, sphere(0.06)), move(0.2, 1.45, 1.85, sphere(0.06)), move(0.2, 2.6, 1.85, sphere(0.06)))
+material(plastic, paint(#39414D, slab))
+material(plastic, paint(#59636F, inset))
+material(plastic, paint(#2A313B, ribs, brace))
+material(plastic, paint(#8A939E, bolts))

@@ -1,0 +1,59 @@
+// export-res: 200
+// "Drencher": an assault-rifle-style marker with a curved paintball magazine and a wooden stock.
+// Barrel +X, units are 10 cm. The muzzle tip is at (6.12, 0.25, 0).
+// Sight line: y 1.58 (holographic sight, window at x -0.25..0.6).
+
+// --- Receiver with a ribbed top cover, an ejection port, charging handle and selector.
+rx = move(0, 0.3, 0, cube(3.4, 9, 9))
+ry = move(0, 0.3, 0, cube(9, 0.9, 9))
+rz = move(0, 0.3, 0, cube(9, 9, 0.62))
+receiver = difference(smooth_intersection(0.07, rx, smooth_intersection(0.07, ry, rz)), move(0.4, 0.45, 0.3, cube(1.0, 0.3, 0.1)))
+cover = intersection(move(-0.1, 0.75, 0, scale(1, 0.45, 0.55, rotateZ(90, cylinder(1.0, 3.0)))), move(-0.1, 1.0, 0, cube(3.0, 0.6, 1)))
+coverRibs = intersection(repeat(0.3, 0, 0, cube(0.08, 9, 9)), intersection(scale(1.0, 1.04, 1.04, move(-0.1, 0.75, 0, scale(1, 0.45, 0.55, rotateZ(90, cylinder(1.0, 2.2))))), move(-0.5, 1.0, 0, cube(1.6, 0.6, 1))))
+selector = group(move(-0.6, 0.42, -0.34, cube(1.0, 0.12, 0.06)), move(-1.05, 0.3, -0.34, cube(0.12, 0.3, 0.06)))
+charge = move(1.3, 0.55, -0.38, cube(0.18, 0.12, 0.16))
+rivets = group(move(-1.2, 0.0, -0.32, sphere(0.05)), move(-0.4, 0.0, -0.32, sphere(0.05)), move(0.8, 0.0, -0.32, sphere(0.05)), move(1.4, 0.0, -0.32, sphere(0.05)))
+
+// --- Wooden handguard with vents, gas tube, barrel, front post and a ported brake.
+guardBody = move(2.6, 0.2, 0, cube(1.8, 0.75, 0.64))
+guardVents = intersection(repeat(0.35, 0, 0, cube(0.12, 0.22, 9)), difference(move(2.6, 0.2, 0, cube(1.4, 0.22, 9)), cube(9, 9, 0.56)))
+guard = difference(guardBody, guardVents)
+guardCap = move(3.55, 0.2, 0, cube(0.12, 0.78, 0.66))
+gas = move(2.6, 0.78, 0, rotateZ(90, cylinder(0.17, 1.8)))
+gasBlock = move(3.75, 0.55, 0, cube(0.3, 0.65, 0.4))
+barrel = move(4.6, 0.25, 0, rotateZ(90, cylinder(0.17, 2.4)))
+post = move(5.4, 0.62, 0, cube(0.2, 0.6, 0.2))
+postBase = move(5.4, 0.3, 0, rotateZ(90, cylinder(0.24, 0.3)))
+brake = difference(move(5.95, 0.25, 0, rotateZ(90, cylinder(0.26, 0.35))), group(move(5.9, 0.45, 0, cube(0.08, 0.2, 0.6)), move(6.02, 0.45, 0, cube(0.08, 0.2, 0.6)), move(6.1, 0.25, 0, rotateZ(90, cylinder(0.11, 0.3)))))
+
+// --- Curved, ribbed magazine.
+mag = smooth_union(0.15, move(0.6, -0.55, 0, rotateZ(-8, cube(0.72, 1.0, 0.5))), move(0.85, -1.4, 0, rotateZ(-24, cube(0.72, 1.0, 0.5))))
+magRibs = group(move(0.62, -0.6, 0, rotateZ(-8, cube(0.74, 0.05, 0.54))), move(0.72, -1.1, 0, rotateZ(-16, cube(0.74, 0.05, 0.54))), move(0.9, -1.55, 0, rotateZ(-24, cube(0.74, 0.05, 0.54))))
+
+// --- Grip, guard, trigger, wooden stock with a buttplate and sling swivels.
+grip = move(-0.7, -0.8, 0, rotateZ(-18, cube(0.56, 1.3, 0.52)))
+gripRidges = move(-0.7, -0.8, 0, rotateZ(-18, intersection(repeat(0, 0.18, 0, cube(0.6, 0.05, 0.58)), cube(0.6, 0.9, 0.58))))
+tguard = move(-0.05, -0.42, 0, cube(0.9, 0.07, 0.36))
+trigger = move(-0.15, -0.3, 0, rotateZ(-10, cube(0.1, 0.26, 0.1)))
+stock = move(-2.9, -0.05, 0, rotateZ(6, cube(2.6, 0.85, 0.56)))
+butt = move(-4.22, -0.2, 0, rotateZ(6, cube(0.14, 0.95, 0.6)))
+swivels = group(move(-3.4, -0.55, 0, rotateZ(90, torus(0.11, 0.03))), move(3.2, -0.25, 0, rotateZ(90, torus(0.11, 0.03))))
+
+// --- Holographic sight (unchanged positions).
+holoBase = move(0.2, 1.12, 0, cube(1.0, 0.2, 0.55))
+holoHood = difference(move(0.2, 1.57, 0, cube(0.9, 0.72, 0.62)), move(0.2, 1.6, 0, cube(1.2, 0.5, 0.46)))
+holoButtons = group(move(-0.1, 1.95, 0, cube(0.12, 0.06, 0.12)), move(0.15, 1.95, 0, cube(0.12, 0.06, 0.12)))
+holoGlass = move(0.62, 1.6, 0, cube(0.02, 0.5, 0.46))
+holoRing = move(0.6, 1.58, 0, rotateZ(90, torus(0.15, 0.035)))
+holoDot = move(0.6, 1.58, 0, sphere(0.04))
+
+material(plastic, paint(#2A2D34, receiver, cover, grip, post, postBase, gasBlock, charge, tguard, trigger))
+material(plastic, paint(#1C1E23, coverRibs, gripRidges, selector, guardCap, butt, swivels))
+material(plastic, paint(#9A5B2E, guard, stock))
+material(metal, paint(#4A4E56, gas, barrel))
+material(plastic, paint(#B8862B, rivets))
+material(plastic, paint(#FF7A1A, mag, brake))
+material(plastic, paint(#C85E12, magRibs))
+material(plastic, paint(#23252B, holoBase, holoHood, holoButtons))
+material(plastic, paint(#7FB2C8, holoGlass))
+material(neon, paint(#FF2A2A, holoRing, holoDot))

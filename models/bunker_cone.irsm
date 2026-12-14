@@ -1,0 +1,6 @@
+// export-res: 56
+// Inflatable dorito / cone bunker. Ground at y = 0.
+c = smooth_union(0.3, move(0, 1.6, 0, cone(1.9, 0.35, 3.2)), move(0, 0.2, 0, cylinder(1.95, 0.4)))
+tip = move(0, 3.25, 0, sphere(0.42))
+material(plastic, paint(#E8E4DA, c))
+material(plastic, paint(#F2B632, tip))

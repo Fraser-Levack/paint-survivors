@@ -1,0 +1,8 @@
+// export-res: 78
+// Pool ladder: two swan-necked steel rails from the deck (at x = 0) down into the water (+X). Deck at y = 0.
+hoop = intersection(move(0.02, 0.5, 0, rotateX(90, torus(0.34, 0.03))), move(0, 1.5, 0, cube(2, 2, 1)))
+rail = group(hoop, move(-0.32, 0.25, 0, cylinder(0.03, 0.5)), move(0.36, -0.42, 0, cylinder(0.03, 1.84)))
+feet = group(move(-0.32, 0.05, 0.3, cylinder(0.08, 0.03)), move(-0.32, 0.05, -0.3, cylinder(0.08, 0.03)))
+steps = group(move(0.36, -0.45, 0, cube(0.14, 0.05, 0.6)), move(0.36, -0.8, 0, cube(0.14, 0.05, 0.6)), move(0.36, -1.15, 0, cube(0.14, 0.05, 0.6)))
+material(plastic, paint(#C9D1D8, move(0, 0, 0.3, rail), move(0, 0, -0.3, rail), feet))
+material(plastic, paint(#F3F6F8, steps))

@@ -1,0 +1,11 @@
+// export-res: 56
+// Inflatable wall bunker, long side along Z. Ground at y = 0.
+w = 7
+h = 3.2
+d = 1.4
+t = 0.08
+wall = smooth_union(0.5, move(0, h / 2, 0, cube(d, h, w)), group(move(0, h / 2, w / 2, cylinder(d / 2, h)), move(0, h / 2, -w / 2, cylinder(d / 2, h))))
+wallFat = smooth_union(0.5, move(0, h / 2, 0, cube(d + t, h, w)), group(move(0, h / 2, w / 2, cylinder(d / 2 + t, h)), move(0, h / 2, -w / 2, cylinder(d / 2 + t, h))))
+stripe = intersection(move(0, h / 2, 0, cube(d + 1, 0.5, w + d + 1)), wallFat)
+material(plastic, paint(#E8E4DA, wall))
+material(plastic, paint(#D94A3A, stripe))

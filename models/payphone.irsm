@@ -1,0 +1,17 @@
+// export-res: 46
+// Battered payphone under a hood, on a wall at x = 0, facing +X. Centred on y = 0 (hang it at about 1.35 m).
+back = move(0.04, 0, 0, cube(0.08, 1.1, 0.74))
+hood = difference(move(0.26, 0.1, 0, cube(0.46, 0.96, 0.8)), move(0.32, 0.06, 0, cube(0.5, 0.92, 0.68)))
+set = move(0.14, 0.04, 0.06, cube(0.14, 0.6, 0.4))
+screenP = move(0.21, 0.24, 0.06, cube(0.03, 0.1, 0.28))
+keys = group(move(0.215, 0.08, -0.03, cube(0.03, 0.05, 0.06)), move(0.215, 0.08, 0.06, cube(0.03, 0.05, 0.06)), move(0.215, 0.08, 0.15, cube(0.03, 0.05, 0.06)), move(0.215, 0.0, -0.03, cube(0.03, 0.05, 0.06)), move(0.215, 0.0, 0.06, cube(0.03, 0.05, 0.06)), move(0.215, 0.0, 0.15, cube(0.03, 0.05, 0.06)), move(0.215, -0.08, -0.03, cube(0.03, 0.05, 0.06)), move(0.215, -0.08, 0.06, cube(0.03, 0.05, 0.06)), move(0.215, -0.08, 0.15, cube(0.03, 0.05, 0.06)))
+slot = move(0.21, -0.2, 0.06, cube(0.03, 0.08, 0.14))
+handset = group(move(0.16, 0.08, -0.24, cube(0.05, 0.3, 0.05)), move(0.17, 0.22, -0.24, sphere(0.06)), move(0.17, -0.06, -0.24, sphere(0.06)))
+cord = group(move(0.15, -0.16, -0.23, sphere(0.022)), move(0.16, -0.21, -0.21, sphere(0.022)), move(0.16, -0.26, -0.18, sphere(0.022)), move(0.16, -0.3, -0.13, sphere(0.022)), move(0.16, -0.32, -0.08, sphere(0.022)), move(0.15, -0.3, -0.03, sphere(0.022)), move(0.15, -0.26, 0.0, sphere(0.022)))
+sign = move(0.5, 0.49, 0, cube(0.03, 0.12, 0.6))
+material(plastic, paint(#3A4048, back, set))
+material(plastic, paint(#2A6BB0, hood))
+material(plastic, paint(#9FB7A0, screenP))
+material(plastic, paint(#C8CDD3, keys))
+material(matte, paint(#15161A, slot, handset, cord))
+material(plastic, paint(#F4F4F0, sign))

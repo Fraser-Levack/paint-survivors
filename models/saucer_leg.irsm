@@ -1,0 +1,11 @@
+// export-res: 64
+// One saucer landing leg: the top (inside the hull) is at the origin, leaning
+// out along +X to a foot pad at y = -2.0.
+strut = move(0.28, -0.95, 0, rotateZ(-16, cylinder(0.1, 1.9)))
+sleeve = move(0.1, -0.35, 0, rotateZ(-16, cylinder(0.17, 0.9)))
+brace = move(0.12, -1.0, 0, rotateZ(-34, cylinder(0.055, 1.1)))
+ankle = move(0.55, -1.82, 0, sphere(0.16))
+pad = move(0.57, -1.94, 0, cone(0.42, 0.26, 0.12))
+material(plastic, paint(#C9C4DA, strut))
+material(plastic, paint(#4D4668, sleeve, brace, ankle))
+material(plastic, paint(#7B2CD6, pad))

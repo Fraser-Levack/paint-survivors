@@ -1,0 +1,18 @@
+// export-res: 72
+// Holographic map table with a glowing saucer floating over it. Ground y = 0.
+foot = move(0, 0.06, 0, cylinder(0.75, 0.12))
+stem = move(0, 0.42, 0, cone(0.55, 0.4, 0.7))
+bowl = move(0, 0.82, 0, cylinder(0.95, 0.16))
+lip = move(0, 0.9, 0, torus(0.95, 0.05))
+pad = move(0, 0.9, 0, cylinder(0.82, 0.05))
+rings = group(move(0, 0.93, 0, torus(0.35, 0.02)), move(0, 0.93, 0, torus(0.62, 0.02)))
+ship = group(move(0, 1.45, 0, rotateZ(10, scale(1, 0.2, 1, sphere(0.55)))), move(-0.02, 1.54, 0, sphere(0.19)))
+shipRing = move(0, 1.45, 0, rotateZ(10, torus(0.55, 0.03)))
+keys = group(move(0.95, 0.86, 0, cube(0.08, 0.08, 0.4)), move(-0.95, 0.86, 0, cube(0.08, 0.08, 0.4)), move(0, 0.86, 0.95, cube(0.4, 0.08, 0.08)), move(0, 0.86, -0.95, cube(0.4, 0.08, 0.08)))
+material(plastic, paint(#39414D, foot, stem))
+material(plastic, paint(#59636F, bowl))
+material(plastic, paint(#15171B, lip))
+material(neon, paint(#06344A, pad))
+material(neon, paint(#2ED0FF, rings, shipRing))
+material(neon, paint(#1C86B8, ship))
+material(neon, paint(#FFC02E, keys))

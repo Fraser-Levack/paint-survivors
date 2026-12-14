@@ -1,0 +1,38 @@
+// export-res: 136
+// The alien saucer, 7.7 m across, in metres. The rim is at y = 0 and the belly
+// hatch at y = -0.87. The lights under the rim (saucer_ring) and the landing
+// legs (saucer_leg) are separate models so they can move.
+
+// ---- Hull: a thin lens with a thicker middle ----
+lens = scale(1, 0.19, 1, sphere(3.8))
+core = scale(1, 0.4, 1, sphere(2.15))
+hull = smooth_union(0.3, lens, core)
+rim = scale(1, 1.2, 1, torus(3.72, 0.17))
+
+// Plating: raised seams and a band of darker panels on top.
+skin2 = smooth_union(0.3, scale(1, 0.2, 1, sphere(3.83)), scale(1, 0.415, 1, sphere(2.18)))
+seams = intersection(skin2, group(rotateY(0.0, move(2.6, 0, 0, cube(2.4, 3, 0.09))), rotateY(30.0, move(2.6, 0, 0, cube(2.4, 3, 0.09))), rotateY(60.0, move(2.6, 0, 0, cube(2.4, 3, 0.09))), rotateY(90.0, move(2.6, 0, 0, cube(2.4, 3, 0.09))), rotateY(120.0, move(2.6, 0, 0, cube(2.4, 3, 0.09))), rotateY(150.0, move(2.6, 0, 0, cube(2.4, 3, 0.09))), rotateY(180.0, move(2.6, 0, 0, cube(2.4, 3, 0.09))), rotateY(210.0, move(2.6, 0, 0, cube(2.4, 3, 0.09))), rotateY(240.0, move(2.6, 0, 0, cube(2.4, 3, 0.09))), rotateY(270.0, move(2.6, 0, 0, cube(2.4, 3, 0.09))), rotateY(300.0, move(2.6, 0, 0, cube(2.4, 3, 0.09))), rotateY(330.0, move(2.6, 0, 0, cube(2.4, 3, 0.09)))))
+collar = torus(2.45, 0.09)
+collars = group(move(0, 0.6, 0, collar), move(0, -0.6, 0, collar))
+plates = intersection(difference(skin2, cylinder(2.55, 4)), group(rotateY(15.0, move(3.1, 0.6, 0, cube(0.75, 1.0, 0.9))), rotateY(75.0, move(3.1, 0.6, 0, cube(0.75, 1.0, 0.9))), rotateY(135.0, move(3.1, 0.6, 0, cube(0.75, 1.0, 0.9))), rotateY(195.0, move(3.1, 0.6, 0, cube(0.75, 1.0, 0.9))), rotateY(255.0, move(3.1, 0.6, 0, cube(0.75, 1.0, 0.9))), rotateY(315.0, move(3.1, 0.6, 0, cube(0.75, 1.0, 0.9)))))
+
+// ---- Cockpit: a glowing glass dome with crossed ribs ----
+dome = move(0, 0.72, 0, scale(1, 0.95, 1, sphere(1.22)))
+ribs = move(0, 0.72, 0, scale(1, 0.95, 1, group(rotateX(90, torus(1.23, 0.07)), rotateZ(90, torus(1.23, 0.07)))))
+domeBase = move(0, 0.82, 0, scale(1, 1.1, 1, torus(1.27, 0.13)))
+cap = move(0, 1.9, 0, sphere(0.16))
+
+// ---- Underside: the hatch the crew beam down from ----
+hatch = move(0, -0.82, 0, cylinder(1.05, 0.12))
+hatchRing = move(0, -0.84, 0, torus(1.15, 0.08))
+pods = group(move(2.400, -0.500, 0.000, scale(1, 0.5, 1, sphere(0.45))), move(-1.200, -0.500, 2.078, scale(1, 0.5, 1, sphere(0.45))), move(-1.200, -0.500, -2.078, scale(1, 0.5, 1, sphere(0.45))))
+ports = group(move(1.617, 0.720, 0.670, sphere(0.13)), move(0.670, 0.720, 1.617, sphere(0.13)), move(-0.670, 0.720, 1.617, sphere(0.13)), move(-1.617, 0.720, 0.670, sphere(0.13)), move(-1.617, 0.720, -0.670, sphere(0.13)), move(-0.670, 0.720, -1.617, sphere(0.13)), move(0.670, 0.720, -1.617, sphere(0.13)), move(1.617, 0.720, -0.670, sphere(0.13)))
+
+material(plastic, paint(#8076A0, hull))
+material(plastic, paint(#7B2CD6, rim, collars, domeBase))
+material(plastic, paint(#3E3658, seams))
+material(plastic, paint(#352E4E, plates, pods))
+material(neon, paint(#35C98A, dome))
+material(plastic, paint(#5B5478, ribs, cap))
+material(neon, paint(#B8FFC9, hatch))
+material(neon, paint(#3DFF7A, hatchRing, ports))

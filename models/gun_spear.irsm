@@ -1,0 +1,26 @@
+// export-res: 220
+// "Javelin": a throwing spear with a paint-pod head. Points along +X, units 10 cm.
+// The grip (centre of balance) is at the origin; the tip is at (10.6, 0, 0);
+// the butt at (-6.4, 0, 0).
+shaft = move(2.0, 0, 0, rotateZ(90, cylinder(0.11, 16.4)))
+gripWrap = intersection(repeat(0.18, 0, 0, rotateZ(90, cylinder(0.14, 0.1))), move(0, 0, 0, cube(1.8, 1, 1)))
+gripCord = intersection(move(0, 0, 0, rotateZ(90, cylinder(0.135, 1.8))), repeat(0.36, 0, 0, rotateZ(90, cylinder(0.14, 0.06))))
+// Head: a socket, a paint pod, and a leaf blade.
+socket = move(8.2, 0, 0, rotateZ(-90, cone(0.14, 0.2, 0.9)))
+pod = move(8.95, 0, 0, scale(1.5, 1, 1, sphere(0.3)))
+podBands = intersection(move(8.95, 0, 0, scale(1.53, 1.04, 1.04, sphere(0.3))), move(8.95, 0, 0, repeat(0.24, 0, 0, cube(0.06, 1, 1))))
+blade = move(9.95, 0, 0, intersection(scale(1, 0.38, 0.1, sphere(1.0)), move(0, 0, 0, cube(2.0, 1, 1))))
+bladeTip = move(10.4, 0, 0, rotateZ(-90, scale(1, 1, 0.25, cone(0.18, 0.4))))
+bladeRidge = move(10.0, 0, 0, rotateZ(90, cylinder(0.035, 1.6)))
+// Streamers behind the head, a butt spike, and painted rings on the shaft.
+ribbons = group(move(7.6, -0.4, 0.05, rotateZ(15, cube(0.05, 0.8, 0.12))), move(7.5, -0.45, -0.06, rotateZ(-8, cube(0.05, 0.9, 0.12))))
+butt = move(-6.45, 0, 0, rotateZ(90, cone(0.12, 0.35)))
+rings = group(move(-4.0, 0, 0, rotateZ(90, cylinder(0.12, 0.15))), move(-3.6, 0, 0, rotateZ(90, cylinder(0.12, 0.15))), move(4.0, 0, 0, rotateZ(90, cylinder(0.12, 0.15))))
+material(plastic, paint(#B07A40, shaft))
+material(plastic, paint(#16131C, gripWrap, butt))
+material(plastic, paint(#E8D9A8, gripCord))
+material(metal, paint(#C7CCD4, socket, blade, bladeTip))
+material(metal, paint(#9AA3AE, bladeRidge))
+material(neon, paint(#FF7A1A, pod, rings))
+material(plastic, paint(#16131C, podBands))
+material(plastic, paint(#FF4F9A, ribbons))

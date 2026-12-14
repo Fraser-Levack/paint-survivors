@@ -1,0 +1,9 @@
+// export-res: 56
+// Inflatable paintball "can" bunker. Ground at y = 0.
+h = 4
+r = 1.6
+can = smooth_union(0.4, move(0, h / 2, 0, cylinder(r, h)), move(0, h, 0, scale(1, 0.4, 1, sphere(r))))
+band1 = move(0, 1.2, 0, cylinder(r + 0.04, 0.35))
+band2 = move(0, 2.8, 0, cylinder(r + 0.04, 0.35))
+material(plastic, paint(#E8E4DA, can))
+material(plastic, paint(#3A6EA5, band1, band2))

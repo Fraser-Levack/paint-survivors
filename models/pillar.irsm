@@ -1,0 +1,14 @@
+// export-res: 120
+// Riveted steel I-beam column, 6 m (floor to ceiling). Units: metres. Ground y = 0.
+h = 6
+fl = 0.13
+flangeA = move(0.22, h / 2, 0, cube(fl, h, 0.5))
+flangeB = move(-0.22, h / 2, 0, cube(fl, h, 0.5))
+web = move(0, h / 2, 0, cube(0.44, h, 0.1))
+plate1 = move(0, 1.6, 0, cube(0.62, 0.3, 0.58))
+plate2 = move(0, 3.6, 0, cube(0.62, 0.3, 0.58))
+base = move(0, 0.2, 0, cube(0.8, 0.4, 0.8))
+cap = move(0, h - 0.12, 0, cube(0.8, 0.24, 0.8))
+bracket = move(0, h - 0.5, 0, cone(0.42, 0.3, 0.6))
+material(plastic, paint(#2F6B52, flangeA, flangeB, web, plate1, plate2, bracket))
+material(matte, paint(#8C8A84, base, cap))

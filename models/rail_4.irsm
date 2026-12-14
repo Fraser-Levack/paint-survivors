@@ -1,0 +1,11 @@
+// export-res: 104
+// Gantry railing, 4 m along Z, with a light strip along each side of the kick plate. Ground y = 0.
+top = move(0, 1.05, 0, cube(0.12, 0.09, 4))
+mid = group(move(0, 0.5, 0, cube(0.05, 0.05, 4)), move(0, 0.78, 0, cube(0.05, 0.05, 4)))
+kick = move(0, 0.12, 0, cube(0.08, 0.24, 4))
+posts = group(move(0, 0.52, -1.92, cube(0.1, 1.04, 0.1)), move(0, 0.52, -0.96, cube(0.1, 1.04, 0.1)), move(0, 0.52, 0, cube(0.1, 1.04, 0.1)), move(0, 0.52, 0.96, cube(0.1, 1.04, 0.1)), move(0, 0.52, 1.92, cube(0.1, 1.04, 0.1)))
+strip = group(move(0.03, 0.17, 0, cube(0.06, 0.06, 3.7)), move(-0.03, 0.17, 0, cube(0.06, 0.06, 3.7)))
+material(plastic, paint(#E0A010, top))
+material(plastic, paint(#59636F, mid, posts))
+material(plastic, paint(#2A313B, kick))
+material(neon, paint(#2ED0FF, strip))

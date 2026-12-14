@@ -1,0 +1,6 @@
+// export-res: 40
+// A flat glowing ring for low ceilings. The ceiling is at y = 0.
+rim = move(0, -0.05, 0, difference(cylinder(0.42, 0.1), cylinder(0.26, 1)))
+glowRing = move(0, -0.09, 0, difference(cylinder(0.39, 0.06), cylinder(0.29, 1)))
+material(plastic, paint(#F3F6F8, rim))
+material(neon, paint(#FFF2D8, glowRing))

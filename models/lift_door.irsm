@@ -1,0 +1,12 @@
+// export-res: 60
+// One sliding lift door leaf, 1.22 m along Z and 2.6 m tall. Its closing edge is at +Z. Ground y = 0.
+leaf = move(0, 1.3, 0, cube(0.1, 2.6, 1.22))
+inset = difference(move(0, 1.3, 0, cube(0.14, 2.4, 1.04)), move(0, 1.3, 0, cube(0.3, 2.2, 0.84)))
+chevrons = intersection(move(0, 0.6, 0, cube(0.13, 0.7, 0.84)), rotateX(45, repeat(0, 0, 0.4, cube(1, 8, 0.2))))
+window = move(0, 1.75, 0.12, cube(0.13, 0.6, 0.4))
+seal = move(0, 1.3, 0.58, cube(0.13, 2.56, 0.05))
+material(plastic, paint(#59636F, leaf))
+material(plastic, paint(#39414D, inset))
+material(plastic, paint(#E0A010, chevrons))
+material(neon, paint(#0E6A8C, window))
+material(plastic, paint(#15171B, seal))

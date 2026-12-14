@@ -1,0 +1,7 @@
+// export-res: 54
+// A cluster of glowing glass bubbles hanging on cords. The ceiling is at y = 0.
+rose = move(0, -0.03, 0, cylinder(0.22, 0.06))
+cords = group(move(0, -0.45, 0, cylinder(0.018, 0.9)), move(0.16, -0.3, 0.08, cylinder(0.018, 0.6)), move(-0.12, -0.36, 0.14, cylinder(0.018, 0.72)), move(-0.04, -0.24, -0.17, cylinder(0.018, 0.48)))
+bulbs = group(move(0, -1.02, 0, sphere(0.17)), move(0.17, -0.68, 0.09, sphere(0.12)), move(-0.14, -0.82, 0.16, sphere(0.14)), move(-0.04, -0.58, -0.18, sphere(0.11)))
+material(plastic, paint(#C9D1D8, rose, cords))
+material(neon, paint(#FFF0CF, bulbs))

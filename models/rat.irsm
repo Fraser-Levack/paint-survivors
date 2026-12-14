@@ -1,0 +1,69 @@
+// export-res: 80
+// Tunnel rat commando: torso, head, arms and paintball gun (legs and tail are
+// separate models so they can animate). Front faces +X. Units: 1 = 10 cm.
+// Feet are at y = 0 when the legs (rat_leg) hang from the hips at y = 5.5.
+
+// ---- Torso: pear-shaped, hunched forward ----
+belly = move(-0.2, 6.6, 0, scale(1.05, 1.25, 1, sphere(2.3)))
+chest = move(0.5, 9.0, 0, scale(1, 1.05, 0.95, sphere(1.85)))
+torso = smooth_union(0.9, belly, chest)
+tummy = move(1.05, 7.0, 0, scale(0.55, 1.05, 0.8, sphere(2.0)))
+
+// ---- Head: round skull, long snout, buck teeth ----
+skull = move(1.4, 11.0, 0, sphere(1.65))
+snout = move(3.0, 10.6, 0, scale(1.7, 0.85, 0.85, sphere(1.15)))
+head = smooth_union(0.7, skull, snout)
+nose = move(4.85, 10.75, 0, sphere(0.42))
+toothL = move(4.25, 9.75, 0.17, cube(0.28, 0.55, 0.26))
+toothR = move(4.25, 9.75, -0.17, cube(0.28, 0.55, 0.26))
+eyeL = move(2.55, 11.55, 0.9, sphere(0.36))
+eyeR = move(2.55, 11.55, -0.9, sphere(0.36))
+glintL = move(2.85, 11.7, 0.95, sphere(0.1))
+glintR = move(2.85, 11.7, -0.85, sphere(0.1))
+
+// Big round ears: grey back, pink inside.
+earL = move(0.5, 13.0, 1.45, rotateX(-25, scale(0.4, 1, 1, sphere(1.25))))
+earR = move(0.5, 13.0, -1.45, rotateX(25, scale(0.4, 1, 1, sphere(1.25))))
+earInL = move(0.72, 13.0, 1.45, rotateX(-25, scale(0.25, 0.8, 0.8, sphere(1.25))))
+earInR = move(0.72, 13.0, -1.45, rotateX(25, scale(0.25, 0.8, 0.8, sphere(1.25))))
+
+// Whiskers.
+whisk1 = move(4.1, 10.5, 1.2, rotateY(-35, cube(2.0, 0.17, 0.17)))
+whisk2 = move(4.1, 10.5, -1.2, rotateY(35, cube(2.0, 0.17, 0.17)))
+whisk3 = move(4.1, 10.2, 1.15, rotateY(-20, rotateZ(-10, cube(2.0, 0.17, 0.17))))
+whisk4 = move(4.1, 10.2, -1.15, rotateY(20, rotateZ(-10, cube(2.0, 0.17, 0.17))))
+
+// Paintball headband with a knot at the back.
+band = move(1.4, 11.7, 0, scale(1, 0.55, 1, torus(1.62, 0.26)))
+knot = move(-0.35, 11.6, 0, sphere(0.38))
+tail1 = move(-0.9, 11.1, 0.25, rotateZ(-50, cube(1.1, 0.22, 0.4)))
+tail2 = move(-0.8, 10.9, -0.25, rotateZ(-70, cube(1.1, 0.22, 0.4)))
+
+// ---- Gun, held across the chest, barrel along +X ----
+gunBody = move(3.3, 8.0, 0, cube(3.0, 0.9, 0.6))
+barrel = move(6.1, 8.15, 0, rotateZ(90, cylinder(0.22, 2.8)))
+muzzle = move(7.55, 8.15, 0, rotateZ(90, cylinder(0.3, 0.3)))
+hopper = move(3.2, 9.1, 0, scale(1.3, 0.8, 0.9, sphere(0.7)))
+grip = move(2.55, 7.25, 0, rotateZ(-12, cube(0.5, 1.2, 0.45)))
+tank = move(1.5, 7.75, 0, rotateZ(90, cylinder(0.33, 1.4)))
+
+// ---- Arms: shoulder -> elbow -> hands on the gun ----
+armL = group(move(0.70, 9.60, 1.65, sphere(0.62)), move(0.80, 9.40, 1.67, sphere(0.60)), move(0.90, 9.20, 1.70, sphere(0.58)), move(1.00, 9.00, 1.73, sphere(0.56)), move(1.10, 8.80, 1.75, sphere(0.54)), move(1.20, 8.60, 1.77, sphere(0.52)), move(1.30, 8.40, 1.80, sphere(0.50)), move(1.43, 8.19, 1.71, sphere(0.49)), move(1.55, 7.97, 1.62, sphere(0.47)), move(1.68, 7.76, 1.54, sphere(0.46)), move(1.80, 7.55, 1.45, sphere(0.45)), move(1.98, 7.54, 1.27, sphere(0.44)), move(2.15, 7.53, 1.10, sphere(0.43)), move(2.33, 7.51, 0.93, sphere(0.41)), move(2.50, 7.50, 0.75, sphere(0.40)))
+armR = group(move(0.70, 9.60, -1.65, sphere(0.62)), move(0.87, 9.43, -1.65, sphere(0.60)), move(1.03, 9.27, -1.65, sphere(0.58)), move(1.20, 9.10, -1.65, sphere(0.56)), move(1.37, 8.93, -1.65, sphere(0.54)), move(1.53, 8.77, -1.65, sphere(0.52)), move(1.70, 8.60, -1.65, sphere(0.50)), move(1.90, 8.47, -1.56, sphere(0.49)), move(2.10, 8.34, -1.47, sphere(0.48)), move(2.30, 8.21, -1.38, sphere(0.46)), move(2.50, 8.08, -1.29, sphere(0.45)), move(2.70, 7.95, -1.20, sphere(0.44)), move(2.92, 7.92, -1.09, sphere(0.43)), move(3.13, 7.88, -0.98, sphere(0.43)), move(3.35, 7.85, -0.88, sphere(0.42)), move(3.57, 7.82, -0.77, sphere(0.41)), move(3.78, 7.78, -0.66, sphere(0.41)), move(4.00, 7.75, -0.55, sphere(0.40)))
+handL = move(2.6, 7.5, 0.5, sphere(0.48))
+handR = move(4.2, 7.75, -0.45, sphere(0.48))
+
+fur = smooth_union(0.5, smooth_union(0.6, torso, head), group(armL, armR))
+
+material(matte, paint(#7C7068, fur, earL, earR))
+material(matte, paint(#C4B6A6, tummy))
+material(plastic, paint(#E7A0AA, nose, earInL, earInR, handL, handR))
+material(plastic, paint(#F4EFDC, toothL, toothR))
+material(plastic, paint(#111111, eyeL, eyeR))
+material(plastic, paint(#FFFFFF, glintL, glintR))
+material(matte, paint(#3A3433, whisk1, whisk2, whisk3, whisk4))
+material(plastic, paint(#7B2CD6, band, knot, tail1, tail2, hopper))
+material(plastic, paint(#2A2D34, gunBody, grip))
+material(plastic, paint(#3B3F47, barrel))
+material(neon, paint(#B266FF, muzzle))
+material(plastic, paint(#C7CCD4, tank))

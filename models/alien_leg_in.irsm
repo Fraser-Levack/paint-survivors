@@ -1,0 +1,7 @@
+// export-res: 32
+// An inner alien tentacle: short and straight with a blunt foot pointing +X.
+// The hip is at the origin, the floor at y = -5.
+limb = group(move(0.00, 0.00, 0.00, sphere(0.82)), move(0.00, -0.14, 0.00, sphere(0.81)), move(0.01, -0.34, 0.00, sphere(0.78)), move(0.02, -0.57, 0.00, sphere(0.76)), move(0.03, -0.83, 0.00, sphere(0.73)), move(0.03, -1.10, 0.00, sphere(0.71)), move(0.04, -1.36, 0.00, sphere(0.68)), move(0.05, -1.60, 0.00, sphere(0.66)), move(0.06, -1.83, 0.00, sphere(0.64)), move(0.06, -2.07, 0.00, sphere(0.62)), move(0.07, -2.31, 0.00, sphere(0.61)), move(0.07, -2.54, 0.00, sphere(0.59)), move(0.08, -2.77, 0.00, sphere(0.58)), move(0.09, -2.99, 0.00, sphere(0.57)), move(0.10, -3.20, 0.00, sphere(0.56)), move(0.12, -3.40, 0.00, sphere(0.56)), move(0.14, -3.61, 0.00, sphere(0.56)), move(0.17, -3.81, 0.00, sphere(0.57)), move(0.19, -3.99, 0.00, sphere(0.58)), move(0.22, -4.16, 0.00, sphere(0.59)), move(0.24, -4.30, 0.00, sphere(0.60)), move(0.25, -4.40, 0.00, sphere(0.60)))
+foot = move(0.5, -4.65, 0, scale(1.35, 0.5, 0.95, sphere(0.72)))
+material(plastic, paint(#4FB52F, smooth_union(0.3, limb, foot)))
+material(plastic, paint(#7BD05A, move(1.15, -4.7, 0, scale(0.8, 0.5, 1, sphere(0.42)))))

@@ -1,0 +1,17 @@
+// export-res: 70
+// Round cafe table under a striped parasol, 2.5 m tall. Ground y = 0.
+foot = group(move(0, 0.03, 0, cylinder(0.34, 0.06)), move(0, 1.25, 0, cylinder(0.035, 2.4)))
+top = move(0, 0.74, 0, cylinder(0.52, 0.05))
+edge = move(0, 0.74, 0, torus(0.52, 0.035))
+shell = difference(move(0, 2.22, 0, cone(1.35, 0.04, 0.5)), move(0, 2.14, 0, cone(1.32, 0.02, 0.5)))
+canopy = intersection(shell, cylinder(1.3, 8))
+stripes = intersection(canopy, group(rotateY(0, cube(2.8, 8, 0.34)), rotateY(45, cube(2.8, 8, 0.34)), rotateY(90, cube(2.8, 8, 0.34)), rotateY(135, cube(2.8, 8, 0.34))))
+knob = move(0, 2.5, 0, sphere(0.07))
+cup = group(move(0.2, 0.86, 0.18, cone(0.07, 0.09, 0.2)), move(-0.22, 0.86, -0.1, cone(0.07, 0.09, 0.2)))
+straw = group(move(0.22, 1.0, 0.18, rotateZ(12, cylinder(0.014, 0.26))), move(-0.2, 1.0, -0.1, rotateZ(12, cylinder(0.014, 0.26))))
+material(plastic, paint(#C9D1D8, foot, knob))
+material(plastic, paint(#F3F6F8, top))
+material(matte, paint(#FBFCFA, canopy))
+material(matte, paint(#1B86A8, stripes, edge))
+material(plastic, paint(#E8607A, cup))
+material(plastic, paint(#FFFFFF, straw))

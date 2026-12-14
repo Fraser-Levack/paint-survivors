@@ -1,0 +1,14 @@
+// export-res: 42
+// Inner end wall of a car, 0.2 m thick (X), with a gangway door shown on both faces. Floor top at y = 0.
+HW = 1.7
+wall = move(0, 1.225, 0, cube(0.2, 2.45, 2 * HW))
+floor = move(0, -0.125, 0, cube(0.2, 0.25, 2 * HW))
+skirt = move(0, -0.55, 0, cube(0.2, 0.6, 2.9))
+roof = intersection(move(0, 2.45, 0, scale(1, 0.26, 1, rotateZ(90, cylinder(HW, 0.2)))), move(0, 2.7, 0, cube(0.2, 0.9, 2 * HW)))
+door = move(0, 1.0, 0, cube(0.4, 2.0, 0.9))
+win = move(0, 1.45, 0, cube(0.56, 0.7, 0.5))
+material(plastic, paint(#C9CED6, wall, roof))
+material(matte, paint(#4A4E55, floor))
+material(matte, paint(#22252A, skirt))
+material(plastic, paint(#8D949E, door))
+material(matte, paint(#14181E, win))

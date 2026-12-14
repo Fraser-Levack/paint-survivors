@@ -1,0 +1,54 @@
+// export-res: 170
+// "Spritzer": a compact bullpup SMG with a long flat hopper on top.
+// Barrel +X, units are 10 cm. The muzzle tip is at (3.88, 0.1, 0).
+// Sight line: y 1.7 (red-dot tube on a riser, x 0.95..1.85).
+
+// --- Body: a rounded bullpup shell with a raised side panel and vents.
+bx = move(0.3, 0, 0, cube(4.2, 9, 9))
+by = move(0.3, 0, 0, cube(9, 1.1, 9))
+bz = move(0.3, 0, 0, cube(9, 9, 0.75))
+shell = smooth_union(0.2, smooth_intersection(0.12, bx, smooth_intersection(0.12, by, bz)), move(-1.4, -0.35, 0, cube(1.6, 0.6, 0.7)))
+vents = intersection(repeat(0.22, 0, 0, cube(0.09, 0.42, 9)), difference(move(1.55, 0.05, 0, cube(1.2, 0.42, 9)), cube(9, 9, 0.66)))
+port = move(-0.6, 0.3, 0.3, cube(0.8, 0.28, 0.3))
+body = difference(shell, group(vents, port))
+panel = move(-0.9, 0.0, 0, cube(1.6, 0.6, 0.8))
+charge = group(move(0.9, 0.3, -0.44, cube(0.5, 0.14, 0.12)), move(0.75, 0.3, -0.5, cube(0.12, 0.14, 0.12)))
+selector = move(-0.5, -0.25, -0.4, rotateX(90, cylinder(0.1, 0.06)))
+sling = move(-2.75, 0.2, 0, rotateZ(90, torus(0.16, 0.04)))
+
+// --- Barrel with a ported compensator.
+barrel = move(3.0, 0.1, 0, rotateZ(90, cylinder(0.2, 1.4)))
+comp = difference(move(3.7, 0.1, 0, rotateZ(90, cylinder(0.28, 0.36))), group(move(3.65, 0.35, 0, cube(0.08, 0.2, 0.3)), move(3.78, 0.35, 0, cube(0.08, 0.2, 0.3)), move(3.85, 0.1, 0, rotateZ(90, cylinder(0.13, 0.3)))))
+
+// --- Hopper: a long capsule with a hinged lid and a fill window.
+hopper = move(0.3, 0.95, 0, scale(1.9, 0.38, 0.5, sphere(1)))
+lid = move(-0.6, 1.3, 0, cube(0.7, 0.08, 0.5))
+hinge = move(-0.95, 1.3, 0, rotateX(90, cylinder(0.06, 0.52)))
+window = intersection(scale(1.9, 0.38, 0.5, move(0.157, 2.5, 0, sphere(1.02))), move(0.6, 0.95, -0.3, cube(1.4, 0.2, 0.4)))
+
+// --- Grips, stock, trigger.
+grip = move(-0.3, -1.05, 0, rotateZ(-10, cube(0.56, 1.4, 0.52)))
+gripRidges = move(-0.3, -1.05, 0, rotateZ(-10, intersection(repeat(0, 0.2, 0, cube(0.6, 0.06, 0.58)), cube(0.6, 1.1, 0.58))))
+foregrip = move(1.75, -0.9, 0, cube(0.5, 1.0, 0.5))
+foreRings = group(move(1.75, -0.7, 0, cube(0.54, 0.06, 0.54)), move(1.75, -1.0, 0, cube(0.54, 0.06, 0.54)), move(1.75, -1.3, 0, cube(0.54, 0.06, 0.54)))
+stock = difference(move(-2.35, -0.1, 0, cube(1.0, 0.95, 0.55)), move(-2.3, -0.1, 0, cube(0.55, 0.45, 1)))
+pad = move(-2.88, -0.1, 0, cube(0.1, 1.0, 0.6))
+guard = move(0.35, -0.68, 0, cube(0.9, 0.08, 0.4))
+trigger = move(0.15, -0.55, 0, rotateZ(-10, cube(0.1, 0.3, 0.1)))
+
+// --- Red dot (unchanged positions).
+sight = move(1.6, 0.8, 0, cube(0.5, 0.3, 0.3))
+riser = move(1.4, 1.25, 0, cube(0.5, 0.35, 0.3))
+tube = difference(move(1.4, 1.7, 0, rotateZ(90, cylinder(0.3, 0.9))), move(1.4, 1.7, 0, rotateZ(90, cylinder(0.24, 1.2))))
+knob = move(1.4, 1.7, -0.33, rotateX(90, cylinder(0.1, 0.08)))
+dot = move(1.75, 1.7, 0, sphere(0.045))
+
+material(plastic, paint(#1F3B4D, body, stock))
+material(plastic, paint(#2A4F66, panel))
+material(plastic, paint(#23252B, grip, foregrip, sight, riser, tube, knob, charge, selector, sling, lid, hinge, pad, guard, trigger))
+material(plastic, paint(#141518, gripRidges, foreRings))
+material(metal, paint(#5A5E66, barrel))
+material(plastic, paint(#FF7A1A, comp))
+material(plastic, paint(#3FF0FF, hopper))
+material(plastic, paint(#B8FBFF, window))
+material(neon, paint(#FF2A2A, dot))

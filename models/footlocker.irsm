@@ -1,0 +1,11 @@
+// export-res: 40
+// Crew footlocker, 1 m along Z, latch facing +X. Ground y = 0.
+box = move(0, 0.2, 0, cube(0.5, 0.4, 1.0))
+lid = move(0, 0.43, 0, cube(0.54, 0.1, 1.04))
+straps = group(move(0, 0.24, 0.3, cube(0.57, 0.5, 0.07)), move(0, 0.24, -0.3, cube(0.57, 0.5, 0.07)))
+latch = move(0.28, 0.36, 0, cube(0.05, 0.12, 0.14))
+star = move(0.26, 0.2, 0, rotateX(45, cube(0.03, 0.1, 0.1)))
+material(plastic, paint(#3C5A34, box))
+material(plastic, paint(#2E4628, lid))
+material(plastic, paint(#59636F, straps))
+material(plastic, paint(#C9920E, latch, star))

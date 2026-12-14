@@ -1,0 +1,41 @@
+// export-res: 150
+// "Smooth Operator": a paint saxophone held like a blaster, bell forward.
+// Barrel +X, units are 10 cm. The bell mouth (muzzle) is at (4.3, 0.1, 0).
+
+// --- Body: a brass cone with a flared bell, a crook and mouthpiece at the back.
+body = move(0.6, 0.0, 0, rotateZ(-90, cone(0.24, 0.42, 3.6)))
+bellOut = move(3.6, 0.1, 0, rotateZ(-90, cone(0.42, 1.05, 1.4)))
+bellIn = move(3.65, 0.1, 0, rotateZ(-90, cone(0.34, 0.97, 1.42)))
+bell = difference(bellOut, bellIn)
+bellRim = move(4.3, 0.1, 0, rotateZ(90, torus(1.0, 0.07)))
+bellJoin = move(2.85, 0.05, 0, rotateZ(90, cylinder(0.45, 0.18)))
+bellPaint = move(4.15, 0.1, 0, rotateZ(90, cylinder(0.8, 0.05)))
+crookA = move(-1.35, 0.05, 0, rotateZ(90, cylinder(0.2, 0.5)))
+crookBend = intersection(move(-1.6, 0.55, 0, rotateX(90, torus(0.5, 0.16))), move(-2.0, 0.55, 0, cube(0.8, 2, 1)))
+crookUp = move(-1.95, 0.9, 0, rotateZ(-30, cylinder(0.15, 0.4)))
+neck = move(-1.55, 1.08, 0, rotateZ(90, cone(0.15, 0.1, 0.8)))
+mouthpiece = move(-0.95, 1.08, 0, rotateZ(-90, cone(0.12, 0.07, 0.5)))
+ligature = move(-1.05, 1.08, 0, rotateZ(90, cylinder(0.14, 0.12)))
+reed = move(-0.95, 0.98, 0, cube(0.5, 0.03, 0.14))
+
+// --- Keys: pearl pads on cups along the top, a rod running beside them, guards.
+keyCups = group(move(-0.6, 0.3, 0, cylinder(0.17, 0.08)), move(0.0, 0.33, 0, cylinder(0.18, 0.08)), move(0.6, 0.36, 0, cylinder(0.2, 0.08)), move(1.25, 0.39, 0, cylinder(0.21, 0.08)), move(1.9, 0.43, 0, cylinder(0.22, 0.08)), move(2.5, 0.46, 0, cylinder(0.24, 0.08)))
+pearls = group(move(-0.6, 0.36, 0, scale(1, 0.35, 1, sphere(0.12))), move(0.0, 0.39, 0, scale(1, 0.35, 1, sphere(0.12))), move(0.6, 0.42, 0, scale(1, 0.35, 1, sphere(0.13))), move(1.25, 0.45, 0, scale(1, 0.35, 1, sphere(0.13))))
+rod = move(1.0, 0.33, -0.3, rotateZ(89, cylinder(0.04, 3.4)))
+posts = group(move(-0.5, 0.2, -0.3, cylinder(0.04, 0.2)), move(1.0, 0.25, -0.3, cylinder(0.04, 0.2)), move(2.5, 0.3, -0.3, cylinder(0.04, 0.2)))
+sideKeys = group(move(0.3, 0.0, -0.38, scale(1.6, 1, 0.4, sphere(0.14))), move(1.5, -0.05, -0.42, scale(1.6, 1, 0.4, sphere(0.15))), move(2.2, -0.1, -0.45, scale(1.6, 1, 0.4, sphere(0.15))))
+guard = intersection(move(2.2, -0.35, 0, rotateZ(90, torus(0.42, 0.04))), move(2.2, -0.6, 0, cube(1, 0.6, 2)))
+
+// --- Grip and trigger (it's still a blaster), and a neck strap ring.
+grip = move(0.5, -0.75, 0, rotateZ(-14, cube(0.48, 1.1, 0.44)))
+trigger = move(0.95, -0.4, 0, rotateZ(-10, cube(0.08, 0.24, 0.08)))
+tguard = move(1.0, -0.5, 0, cube(0.7, 0.06, 0.3))
+strapRing = move(-0.6, -0.27, 0, rotateX(90, torus(0.14, 0.035)))
+
+material(metal, paint(#E0B040, body, bell, bellJoin, crookA, crookBend, crookUp, neck, bellRim, keyCups, rod, posts, guard))
+material(neon, paint(#FF7A1A, bellPaint))
+material(plastic, paint(#16131C, mouthpiece, grip, trigger, tguard))
+material(metal, paint(#C7CCD4, ligature, strapRing))
+material(plastic, paint(#E8D9A8, reed))
+material(plastic, paint(#F4F1EA, pearls))
+material(metal, paint(#C9952E, sideKeys))

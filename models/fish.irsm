@@ -1,0 +1,61 @@
+// export-res: 92
+// Rabid pool fish: a big dome of a head that runs straight down into its body, a
+// tall fin on top, swim goggles and a sulky wavy mouth, with a small paintball gun
+// held in its fins. Legs (fish_leg) and tail (fish_tail) are separate models so
+// they can animate. Front faces +X. Units: 1 = 9.4 cm. Feet are at y = 0 when the
+// legs hang from the hips (see SPECIES.fish in src/enemies.js).
+
+// ---- One chunky shape: dome, heavy jowls, barrel body, and a lip over the mouth ----
+head = move(0.1, 9.2, 0, scale(2.95, 3.2, 3.05, sphere(1)))
+jaw = move(0.7, 6.7, 0, scale(2.95, 1.9, 3.35, sphere(1)))
+torso = move(-0.2, 4.5, 0, scale(2.35, 2.7, 2.7, sphere(1)))
+lip = move(1.9, 8, 0, scale(1.55, 0.95, 2.1, sphere(1)))
+body = smooth_union(0.6, smooth_union(0.9, smooth_union(1.2, head, jaw), torso), lip)
+
+// ---- Arms: two stubby fins folding in to the gun ----
+armL = group(move(0.2, 5.9, 3, sphere(0.72)), move(0.578, 5.77, 2.95, sphere(0.703)), move(0.947, 5.65, 2.87, sphere(0.687)), move(1.31, 5.54, 2.77, sphere(0.67)), move(1.66, 5.43, 2.64, sphere(0.653)), move(2, 5.34, 2.49, sphere(0.637)), move(2.33, 5.25, 2.31, sphere(0.62)), move(2.65, 5.17, 2.11, sphere(0.603)), move(2.96, 5.1, 1.89, sphere(0.587)), move(3.26, 5.04, 1.64, sphere(0.57)), move(3.55, 4.98, 1.37, sphere(0.553)), move(3.83, 4.94, 1.07, sphere(0.537)), move(4.1, 4.9, 0.75, sphere(0.52)))
+armR = group(move(0.2, 5.9, -3, sphere(0.72)), move(0.578, 5.77, -2.95, sphere(0.703)), move(0.947, 5.65, -2.87, sphere(0.687)), move(1.31, 5.54, -2.77, sphere(0.67)), move(1.66, 5.43, -2.64, sphere(0.653)), move(2, 5.34, -2.49, sphere(0.637)), move(2.33, 5.25, -2.31, sphere(0.62)), move(2.65, 5.17, -2.11, sphere(0.603)), move(2.96, 5.1, -1.89, sphere(0.587)), move(3.26, 5.04, -1.64, sphere(0.57)), move(3.55, 4.98, -1.37, sphere(0.553)), move(3.83, 4.94, -1.07, sphere(0.537)), move(4.1, 4.9, -0.75, sphere(0.52)))
+handL = move(4.2, 4.75, 0.72, rotateY(15, scale(0.9, 0.62, 0.34, sphere(1))))
+handR = move(4.2, 4.75, -0.72, rotateY(-15, scale(0.9, 0.62, 0.34, sphere(1))))
+
+// ---- Pale front: jaw and belly ----
+bib = intersection(body, group(move(3.4, 5.7, 0, scale(2.4, 1.75, 3.0, sphere(1))), move(2.3, 3.6, 0, scale(1.5, 2.2, 1.9, sphere(1)))))
+bibOut = scale(1.006, 1.0, 1.006, bib)
+
+// ---- The wavy mouth, and nostrils in the lip ----
+mouth = group(move(1.8, 7.62, -2.9, sphere(0.17)), move(2.1, 7.54, -2.77, sphere(0.17)), move(2.32, 7.46, -2.64, sphere(0.17)), move(2.52, 7.37, -2.5, sphere(0.17)), move(2.68, 7.27, -2.37, sphere(0.17)), move(2.8, 7.21, -2.24, sphere(0.17)), move(2.92, 7.15, -2.11, sphere(0.17)), move(3.04, 7.09, -1.98, sphere(0.17)), move(3.12, 7.02, -1.85, sphere(0.17)), move(3.22, 6.97, -1.71, sphere(0.17)), move(3.28, 6.94, -1.58, sphere(0.17)), move(3.34, 6.93, -1.45, sphere(0.17)), move(3.4, 6.96, -1.32, sphere(0.17)), move(3.44, 7.02, -1.19, sphere(0.17)), move(3.46, 7.09, -1.05, sphere(0.17)), move(3.5, 7.18, -0.923, sphere(0.17)), move(3.52, 7.28, -0.791, sphere(0.17)), move(3.56, 7.39, -0.659, sphere(0.17)), move(3.58, 7.49, -0.527, sphere(0.17)), move(3.6, 7.59, -0.395, sphere(0.17)), move(3.62, 7.68, -0.264, sphere(0.17)), move(3.62, 7.74, -0.132, sphere(0.17)), move(3.62, 7.77, 0, sphere(0.17)), move(3.62, 7.74, 0.132, sphere(0.17)), move(3.62, 7.68, 0.264, sphere(0.17)), move(3.6, 7.59, 0.395, sphere(0.17)), move(3.58, 7.49, 0.527, sphere(0.17)), move(3.56, 7.39, 0.659, sphere(0.17)), move(3.52, 7.28, 0.791, sphere(0.17)), move(3.5, 7.18, 0.923, sphere(0.17)), move(3.46, 7.09, 1.05, sphere(0.17)), move(3.44, 7.02, 1.19, sphere(0.17)), move(3.4, 6.96, 1.32, sphere(0.17)), move(3.34, 6.93, 1.45, sphere(0.17)), move(3.28, 6.94, 1.58, sphere(0.17)), move(3.22, 6.97, 1.71, sphere(0.17)), move(3.12, 7.02, 1.85, sphere(0.17)), move(3.04, 7.09, 1.98, sphere(0.17)), move(2.92, 7.15, 2.11, sphere(0.17)), move(2.8, 7.21, 2.24, sphere(0.17)), move(2.68, 7.27, 2.37, sphere(0.17)), move(2.52, 7.37, 2.5, sphere(0.17)), move(2.32, 7.46, 2.64, sphere(0.17)), move(2.1, 7.54, 2.77, sphere(0.17)), move(1.8, 7.62, 2.9, sphere(0.17)))
+nose = group(move(3.46, 8.35, 0.34, scale(1, 0.8, 1, sphere(0.15))), move(3.46, 8.35, -0.34, scale(1, 0.8, 1, sphere(0.15))))
+
+// ---- Swim goggles: fat purple rims, pale lenses with glaring eyes behind, strap ----
+rims = group(move(2.78, 9.95, 1.45, rotateY(24, rotateZ(6, rotateZ(90, scale(1, 1, 1.12, torus(1.02, 0.3)))))), move(2.78, 9.95, -1.45, rotateY(-24, rotateZ(6, rotateZ(90, scale(1, 1, 1.12, torus(1.02, 0.3)))))))
+cups = group(move(2.78, 9.95, 1.45, rotateY(24, rotateZ(6, move(-0.35, 0, 0, rotateZ(90, scale(1, 1, 1.12, cylinder(1.08, 0.8))))))), move(2.78, 9.95, -1.45, rotateY(-24, rotateZ(6, move(-0.35, 0, 0, rotateZ(90, scale(1, 1, 1.12, cylinder(1.08, 0.8))))))))
+lenses = group(move(2.78, 9.95, 1.45, rotateY(24, rotateZ(6, move(0.02, 0, 0, scale(0.3, 0.95, 1.05, sphere(1)))))), move(2.78, 9.95, -1.45, rotateY(-24, rotateZ(6, move(0.02, 0, 0, scale(0.3, 0.95, 1.05, sphere(1)))))))
+pupils = group(move(2.78, 9.95, 1.45, rotateY(24, rotateZ(6, move(0.2, -0.1, -0.22, scale(0.22, 0.5, 0.36, sphere(1)))))), move(2.78, 9.95, -1.45, rotateY(-24, rotateZ(6, move(0.2, -0.1, 0.22, scale(0.22, 0.5, 0.36, sphere(1)))))))
+lids = group(move(2.78, 9.95, 1.45, rotateY(24, rotateZ(6, move(0.14, 0.62, -0.1, rotateX(24, cube(0.42, 0.5, 1.9)))))), move(2.78, 9.95, -1.45, rotateY(-24, rotateZ(6, move(0.14, 0.62, 0.1, rotateX(-24, cube(0.42, 0.5, 1.9)))))))
+lidsIn = intersection(lids, group(move(2.78, 9.95, 1.45, rotateY(24, rotateZ(6, rotateZ(90, scale(1, 1, 1.12, cylinder(1.0, 0.8)))))), move(2.78, 9.95, -1.45, rotateY(-24, rotateZ(6, rotateZ(90, scale(1, 1, 1.12, cylinder(1.0, 0.8))))))))
+bridge = group(move(3.2, 10.2, 0, cube(0.4, 0.24, 1.3)), move(3.2, 9.8, 0, cube(0.4, 0.24, 1.3)))
+strap = intersection(move(0.1, 10.1, 0, scale(1, 1, 1.03, cylinder(3.05, 0.62))), move(-1.0, 10.1, 0, cube(6.2, 2, 8)))
+
+// ---- The fin: tall, thin and raked back, with a second one down its back ----
+fin = smooth_union(0.3, move(-0.65, 13.3, 0, rotateZ(-12, scale(1, 1, 0.2, cone(1.75, 0.18, 4.4)))), move(-0.3, 11.9, 0, scale(1.9, 0.9, 0.36, sphere(1))))
+fin2 = move(-3.1, 8.7, 0, rotateZ(-62, scale(1, 1, 0.22, cone(1.3, 0.15, 2.6))))
+gills = group(move(-0.5, 8.1, 2.98, rotateX(8, rotateZ(12, cube(0.18, 1.3, 0.35)))), move(-1.0, 8.0, 2.85, rotateX(8, rotateZ(12, cube(0.18, 1.2, 0.35)))), move(-0.5, 8.1, -2.98, rotateX(-8, rotateZ(12, cube(0.18, 1.3, 0.35)))), move(-1.0, 8.0, -2.85, rotateX(-8, rotateZ(12, cube(0.18, 1.2, 0.35)))))
+
+// ---- Gun: small and grey, a purple paint ball at the front ----
+gun = smooth_union(0.12, move(4.5, 5.35, 0, cube(2.5, 0.95, 0.85)), move(3.7, 4.4, 0, rotateZ(-12, cube(0.75, 1.5, 0.7))))
+nozzle = move(5.9, 5.45, 0, rotateZ(90, cylinder(0.36, 0.7)))
+muzzle = move(6.3, 5.45, 0, sphere(0.48))
+tank = move(4.2, 6.05, 0, rotateZ(90, cylinder(0.3, 1.3)))
+
+material(plastic, paint(#1263CC, body, armL, armR))
+material(plastic, paint(#C4E4F4, bibOut))
+material(matte, paint(#0E2A57, mouth, nose))
+material(plastic, paint(#0B3E94, fin, fin2, handL, handR, gills))
+material(plastic, paint(#8A2BE2, rims, cups, strap, bridge))
+material(plastic, paint(#E9FBFF, lenses))
+material(plastic, paint(#10131A, pupils))
+material(plastic, paint(#0B3E94, lidsIn))
+material(plastic, paint(#6E7681, gun))
+material(plastic, paint(#3B4048, nozzle))
+material(plastic, paint(#C7CCD4, tank))
+material(neon, paint(#A63DFF, muzzle))

@@ -1,0 +1,16 @@
+// export-res: 64
+// Poolside lounger on curved legs, 1.9 m along X with its head at -X. Ground y = 0.
+seat = group(move(0.38, 0.36, 0, cube(1.16, 0.06, 0.66)), move(-0.5, 0.58, 0, rotateZ(32, cube(0.84, 0.06, 0.66))))
+rails = group(move(0.38, 0.33, 0.35, rotateZ(90, cylinder(0.035, 1.2))), move(0.38, 0.33, -0.35, rotateZ(90, cylinder(0.035, 1.2))))
+hoop = intersection(rotateX(90, torus(0.62, 0.035)), move(0, 0.35, 0, cube(2, 0.62, 1)))
+legs = group(move(0.1, -0.28, 0.35, hoop), move(0.1, -0.28, -0.35, hoop))
+cushion = group(move(0.38, 0.42, 0, cube(1.14, 0.08, 0.58)), move(-0.5, 0.64, 0, rotateZ(32, cube(0.82, 0.08, 0.58))))
+stripes = intersection(group(move(0.38, 0.427, 0, cube(1.16, 0.084, 0.6)), move(-0.5, 0.647, 0, rotateZ(32, cube(0.84, 0.084, 0.6)))), group(move(0, 0, 0.15, cube(4, 4, 0.1)), move(0, 0, -0.15, cube(4, 4, 0.1))))
+pillow = move(-0.72, 0.88, 0, rotateZ(32, scale(1, 0.45, 1.6, sphere(0.16))))
+towel = group(move(0.5, 0.48, 0.02, cube(0.5, 0.04, 0.64)), move(0.5, 0.3, 0.36, cube(0.5, 0.38, 0.04)))
+band = group(move(0.36, 0.487, 0.02, cube(0.07, 0.044, 0.66)), move(0.64, 0.487, 0.02, cube(0.07, 0.044, 0.66)))
+material(matte, paint(#E8607A, towel))
+material(matte, paint(#FFE9EC, band))
+material(plastic, paint(#F3F6F8, seat, rails, legs))
+material(matte, paint(#F6D25A, cushion, pillow))
+material(matte, paint(#FFF6DA, stripes))

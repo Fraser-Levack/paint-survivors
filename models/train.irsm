@@ -1,0 +1,32 @@
+// export-res: 180
+// Subway car, 18 m long, front faces +X. Ground (rail top) y = 0.
+L = 18
+W = 2.9
+by = 2.2
+body = smooth_union(0.25, move(0, by, 0, cube(L, 3.2, W)), move(0, 3.75, 0, scale(1, 0.22, 1, rotateZ(90, cylinder(1.45, L)))))
+stripe = intersection(move(0, 1.4, 0, cube(L + 1, 0.35, W + 1)), move(0, by, 0, cube(L + 0.04, 3.2, W + 0.04)))
+win = cube(1.7, 0.95, W + 0.05)
+wins = group(move(-7.2, 2.65, 0, win), move(-2.5, 2.65, 0, win), move(2.5, 2.65, 0, win), move(7.2, 2.65, 0, win))
+door = cube(1.5, 2.2, W + 0.04)
+doors = group(move(-4.9, 1.95, 0, door), move(0, 1.95, 0, door), move(4.9, 1.95, 0, door))
+dwin = cube(0.5, 0.8, W + 0.07)
+dwins = group(move(-5.2, 2.5, 0, dwin), move(-4.6, 2.5, 0, dwin), move(-0.3, 2.5, 0, dwin), move(0.3, 2.5, 0, dwin), move(4.6, 2.5, 0, dwin), move(5.2, 2.5, 0, dwin))
+seam = cube(0.05, 2.2, W + 0.08)
+seams = group(move(-4.9, 1.95, 0, seam), move(0, 1.95, 0, seam), move(4.9, 1.95, 0, seam))
+screen = cube(0.06, 1.1, 2.3)
+screens = group(move(L / 2, 2.75, 0, screen), move(-L / 2, 2.75, 0, screen))
+lamp = sphere(0.16)
+lamps = group(move(L / 2, 1.25, 1.0, lamp), move(L / 2, 1.25, -1.0, lamp), move(-L / 2, 1.25, 1.0, lamp), move(-L / 2, 1.25, -1.0, lamp))
+dest = group(move(L / 2, 3.5, 0, cube(0.06, 0.3, 1.4)), move(-L / 2, 3.5, 0, cube(0.06, 0.3, 1.4)))
+bogie = cube(2.8, 0.55, 2.2)
+bogies = group(move(-6.2, 0.5, 0, bogie), move(6.2, 0.5, 0, bogie))
+wheel = rotateX(90, cylinder(0.42, 0.16))
+wheels = group(move(-7.1, 0.42, 0.75, wheel), move(-5.3, 0.42, 0.75, wheel), move(5.3, 0.42, 0.75, wheel), move(7.1, 0.42, 0.75, wheel), move(-7.1, 0.42, -0.75, wheel), move(-5.3, 0.42, -0.75, wheel), move(5.3, 0.42, -0.75, wheel), move(7.1, 0.42, -0.75, wheel))
+ac = group(move(-4.5, 4.05, 0, cube(2.2, 0.35, 1.6)), move(4.5, 4.05, 0, cube(2.2, 0.35, 1.6)))
+material(plastic, paint(#C9CED6, body, ac))
+material(plastic, paint(#2F6DB5, stripe))
+material(plastic, paint(#9EA4AD, doors))
+material(matte, paint(#14181E, wins, dwins, seams, screens))
+material(neon, paint(#FFF4C8, lamps))
+material(neon, paint(#8F4A06, dest))
+material(matte, paint(#22252A, bogies, wheels))

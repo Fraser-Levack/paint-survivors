@@ -1,0 +1,9 @@
+// export-res: 40
+// One sliding door leaf: 0.66 m wide (X), 2.1 m tall, 0.08 m thick (Z). The bottom is at y = 0.
+// Its meeting edge is at +X. The window is an open hole you can see (and shoot) through.
+win = move(0, 1.45, 0, cube(0.4, 0.75, 0.4))
+upper = difference(move(0, 1.4, 0, cube(0.66, 1.4, 0.1)), win)
+lower = move(0, 0.275, 0, cube(0.66, 0.55, 0.1))
+band = move(0, 0.675, 0, cube(0.66, 0.25, 0.18))
+material(plastic, paint(#AEB4BD, upper, lower))
+material(plastic, paint(#2F6DB5, band))

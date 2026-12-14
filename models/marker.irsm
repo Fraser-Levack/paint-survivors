@@ -1,0 +1,69 @@
+// export-res: 190
+// "Splat Marker": the starter gun. A mag-fed paintball marker with a full-length
+// top rail carrying real iron sights (a notch rear sight and a hooded front
+// post, both standing on the gun), a vented barrel shroud and an air-tank stock.
+// Barrel +X, units are 10 cm. The muzzle tip is at (6.2, 0.3, 0).
+// Sight line: y 1.31 (rear notch at x -1.4, front post at x 5.2).
+
+// --- Receiver: upper body blended into a lower trigger frame.
+upper = move(0.1, 0.35, 0, cube(3.8, 0.8, 0.66))
+lower = move(-0.35, -0.22, 0, cube(2.3, 0.5, 0.58))
+receiver = smooth_union(0.14, upper, lower)
+stripe = move(0.5, 0.5, 0, cube(1.8, 0.12, 0.68))
+bolt = move(-1.35, 0.42, 0, rotateZ(90, cylinder(0.16, 0.3)))
+
+// --- Top rail with teeth, running the length of the receiver.
+rail = move(0.1, 0.83, 0, cube(3.6, 0.16, 0.36))
+teeth = intersection(repeat(0.3, 0, 0, cube(0.13, 0.1, 0.4)), move(0.25, 0.96, 0, cube(3.0, 0.1, 0.4)))
+
+// --- Rear sight: a base clamped on the rail, two ears with a notch between.
+rearBase = move(-1.4, 1.08, 0, cube(0.42, 0.24, 0.52))
+rearEars = group(move(-1.4, 1.28, 0.15, cube(0.16, 0.2, 0.16)), move(-1.4, 1.28, -0.15, cube(0.16, 0.2, 0.16)))
+rearWings = group(move(-1.4, 1.22, 0.27, cube(0.3, 0.3, 0.06)), move(-1.4, 1.22, -0.27, cube(0.3, 0.3, 0.06)))
+
+// --- Barrel, a vented shroud and the muzzle.
+barrel = move(4.0, 0.3, 0, rotateZ(90, cylinder(0.2, 4.2)))
+shroud = difference(move(2.95, 0.3, 0, rotateZ(90, cylinder(0.36, 1.9))), intersection(repeat(0.38, 0, 0, cube(0.17, 1.0, 0.22)), move(2.95, 0.3, 0, cube(1.45, 1.0, 1.0))))
+collar = move(2.0, 0.3, 0, rotateZ(90, cylinder(0.4, 0.14)))
+muzzle = move(6.05, 0.3, 0, rotateZ(90, cylinder(0.28, 0.3)))
+muzzleRing = move(5.85, 0.3, 0, rotateZ(90, torus(0.25, 0.05)))
+
+// --- Front sight: a clamp on the barrel, a tower, the post and a hood around it.
+clamp = move(5.2, 0.3, 0, rotateZ(90, cylinder(0.3, 0.36)))
+tower = move(5.2, 0.82, 0, cube(0.3, 0.56, 0.22))
+post = move(5.2, 1.23, 0, cube(0.1, 0.26, 0.08))
+hood = group(move(5.2, 1.1, 0.2, cube(0.3, 0.58, 0.06)), move(5.2, 1.1, -0.2, cube(0.3, 0.58, 0.06)))
+frontDot = move(5.14, 1.31, 0, sphere(0.05))
+
+// --- Magazine (with a window showing the paintballs), grip, trigger.
+mag = difference(move(0.95, -0.9, 0, rotateZ(-6, cube(0.62, 1.3, 0.5))), move(0.95, -0.85, -0.25, rotateZ(-6, cube(0.22, 0.85, 0.12))))
+balls = group(move(0.93, -0.55, -0.12, sphere(0.14)), move(0.96, -0.82, -0.12, sphere(0.14)), move(0.99, -1.09, -0.12, sphere(0.14)))
+magBase = move(1.02, -1.6, 0, rotateZ(-6, cube(0.72, 0.14, 0.56)))
+grip = move(-0.85, -1.0, 0, rotateZ(-14, cube(0.6, 1.5, 0.56)))
+gripPadBody = group(move(-0.85, -1.0, -0.29, rotateZ(-14, cube(0.4, 1.1, 0.05))), move(-0.85, -1.0, 0.29, rotateZ(-14, cube(0.4, 1.1, 0.05))))
+gripPads = difference(gripPadBody, move(-0.85, -1.0, 0, rotateZ(-14, intersection(repeat(0.12, 0.12, 0, cube(0.06, 0.06, 0.7)), difference(cube(0.36, 1.0, 0.7), cube(9, 9, 0.6))))))
+screws = group(move(-0.3, 0.2, -0.34, rotateX(90, cylinder(0.05, 0.04))), move(1.3, 0.2, -0.34, rotateX(90, cylinder(0.05, 0.04))), move(-0.3, 0.2, 0.34, rotateX(90, cylinder(0.05, 0.04))), move(1.3, 0.2, 0.34, rotateX(90, cylinder(0.05, 0.04))))
+ejection = move(0.4, 0.55, 0.33, cube(0.7, 0.2, 0.04))
+guard = move(0.05, -0.62, 0, difference(rotateX(90, torus(0.42, 0.08)), move(0, 0.4, 0, cube(1.2, 0.8, 1))))
+trigger = move(-0.05, -0.62, 0, rotateZ(-10, cube(0.1, 0.32, 0.1)))
+
+// --- Air-tank stock: an adapter, the tank, a skeleton arm and a butt pad.
+adapter = move(-1.95, 0.05, 0, rotateZ(90, cylinder(0.26, 0.3)))
+tank = move(-3.05, -0.12, 0, rotateZ(90, cylinder(0.4, 1.9)))
+tankCap = move(-4.0, -0.12, 0, scale(0.5, 1, 1, sphere(0.4)))
+gauge = move(-2.2, 0.33, 0, cylinder(0.12, 0.12))
+arm = move(-3.0, -0.62, 0, cube(2.2, 0.16, 0.2))
+pad = move(-4.15, -0.3, 0, cube(0.2, 1.1, 0.56))
+
+material(plastic, paint(#2A2D34, receiver, guard, arm))
+material(plastic, paint(#23252B, rail, teeth, rearBase, rearEars, rearWings, clamp, tower, post, hood, grip, trigger, pad, magBase, collar))
+material(plastic, paint(#3B3F47, barrel, bolt, shroud, adapter))
+material(plastic, paint(#FF7A1A, stripe, muzzle, balls))
+material(plastic, paint(#F2F2F2, muzzleRing, gauge))
+material(plastic, paint(#C7CCD4, screws))
+material(plastic, paint(#141518, ejection))
+material(plastic, paint(#28B8C9, mag))
+material(plastic, paint(#5C3A22, gripPads))
+material(plastic, paint(#5A626E, tank))
+material(plastic, paint(#C7CCD4, tankCap))
+material(neon, paint(#FFB020, frontDot))

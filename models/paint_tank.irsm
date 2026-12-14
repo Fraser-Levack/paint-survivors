@@ -1,0 +1,10 @@
+// export-res: 56
+// Health pickup: a paint-thinner jug. Ground at y = 0.
+jug = smooth_union(0.2, move(0, 0.8, 0, cube(1.2, 1.6, 0.9)), move(0, 1.8, 0, cylinder(0.25, 0.5)))
+cap = move(0, 2.1, 0, cylinder(0.3, 0.2))
+label = move(0, 0.8, 0, cube(1.25, 0.8, 0.95))
+cross1 = move(0.63, 0.8, 0, cube(0.05, 0.55, 0.15))
+cross2 = move(0.63, 0.8, 0, cube(0.05, 0.15, 0.55))
+material(plastic, paint(#F4F4F4, jug))
+material(plastic, paint(#2BB673, label, cap))
+material(neon, paint(#FFFFFF, cross1, cross2))

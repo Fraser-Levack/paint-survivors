@@ -1,0 +1,16 @@
+// export-res: 84
+// Mess table with a bench down each side, 2.2 m along Z. Ground y = 0.
+top = move(0, 0.76, 0, cube(0.8, 0.07, 2.2))
+trim = move(0, 0.72, 0, cube(0.84, 0.05, 2.24))
+legs = group(move(0, 0.37, 0.75, cube(0.14, 0.7, 0.1)), move(0, 0.37, -0.75, cube(0.14, 0.7, 0.1)), move(0, 0.06, 0.75, cube(1.5, 0.1, 0.12)), move(0, 0.06, -0.75, cube(1.5, 0.1, 0.12)))
+benches = group(move(0.72, 0.44, 0, cube(0.32, 0.06, 2.0)), move(-0.72, 0.44, 0, cube(0.32, 0.06, 2.0)))
+benchLegs = group(move(-0.72, 0.24, -0.75, cube(0.08, 0.36, 0.1)), move(-0.72, 0.24, 0.75, cube(0.08, 0.36, 0.1)), move(0.72, 0.24, -0.75, cube(0.08, 0.36, 0.1)), move(0.72, 0.24, 0.75, cube(0.08, 0.36, 0.1)))
+trays = group(move(0.18, 0.81, 0.55, cube(0.3, 0.03, 0.42)), move(-0.18, 0.81, -0.4, cube(0.3, 0.03, 0.42)))
+food = group(move(0.2, 0.84, 0.62, sphere(0.07)), move(0.14, 0.84, 0.46, cube(0.1, 0.06, 0.12)), move(-0.2, 0.84, -0.48, sphere(0.07)), move(-0.16, 0.84, -0.3, cube(0.1, 0.06, 0.12)))
+mugs = group(move(0.2, 0.86, 0.2, cylinder(0.05, 0.13)), move(-0.22, 0.86, -0.75, cylinder(0.05, 0.13)), move(0.05, 0.86, -0.1, cylinder(0.05, 0.13)))
+material(plastic, paint(#AEB7C0, top))
+material(plastic, paint(#2A313B, trim, legs, benchLegs))
+material(plastic, paint(#1F5A78, benches))
+material(plastic, paint(#59636F, trays))
+material(plastic, paint(#7CBF3A, food))
+material(plastic, paint(#E0A010, mugs))

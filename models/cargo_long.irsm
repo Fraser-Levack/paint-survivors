@@ -1,0 +1,13 @@
+// export-res: 56
+// Long cargo container, 2.4 m along Z, 1.2 m tall. Ground y = 0.
+body = move(0, 0.62, 0, cube(1.1, 1.08, 2.3))
+ribs = group(move(0, 0.62, -1.12, cube(1.2, 1.16, 0.12)), move(0, 0.62, -0.56, cube(1.2, 1.16, 0.12)), move(0, 0.62, 0, cube(1.2, 1.16, 0.12)), move(0, 0.62, 0.56, cube(1.2, 1.16, 0.12)), move(0, 0.62, 1.12, cube(1.2, 1.16, 0.12)))
+skids = group(move(0.35, 0.05, 0, cube(0.2, 0.1, 2.4)), move(-0.35, 0.05, 0, cube(0.2, 0.1, 2.4)))
+lid = move(0, 1.17, 0, cube(1.2, 0.07, 2.4))
+label = group(move(0.57, 0.7, 0.28, cube(0.05, 0.4, 0.36)), move(-0.57, 0.7, -0.28, cube(0.05, 0.4, 0.36)))
+warn = group(move(0.6, 0.7, 0.28, rotateX(45, cube(0.04, 0.18, 0.18))), move(-0.6, 0.7, -0.28, rotateX(45, cube(0.04, 0.18, 0.18))))
+material(plastic, paint(#7E8C2E, body))
+material(plastic, paint(#4E5A1C, ribs, lid))
+material(plastic, paint(#2A313B, skids))
+material(plastic, paint(#D9DEE4, label))
+material(plastic, paint(#15171B, warn))

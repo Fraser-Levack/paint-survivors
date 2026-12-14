@@ -1,0 +1,12 @@
+// export-res: 64
+// Water slide segment: an open half-pipe, 1.1 m long along +X, placed end to end along the slide's curve.
+// The rider's seat (bottom of the trough) is at the origin; the pipe's centre is 0.5 m above it.
+outer = move(0, 0.5, 0, rotateZ(90, cylinder(0.6, 1.1)))
+inner = move(0, 0.5, 0, rotateZ(90, cylinder(0.5, 1.2)))
+lid = move(0, 1.3, 0, cube(1.3, 1.2, 1.4))
+trough = difference(difference(outer, inner), lid)
+rims = group(move(0, 0.68, 0.55, rotateZ(90, cylinder(0.05, 1.1))), move(0, 0.68, -0.55, rotateZ(90, cylinder(0.05, 1.1))))
+stripe = intersection(trough, move(0, -0.12, 0, cube(1.2, 0.2, 1.4)))
+material(plastic, paint(#FFB627, trough))
+material(plastic, paint(#E8473C, stripe))
+material(plastic, paint(#F4F7FA, rims))

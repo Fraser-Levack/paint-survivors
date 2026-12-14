@@ -1,0 +1,11 @@
+// export-res: 60
+// Price board for the reception, 1.8 m along Z, facing +X, on a stand. Ground y = 0.
+board = move(0, 1.5, 0, cube(0.08, 1.0, 1.8))
+screenP = move(0.035, 1.5, 0, cube(0.04, 0.9, 1.7))
+rows = group(move(0.055, 1.78, 0.25, cube(0.03, 0.07, 0.95)), move(0.055, 1.6, 0.35, cube(0.03, 0.05, 0.75)), move(0.055, 1.46, 0.3, cube(0.03, 0.05, 0.85)), move(0.055, 1.32, 0.4, cube(0.03, 0.05, 0.65)))
+prices = group(move(0.055, 1.6, -0.6, cube(0.03, 0.05, 0.25)), move(0.055, 1.46, -0.6, cube(0.03, 0.05, 0.25)), move(0.055, 1.32, -0.6, cube(0.03, 0.05, 0.25)))
+legs = group(move(-0.02, 0.5, 0.6, cylinder(0.03, 1.0)), move(-0.02, 0.5, -0.6, cylinder(0.03, 1.0)), move(0, 0.02, 0.6, cube(0.44, 0.04, 0.1)), move(0, 0.02, -0.6, cube(0.44, 0.04, 0.1)))
+material(plastic, paint(#F3F6F8, board, legs))
+material(plastic, paint(#0F5C82, screenP))
+material(neon, paint(#E9FBFF, rows))
+material(neon, paint(#FFE27A, prices))

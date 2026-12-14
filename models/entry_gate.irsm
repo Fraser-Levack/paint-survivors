@@ -1,0 +1,10 @@
+// export-res: 38
+// Ticket gate post: a round-ended pedestal with a reader, 1.1 m along X. Ground y = 0.
+body = group(move(0, 0.5, 0, cube(0.8, 1.0, 0.22)), move(0.4, 0.5, 0, cylinder(0.11, 1.0)), move(-0.4, 0.5, 0, cylinder(0.11, 1.0)))
+lid = group(move(0, 1.02, 0, cube(0.8, 0.05, 0.26)), move(0.4, 1.02, 0, cylinder(0.13, 0.05)), move(-0.4, 1.02, 0, cylinder(0.13, 0.05)))
+reader = move(0.36, 1.06, 0, cylinder(0.08, 0.04))
+arrow = group(move(0.51, 0.8, 0, cube(0.03, 0.2, 0.05)), move(-0.51, 0.8, 0, cube(0.03, 0.2, 0.05)))
+band = move(0, 0.12, 0, cube(0.82, 0.1, 0.24))
+material(plastic, paint(#F3F6F8, body))
+material(plastic, paint(#1B86A8, lid, band))
+material(neon, paint(#58F0A0, reader, arrow))

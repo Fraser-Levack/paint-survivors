@@ -1,0 +1,6 @@
+// export-res: 64
+// Changing-room bench, 2 m along Z, no back. Ground y = 0.
+slats = group(move(0.13, 0.45, 0, cube(0.11, 0.05, 2.0)), move(0, 0.45, 0, cube(0.11, 0.05, 2.0)), move(-0.13, 0.45, 0, cube(0.11, 0.05, 2.0)))
+legs = group(move(0, 0.21, 0.8, cube(0.36, 0.42, 0.08)), move(0, 0.21, -0.8, cube(0.36, 0.42, 0.08)))
+material(plastic, paint(#C8915A, slats))
+material(plastic, paint(#C7CCD4, legs))

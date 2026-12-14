@@ -1,0 +1,42 @@
+// export-res: 190
+// "The Decorator": a launcher that fires giant paint rollers along the floor.
+// Barrel +X, units are 10 cm. The loaded roller's centre is at (4.2, 0.3, 0).
+// Sight line: y 1.15 (rear notch on the tray at x 0.2, front post at x 3.3).
+
+// --- A long pole stock, a body, grips.
+pole = move(-1.8, 0.3, 0, rotateZ(90, cylinder(0.14, 3.0)))
+poleGrip = intersection(repeat(0.15, 0, 0, rotateZ(90, cylinder(0.17, 0.06))), move(-2.4, 0.3, 0, cube(1.6, 1, 1)))
+poleCap = move(-3.32, 0.3, 0, sphere(0.18))
+body = move(0.8, 0.3, 0, cube(2.0, 0.55, 0.5))
+grip = move(0.2, -0.4, 0, rotateZ(-14, cube(0.5, 1.0, 0.46)))
+fgrip = move(1.8, -0.3, 0, cube(0.4, 0.8, 0.4))
+trigger = move(0.55, -0.05, 0, rotateZ(-10, cube(0.08, 0.22, 0.08)))
+
+// --- Paint tray on top (the hopper), with a ribbed ramp and paint in it.
+tray = difference(move(0.6, 0.75, 0, cube(1.6, 0.35, 0.8)), move(0.65, 0.82, 0, cube(1.45, 0.35, 0.68)))
+trayPaint = move(0.85, 0.66, 0, cube(0.9, 0.06, 0.66))
+ramp = intersection(repeat(0.12, 0, 0, cube(0.04, 0.1, 0.66)), move(0.2, 0.68, 0, cube(0.5, 0.08, 0.66)))
+
+// --- Roller frame: a bent wire to one end of the axle, and the roller itself.
+wire = group(move(2.4, 0.3, 0.45, rotateZ(90, cylinder(0.05, 1.2))), move(3.0, 0.3, 0.62, rotateX(90, cylinder(0.05, 0.35))), move(3.6, 0.3, 0.75, rotateZ(90, cylinder(0.05, 1.2))))
+axle = move(4.2, 0.3, 0.1, rotateX(90, cylinder(0.05, 1.4)))
+roller = move(4.2, 0.3, 0, rotateX(90, cylinder(0.4, 1.2)))
+nap = intersection(repeat(0, 0, 0.12, rotateX(90, torus(0.4, 0.03))), move(4.2, 0.3, 0, cube(1, 1, 1.15)))
+caps = group(move(4.2, 0.3, 0.62, rotateX(90, cylinder(0.3, 0.05))), move(4.2, 0.3, -0.62, rotateX(90, cylinder(0.3, 0.05))))
+drips = group(move(4.1, -0.15, 0.2, scale(0.7, 1.4, 0.7, sphere(0.07))), move(4.3, -0.18, -0.3, scale(0.7, 1.5, 0.7, sphere(0.06))))
+
+// --- Sights.
+rearPost = move(0.2, 1.05, 0, cube(0.12, 0.3, 0.12))
+rearEars = group(move(0.2, 1.2, 0.1, cube(0.1, 0.1, 0.08)), move(0.2, 1.2, -0.1, cube(0.1, 0.1, 0.08)))
+frontPost = move(3.3, 0.75, 0, cube(0.08, 0.8, 0.08))
+frontTip = move(3.3, 1.13, 0, cube(0.05, 0.06, 0.05))
+
+material(plastic, paint(#C08040, pole))
+material(plastic, paint(#23252B, poleGrip, poleCap, grip, fgrip, trigger, rearPost, rearEars, frontPost))
+material(plastic, paint(#3E6FD0, body))
+material(plastic, paint(#C7CCD4, tray, caps))
+material(plastic, paint(#FF7A1A, trayPaint, roller, drips))
+material(plastic, paint(#E0601A, nap))
+material(plastic, paint(#9AA0AA, ramp))
+material(metal, paint(#C7CCD4, wire, axle))
+material(neon, paint(#FFB020, frontTip))

@@ -1,0 +1,10 @@
+// export-res: 30
+// Wheel truck. The origin is at the car floor (y = 0) and the wheels sit on the rails at y = -1.1. Gauge is ±0.72 (Z).
+frame = move(0, -0.72, 0, cube(2.6, 0.32, 1.9))
+wheel = rotateX(90, cylinder(0.4, 0.14))
+wheels = group(move(0.9, -0.7, 0.72, wheel), move(-0.9, -0.7, 0.72, wheel), move(0.9, -0.7, -0.72, wheel), move(-0.9, -0.7, -0.72, wheel))
+axle = group(move(0.9, -0.7, 0, rotateX(90, cylinder(0.08, 1.5))), move(-0.9, -0.7, 0, rotateX(90, cylinder(0.08, 1.5))))
+spring = group(move(0.45, -0.45, 0.85, cylinder(0.12, 0.3)), move(-0.45, -0.45, 0.85, cylinder(0.12, 0.3)), move(0.45, -0.45, -0.85, cylinder(0.12, 0.3)), move(-0.45, -0.45, -0.85, cylinder(0.12, 0.3)))
+material(matte, paint(#22252A, frame, axle))
+material(plastic, paint(#5A5F66, wheels))
+material(plastic, paint(#8A5A2A, spring))

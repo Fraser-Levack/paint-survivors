@@ -1,0 +1,8 @@
+// export-res: 150
+// Running lights under the saucer's rim (they spin round it). Same origin as saucer.
+track = move(0, -0.2, 0, scale(1, 0.6, 1, torus(3.35, 0.14)))
+lampsA = group(move(3.350, -0.280, 0.000, sphere(0.17)), move(2.369, -0.280, 2.369, sphere(0.17)), move(0.000, -0.280, 3.350, sphere(0.17)), move(-2.369, -0.280, 2.369, sphere(0.17)), move(-3.350, -0.280, 0.000, sphere(0.17)), move(-2.369, -0.280, -2.369, sphere(0.17)), move(-0.000, -0.280, -3.350, sphere(0.17)), move(2.369, -0.280, -2.369, sphere(0.17)))
+lampsB = group(move(3.095, -0.280, 1.282, sphere(0.17)), move(1.282, -0.280, 3.095, sphere(0.17)), move(-1.282, -0.280, 3.095, sphere(0.17)), move(-3.095, -0.280, 1.282, sphere(0.17)), move(-3.095, -0.280, -1.282, sphere(0.17)), move(-1.282, -0.280, -3.095, sphere(0.17)), move(1.282, -0.280, -3.095, sphere(0.17)), move(3.095, -0.280, -1.282, sphere(0.17)))
+material(plastic, paint(#4D4668, track))
+material(neon, paint(#3DFF7A, lampsA))
+material(neon, paint(#D58BFF, lampsB))

@@ -1,0 +1,14 @@
+// export-res: 46
+// A basket of pool noodles. Ground y = 0.
+basket = move(0, 0.33, 0, cone(0.28, 0.355, 0.66))
+inside = move(0, 0.65, 0, cylinder(0.32, 0.05))
+bands = group(move(0, 0.68, 0, torus(0.355, 0.03)), move(0, 0.1, 0, torus(0.3, 0.03)))
+a = group(move(0.12, 1.2, 0, rotateX(2, rotateZ(-4, cylinder(0.055, 1.15)))), move(-0.12, 1.2, 1.47e-17, rotateX(-2, rotateZ(4, cylinder(0.055, 1.15)))))
+b = group(move(0.0704, 1.12, 0.132, rotateX(4, rotateZ(-2, cylinder(0.055, 1.0)))), move(-0.0704, 1.12, -0.132, rotateX(-4, rotateZ(2, cylinder(0.055, 1.0)))))
+c = group(move(-0.0795, 1.26, 0.127, rotateX(4, rotateZ(3, cylinder(0.055, 1.25)))), move(0.0795, 1.26, -0.127, rotateX(-4, rotateZ(-3, cylinder(0.055, 1.25)))))
+material(plastic, paint(#F3F6F8, basket))
+material(matte, paint(#14303F, inside))
+material(plastic, paint(#1B86A8, bands))
+material(matte, paint(#F6D25A, a))
+material(matte, paint(#E8607A, b))
+material(matte, paint(#2FA283, c))

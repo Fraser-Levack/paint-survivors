@@ -1,0 +1,47 @@
+// export-res: 160
+// "Squirt Pistol": a cheap, light, toy-like paintball pistol.
+// Barrel +X, units are 10 cm. The muzzle tip is at (2.5, 0.35, 0).
+// Sight line: y 1.62 (toy peg ring at x -0.6, ring sight at x 1.5).
+
+// --- Moulded body: two blended halves with a seam line and a wave stripe.
+body = smooth_union(0.25, move(0.4, 0.35, 0, cube(2.6, 0.7, 0.55)), move(-0.6, 0.6, 0, scale(1, 0.7, 0.6, sphere(0.7))))
+seam = intersection(body, move(0, 0, 0, cube(9, 9, 0.03)))
+stripe = intersection(scale(1.02, 1.02, 1.06, body), move(0.6, 0.38, 0, rotateZ(-4, cube(2.2, 0.1, 9))))
+stripe2 = intersection(scale(1.02, 1.02, 1.06, body), move(0.8, 0.18, 0, rotateZ(-4, cube(1.6, 0.06, 9))))
+screws = group(move(-0.2, 0.15, -0.28, rotateX(90, cylinder(0.05, 0.04))), move(1.2, 0.15, -0.28, rotateX(90, cylinder(0.05, 0.04))), move(0.5, 0.55, -0.28, rotateX(90, cylinder(0.05, 0.04))))
+
+// --- Nozzle: a cone with a ribbed tip.
+nozzle = move(2.05, 0.35, 0, rotateZ(-90, cone(0.15, 0.3, 0.7)))
+tip = difference(move(2.42, 0.35, 0, rotateZ(90, cylinder(0.3, 0.16))), move(2.5, 0.35, 0, rotateZ(90, cylinder(0.1, 0.2))))
+tipRibs = group(move(2.33, 0.35, 0, rotateZ(90, torus(0.3, 0.03))), move(2.48, 0.35, 0, rotateZ(90, torus(0.3, 0.03))))
+
+// --- Grip with finger bumps, a toy trigger and guard.
+grip = move(-0.6, -0.6, 0, rotateZ(-14, cube(0.66, 1.5, 0.5)))
+bumps = group(move(-0.2, -0.45, 0, sphere(0.12)), move(-0.15, -0.75, 0, sphere(0.12)), move(-0.1, -1.05, 0, sphere(0.12)))
+gripBase = move(-0.78, -1.32, 0, rotateZ(-14, cube(0.8, 0.14, 0.58)))
+guard = move(0.3, -0.35, 0, difference(rotateX(90, torus(0.36, 0.09)), move(0, 0.35, 0, cube(1, 0.7, 1))))
+trigger = move(0.25, -0.32, 0, rotateZ(-8, scale(0.6, 1, 0.7, sphere(0.2))))
+
+// --- Paint tank on top with a twist cap and a little pressure bubble.
+tank = move(-0.6, 1.0, 0, sphere(0.42))
+tankBand = move(-0.6, 1.0, 0, torus(0.41, 0.04))
+cap = difference(move(-0.6, 1.44, 0, cylinder(0.16, 0.1)), intersection(repeat(0.07, 0, 0.07, cube(0.03, 0.2, 0.03)), difference(cube(9, 9, 9), move(-0.6, 1.44, 0, cylinder(0.13, 1)))))
+bubble = move(0.2, 0.74, -0.22, sphere(0.09))
+
+// --- Toy ring sight (unchanged positions: the game aims through it).
+peg = group(move(-0.6, 1.47, 0, cylinder(0.05, 0.12)), move(-0.6, 1.62, 0, rotateZ(90, torus(0.11, 0.045))))
+ringPost = move(1.5, 1.15, 0, cylinder(0.05, 0.9))
+ring = move(1.5, 1.62, 0, rotateZ(90, torus(0.22, 0.05)))
+ringDot = move(1.5, 1.62, 0, sphere(0.05))
+ringSpokes = group(move(1.5, 1.73, 0, cube(0.04, 0.2, 0.03)), move(1.5, 1.51, 0, cube(0.04, 0.2, 0.03)))
+postFoot = move(1.5, 0.72, 0, scale(1, 0.5, 1, sphere(0.14)))
+
+material(plastic, paint(#2F7FE0, body))
+material(plastic, paint(#1F5FB0, seam, stripe2))
+material(plastic, paint(#F2F2F2, stripe))
+material(plastic, paint(#FFD23F, grip, bumps, guard, peg, ringPost, ring, ringSpokes, postFoot, gripBase))
+material(plastic, paint(#FF7A1A, nozzle, tip, trigger, cap))
+material(plastic, paint(#FFF2A0, tipRibs, tankBand))
+material(plastic, paint(#3FF0FF, tank, bubble))
+material(plastic, paint(#C7CCD4, screws))
+material(neon, paint(#FF4F9A, ringDot))

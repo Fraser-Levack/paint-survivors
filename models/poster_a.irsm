@@ -1,0 +1,12 @@
+// export-res: 64
+// Wall poster in a frame, 1.6 m wide along Z, front faces +X. Centred on y = 0.
+frame = cube(0.06, 1.1, 1.6)
+bg = move(0.03, 0, 0, cube(0.02, 0.96, 1.46))
+sun = move(0.045, 0.15, 0.3, rotateZ(90, cylinder(0.28, 0.02)))
+hill = move(0.045, -0.35, 0, intersection(cube(0.02, 0.4, 1.46), move(0, -0.6, -0.2, rotateZ(90, cylinder(0.9, 0.02)))))
+band = move(0.045, 0.38, -0.35, cube(0.02, 0.1, 0.6))
+material(plastic, paint(#2A2D33, frame))
+material(matte, paint(#7FC8D8, bg))
+material(matte, paint(#F2C230, sun))
+material(matte, paint(#3E8E5C, hill))
+material(matte, paint(#F4F4F4, band))

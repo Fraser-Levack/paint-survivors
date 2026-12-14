@@ -1,0 +1,18 @@
+// export-res: 56
+// Steel bunk bed, 2.1 m along Z, open side facing +X. Ground y = 0.
+posts = group(move(-0.45, 0.95, -1.02, cube(0.07, 1.9, 0.07)), move(-0.45, 0.95, 1.02, cube(0.07, 1.9, 0.07)), move(0.45, 0.95, -1.02, cube(0.07, 1.9, 0.07)), move(0.45, 0.95, 1.02, cube(0.07, 1.9, 0.07)))
+frames = group(move(0, 0.38, 0, cube(0.97, 0.1, 2.1)), move(0, 1.3, 0, cube(0.97, 0.1, 2.1)))
+mattress = group(move(0, 0.5, 0, cube(0.84, 0.14, 1.96)), move(0, 1.42, 0, cube(0.84, 0.14, 1.96)))
+blankets = group(move(0.01, 0.51, -0.35, cube(0.88, 0.16, 1.2)), move(0.01, 1.43, -0.35, cube(0.88, 0.16, 1.2)))
+fold = group(move(0.01, 0.51, 0.22, cube(0.9, 0.18, 0.16)), move(0.01, 1.43, 0.22, cube(0.9, 0.18, 0.16)))
+pillows = group(move(0, 0.6, 0.76, scale(1, 0.4, 0.6, sphere(0.3))), move(0, 1.52, 0.76, scale(1, 0.4, 0.6, sphere(0.3))))
+ladder = group(move(0.5, 0.85, -0.95, cube(0.05, 1.7, 0.05)), move(0.5, 0.85, -0.6, cube(0.05, 1.7, 0.05)), move(0.5, 0.3, -0.775, cube(0.05, 0.05, 0.36)), move(0.5, 0.62, -0.775, cube(0.05, 0.05, 0.36)), move(0.5, 0.94, -0.775, cube(0.05, 0.05, 0.36)), move(0.5, 1.26, -0.775, cube(0.05, 0.05, 0.36)))
+guard = move(0.46, 1.62, 0.3, cube(0.04, 0.06, 1.3))
+lamps = group(move(-0.4, 1.12, 0.8, cube(0.08, 0.06, 0.3)), move(-0.4, 1.86, 0.8, cube(0.08, 0.06, 0.3)))
+material(plastic, paint(#59636F, posts, frames, guard))
+material(matte, paint(#D9DEE4, mattress))
+material(matte, paint(#1F5A78, blankets))
+material(matte, paint(#BFD4DE, fold))
+material(matte, paint(#EEF2F5, pillows))
+material(plastic, paint(#C9920E, ladder))
+material(neon, paint(#FFE2A8, lamps))

@@ -1,0 +1,17 @@
+// export-res: 90
+// The way in to the slide stairs: an arch like a breaking wave, 2.7 m along Z, faced from +X. You walk through it. Ground y = 0.
+posts = group(move(0, 1.2, 1.28, cylinder(0.12, 2.4)), move(0, 1.2, -1.28, cylinder(0.12, 2.4)))
+feet = group(move(0, 0.06, 1.28, cylinder(0.2, 0.12)), move(0, 0.06, -1.28, cylinder(0.2, 0.12)))
+arch = intersection(move(0, 2.4, 0, scale(1, 0.62, 1, rotateZ(90, torus(1.28, 0.13)))), move(0, 3.4, 0, cube(2, 2, 4)))
+waves = group(move(0, 2.7, 1.25, sphere(0.17)), move(0, 2.88, 1.16, sphere(0.17)), move(0, 3.03, 1.01, sphere(0.17)), move(0, 3.16, 0.806, sphere(0.17)), move(0, 3.25, 0.561, sphere(0.17)), move(0, 3.31, 0.288, sphere(0.17)), move(0, 3.33, 7.84e-17, sphere(0.17)), move(0, 3.31, -0.288, sphere(0.17)), move(0, 3.25, -0.561, sphere(0.17)), move(0, 3.16, -0.806, sphere(0.17)), move(0, 3.03, -1.01, sphere(0.17)), move(0, 2.88, -1.16, sphere(0.17)), move(0, 2.7, -1.25, sphere(0.17)))
+board = move(0, 2.5, 0, cube(0.14, 0.5, 2.2))
+boardEnds = group(move(0, 2.5, 1.1, rotateZ(90, cylinder(0.25, 0.14))), move(0, 2.5, -1.1, rotateZ(90, cylinder(0.25, 0.14))))
+flume = group(move(0.07, 2.64, 0.6, sphere(0.045)), move(0.07, 2.64, 0.552, sphere(0.045)), move(0.07, 2.64, 0.504, sphere(0.045)), move(0.07, 2.64, 0.456, sphere(0.045)), move(0.07, 2.63, 0.408, sphere(0.045)), move(0.07, 2.63, 0.36, sphere(0.045)), move(0.07, 2.62, 0.312, sphere(0.045)), move(0.07, 2.62, 0.265, sphere(0.045)), move(0.07, 2.61, 0.217, sphere(0.045)), move(0.07, 2.6, 0.169, sphere(0.045)), move(0.07, 2.59, 0.121, sphere(0.045)), move(0.07, 2.59, 0.0729, sphere(0.045)), move(0.07, 2.58, 0.025, sphere(0.045)), move(0.07, 2.56, -0.0229, sphere(0.045)), move(0.07, 2.55, -0.0708, sphere(0.045)), move(0.07, 2.54, -0.119, sphere(0.045)), move(0.07, 2.52, -0.167, sphere(0.045)), move(0.07, 2.51, -0.215, sphere(0.045)), move(0.07, 2.49, -0.262, sphere(0.045)), move(0.07, 2.48, -0.31, sphere(0.045)), move(0.07, 2.46, -0.358, sphere(0.045)), move(0.07, 2.44, -0.406, sphere(0.045)), move(0.07, 2.42, -0.454, sphere(0.045)), move(0.07, 2.4, -0.502, sphere(0.045)), move(0.07, 2.38, -0.55, sphere(0.045)))
+rider = group(move(0.08, 2.66, 0.0, sphere(0.065)), move(0.08, 2.58, -0.1, scale(0.5, 0.5, 1.6, sphere(0.08))))
+drops = group(move(0.07, 2.46, -0.72, sphere(0.045)), move(0.07, 2.56, -0.78, sphere(0.04)), move(0.07, 2.42, -0.86, sphere(0.035)))
+chev = group(move(0.07, 2.54, 0.94, rotateX(45, cube(0.04, 0.17, 0.045))), move(0.07, 2.54, 0.84, rotateX(-45, cube(0.04, 0.17, 0.045))), move(0.07, 2.42, 0.94, rotateX(45, cube(0.04, 0.17, 0.045))), move(0.07, 2.42, 0.84, rotateX(-45, cube(0.04, 0.17, 0.045))))
+material(plastic, paint(#F3F6F8, posts, waves))
+material(plastic, paint(#1B86A8, feet, board, boardEnds))
+material(plastic, paint(#F6B52A, arch))
+material(neon, paint(#FFE27A, flume, chev))
+material(neon, paint(#FFFFFF, rider, drops))

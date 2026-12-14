@@ -1,0 +1,65 @@
+// export-res: 170
+// "Hand Cannon": a chunky, heavy paintball pistol (the big-pistol role).
+// Barrel +X, units are 10 cm. The muzzle tip is at (3.15, 0.45, 0).
+// Sight line: y 1.0 (3-dot irons: rear at x -0.95, front at x 2.0).
+
+// --- Slide: a rounded block with grip serrations, an ejection port and a barrel hood.
+sx = move(0.6, 0.45, 0, cube(3.4, 9, 9))
+sy = move(0.6, 0.45, 0, cube(9, 0.8, 9))
+sz = move(0.6, 0.45, 0, cube(9, 9, 0.62))
+slideBody = smooth_intersection(0.09, sx, smooth_intersection(0.09, sy, sz))
+sideZone = difference(cube(9, 9, 9), cube(9, 9, 0.46))
+serrBack = intersection(repeat(0.15, 0, 0, cube(0.075, 0.6, 9)), intersection(sideZone, move(-0.62, 0.5, 0, cube(0.62, 0.55, 9))))
+serrFront = intersection(repeat(0.15, 0, 0, cube(0.075, 0.5, 9)), intersection(sideZone, move(1.78, 0.5, 0, cube(0.5, 0.45, 9))))
+port = move(0.95, 0.78, 0.2, cube(0.95, 0.32, 0.34))
+slide = difference(slideBody, group(serrBack, serrFront, port))
+hood = move(0.95, 0.63, 0.05, cube(0.9, 0.18, 0.34))
+
+// --- Barrel and muzzle (with a bore).
+barrel = move(2.6, 0.45, 0, rotateZ(90, cylinder(0.3, 0.8)))
+muzzle = difference(move(3.05, 0.45, 0, rotateZ(90, cylinder(0.37, 0.2))), move(3.1, 0.45, 0, rotateZ(90, cylinder(0.17, 0.4))))
+
+// --- Frame: rounded, with an accessory rail (slotted) under the front.
+fx = move(0.3, -0.1, 0, cube(2.8, 9, 9))
+fy = move(0.3, -0.1, 0, cube(9, 0.45, 9))
+fz = move(0.3, -0.1, 0, cube(9, 9, 0.56))
+frame = smooth_intersection(0.06, fx, smooth_intersection(0.06, fy, fz))
+rail = difference(move(1.35, -0.4, 0, cube(1.1, 0.16, 0.42)), intersection(repeat(0.25, 0, 0, cube(0.1, 0.12, 0.6)), move(1.35, -0.46, 0, cube(1.0, 0.1, 0.6))))
+
+// --- CO2 cylinder under the rail, with a brass valve.
+co2 = move(1.55, -0.7, 0, rotateZ(90, cylinder(0.22, 1.4)))
+co2Cap = move(2.25, -0.7, 0, scale(0.45, 1, 1, sphere(0.22)))
+valve = move(0.75, -0.7, 0, rotateZ(90, cylinder(0.15, 0.22)))
+valveRing = move(0.88, -0.7, 0, rotateZ(90, torus(0.15, 0.03)))
+
+// --- Grip with checkered wood panels, a beavertail, hammer, mag base.
+grip = move(-0.7, -1.05, 0, rotateZ(-15, cube(0.75, 1.9, 0.56)))
+panelBody = move(-0.7, -1.05, 0, rotateZ(-15, cube(0.55, 1.45, 0.62)))
+checker = move(-0.7, -1.05, 0, rotateZ(-15, intersection(repeat(0.13, 0.13, 0, cube(0.065, 0.065, 9)), difference(cube(0.5, 1.35, 9), cube(9, 9, 0.56)))))
+panels = difference(panelBody, checker)
+screws = group(move(-0.62, -0.62, -0.31, rotateX(90, cylinder(0.06, 0.04))), move(-0.86, -1.48, -0.31, rotateX(90, cylinder(0.06, 0.04))), move(-0.62, -0.62, 0.31, rotateX(90, cylinder(0.06, 0.04))), move(-0.86, -1.48, 0.31, rotateX(90, cylinder(0.06, 0.04))))
+beaver = move(-1.2, -0.1, 0, rotateZ(-30, cube(0.45, 0.17, 0.5)))
+hammer = move(-1.2, 0.58, 0, rotateZ(-25, cube(0.17, 0.36, 0.2)))
+base = move(-0.95, -2.0, 0, rotateZ(-15, cube(0.85, 0.22, 0.62)))
+
+// --- Trigger, guard, controls on the left (-Z) side.
+guard = move(0.15, -0.6, 0, difference(rotateX(90, torus(0.42, 0.1)), move(0, 0.4, 0, cube(1.2, 0.8, 1))))
+trigger = move(0.08, -0.55, 0, rotateZ(-12, cube(0.1, 0.36, 0.12)))
+slideStop = move(0.55, 0.12, -0.3, cube(0.95, 0.1, 0.05))
+magRelease = move(-0.05, -0.22, -0.29, rotateX(90, cylinder(0.08, 0.06)))
+takedown = move(1.25, 0.02, -0.29, rotateX(90, cylinder(0.07, 0.06)))
+
+// --- 3-dot iron sights (unchanged positions: the game aims through them).
+rear = group(move(-0.95, 0.97, 0.15, cube(0.22, 0.24, 0.15)), move(-0.95, 0.97, -0.15, cube(0.22, 0.24, 0.15)))
+rearDots = group(move(-1.07, 1.0, 0.15, sphere(0.05)), move(-1.07, 1.0, -0.15, sphere(0.05)))
+front = move(2.0, 0.93, 0, cube(0.22, 0.16, 0.1))
+frontDot = move(1.88, 1.0, 0, sphere(0.05))
+
+material(plastic, paint(#C9A24A, slide))
+material(metal, paint(#5A5E66, hood, barrel))
+material(plastic, paint(#23252B, frame, rail, guard, rear, front, base, beaver, hammer, slideStop, magRelease, takedown, trigger, grip))
+material(plastic, paint(#5C3A22, panels))
+material(plastic, paint(#C7CCD4, co2, co2Cap))
+material(plastic, paint(#B8862B, valve, valveRing, screws))
+material(plastic, paint(#FF7A1A, muzzle))
+material(neon, paint(#F4FFF0, rearDots, frontDot))

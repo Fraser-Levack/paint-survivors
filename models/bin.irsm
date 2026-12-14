@@ -1,0 +1,10 @@
+// export-res: 56
+// Litter bin. Ground y = 0.
+body = difference(move(0, 0.45, 0, cylinder(0.3, 0.9)), move(0, 0.95, 0, cylinder(0.25, 0.3)))
+band1 = move(0, 0.2, 0, cylinder(0.315, 0.08))
+band2 = move(0, 0.75, 0, cylinder(0.315, 0.08))
+lid = move(0, 0.95, 0, difference(scale(1, 0.45, 1, sphere(0.33)), move(0, -0.5, 0, cube(1, 1, 1))))
+slot = move(0.27, 0.98, 0, cube(0.2, 0.08, 0.3))
+material(plastic, paint(#28463A, body, lid))
+material(plastic, paint(#B8BCC2, band1, band2))
+material(matte, paint(#101010, slot))

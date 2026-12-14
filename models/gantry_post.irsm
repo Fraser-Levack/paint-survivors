@@ -1,0 +1,17 @@
+// export-res: 72
+// Steel column holding up the gantry, 3.8 m tall. Ground y = 0.
+web = move(0, 1.9, 0, cube(0.36, 3.8, 0.12))
+flanges = group(move(0.18, 1.9, 0, cube(0.08, 3.8, 0.44)), move(-0.18, 1.9, 0, cube(0.08, 3.8, 0.44)))
+foot = move(0, 0.06, 0, cube(0.7, 0.12, 0.7))
+head = move(0, 3.7, 0, cube(0.8, 0.2, 0.6))
+gussets = group(move(0.33, 3.45, 0, rotateZ(-45, cube(0.08, 0.6, 0.3))), move(-0.33, 3.45, 0, rotateZ(45, cube(0.08, 0.6, 0.3))))
+bandBack = move(0, 0.75, 0, cube(0.48, 0.7, 0.48))
+stripes = intersection(move(0, 0.75, 0, cube(0.5, 0.7, 0.5)), rotateX(45, repeat(0, 0, 0.36, cube(2, 8, 0.18))))
+lamp = group(move(0.23, 2.2, 0, cube(0.04, 1.2, 0.1)), move(-0.23, 2.2, 0, cube(0.04, 1.2, 0.1)))
+bolts = group(move(-0.27, 0.14, -0.27, cylinder(0.04, 0.08)), move(-0.27, 0.14, 0.27, cylinder(0.04, 0.08)), move(0.27, 0.14, -0.27, cylinder(0.04, 0.08)), move(0.27, 0.14, 0.27, cylinder(0.04, 0.08)))
+material(plastic, paint(#39414D, web, flanges, gussets))
+material(plastic, paint(#59636F, foot, head))
+material(matte, paint(#15171B, bandBack))
+material(plastic, paint(#E0A010, stripes))
+material(neon, paint(#BFEFFF, lamp))
+material(plastic, paint(#8A939E, bolts))

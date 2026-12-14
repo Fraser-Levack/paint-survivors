@@ -1,0 +1,12 @@
+// export-res: 52
+// Three full bin bags slumped together, with a pizza box. Ground y = 0.
+bags = intersection(group(move(0, 0.294, 0, rotateY(0, scale(1, 0.972, 0.9, sphere(0.36)))), move(0.1, 0.235, 0.6, rotateY(30, scale(1, 0.875, 0.9, sphere(0.32)))), move(0.5, 0.185, 0.2, rotateY(60, scale(1, 0.786, 0.9, sphere(0.28))))), move(0, 1, 0, cube(4, 2, 4)))
+necks = group(move(0, 0.66, 0, cone(0.06, 0.15, 0.2)), move(0.1, 0.52, 0.6, cone(0.05, 0.13, 0.18)), move(0.5, 0.42, 0.2, cone(0.05, 0.12, 0.16)))
+ties = group(move(0, 0.61, 0, torus(0.07, 0.025)), move(0.1, 0.47, 0.6, torus(0.06, 0.025)), move(0.5, 0.38, 0.2, torus(0.06, 0.022)))
+box = move(0.42, 0.04, -0.42, rotateY(25, cube(0.42, 0.06, 0.42)))
+lid = move(0.28, 0.2, -0.5, rotateY(25, rotateZ(70, cube(0.42, 0.06, 0.42))))
+slice = move(0.45, 0.085, -0.4, rotateY(10, cube(0.16, 0.03, 0.12)))
+material(plastic, paint(#1E2126, bags, necks))
+material(plastic, paint(#D9B02A, ties))
+material(matte, paint(#B08C5A, box, lid))
+material(matte, paint(#E0A63A, slice))

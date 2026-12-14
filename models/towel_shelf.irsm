@@ -1,0 +1,11 @@
+// export-res: 48
+// Shelves of rolled towels, 1.1 m along Z, facing +X, back to a wall at x = 0. Ground y = 0.
+case = difference(move(0.2, 0.95, 0, cube(0.4, 1.9, 1.1)), move(0.26, 0.97, 0, cube(0.36, 1.74, 1.0)))
+shelves = group(move(0.2, 0.22, 0, cube(0.36, 0.04, 1.04)), move(0.2, 0.62, 0, cube(0.36, 0.04, 1.04)), move(0.2, 1.02, 0, cube(0.36, 0.04, 1.04)), move(0.2, 1.42, 0, cube(0.36, 0.04, 1.04)))
+white = group(move(0.2, 0.35, -0.36, rotateZ(90, cylinder(0.105, 0.34))), move(0.2, 0.35, 0.36, rotateZ(90, cylinder(0.105, 0.34))), move(0.2, 0.75, 0.12, rotateZ(90, cylinder(0.105, 0.34))), move(0.2, 1.15, -0.12, rotateZ(90, cylinder(0.105, 0.34))), move(0.2, 1.55, -0.36, rotateZ(90, cylinder(0.105, 0.34))), move(0.2, 1.55, 0.36, rotateZ(90, cylinder(0.105, 0.34))))
+teal = group(move(0.2, 0.35, -0.12, rotateZ(90, cylinder(0.105, 0.34))), move(0.2, 0.75, -0.36, rotateZ(90, cylinder(0.105, 0.34))), move(0.2, 0.75, 0.36, rotateZ(90, cylinder(0.105, 0.34))), move(0.2, 1.15, 0.12, rotateZ(90, cylinder(0.105, 0.34))), move(0.2, 1.55, -0.12, rotateZ(90, cylinder(0.105, 0.34))))
+sand = group(move(0.2, 0.35, 0.12, rotateZ(90, cylinder(0.105, 0.34))), move(0.2, 0.75, -0.12, rotateZ(90, cylinder(0.105, 0.34))), move(0.2, 1.15, -0.36, rotateZ(90, cylinder(0.105, 0.34))), move(0.2, 1.15, 0.36, rotateZ(90, cylinder(0.105, 0.34))), move(0.2, 1.55, 0.12, rotateZ(90, cylinder(0.105, 0.34))))
+material(plastic, paint(#C8915A, case, shelves))
+material(matte, paint(#FBFCFA, white))
+material(matte, paint(#2E97AD, teal))
+material(matte, paint(#F2CE72, sand))

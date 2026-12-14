@@ -1,0 +1,7 @@
+// export-res: 96
+// Safety railing, 4 m along Z. Ground y = 0.
+top = move(0, 1.0, 0, rotateX(90, cylinder(0.05, 4)))
+mid = move(0, 0.55, 0, rotateX(90, cylinder(0.04, 4)))
+post = cylinder(0.05, 1.0)
+posts = group(move(0, 0.5, -1.95, post), move(0, 0.5, -0.65, post), move(0, 0.5, 0.65, post), move(0, 0.5, 1.95, post))
+material(plastic, paint(#E1B12C, top, mid, posts))

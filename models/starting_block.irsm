@@ -1,0 +1,12 @@
+// export-res: 40
+// Starting block at the pool's edge, facing +X (towards the water). Ground y = 0.
+post = move(-0.1, 0.35, 0, cube(0.4, 0.7, 0.4))
+top = move(0.05, 0.75, 0, rotateZ(-8, cube(0.6, 0.1, 0.55)))
+grip = move(0.05, 0.82, 0, rotateZ(-8, cube(0.5, 0.06, 0.45)))
+plate = move(0.12, 0.42, 0, cube(0.2, 0.3, 0.32))
+bar = move(0.28, 0.7, 0, rotateX(90, cylinder(0.04, 0.5)))
+material(plastic, paint(#E9ECEF, post))
+material(plastic, paint(#3D8BFF, top))
+material(matte, paint(#2B6CCB, grip))
+material(plastic, paint(#FFD23F, plate))
+material(plastic, paint(#C7CCD4, bar))

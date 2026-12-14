@@ -1,0 +1,58 @@
+// export-res: 74
+// Little green invader: a huge tapering head with black almond eyes and a
+// purple headband, sloping shoulders, and a ray gun held in both hands. The
+// tentacle legs (alien_leg, alien_leg_in) are separate models so they can
+// animate. Front faces +X. Units: 1 = 10 cm. The floor is at y = 0 when the
+// tentacles hang from y = 5 (see SPECIES.alien in src/enemies.js).
+
+// ---- Head: a wide dome narrowing to a small chin ----
+skull = move(-0.1, 11.5, 0, scale(0.94, 0.9, 1.06, sphere(3.1)))
+jaw = move(0.35, 9.5, 0, rotateZ(180, cone(2.3, 0.7, 3.0)))
+head = smooth_union(1.3, skull, jaw)
+
+// ---- Almond eyes: tall, leaning outwards at the top ----
+eyeL = move(2.35, 10.75, 1.4, rotateY(-22, rotateX(-30, scale(0.5, 1.45, 0.82, sphere(1.0)))))
+eyeR = move(2.35, 10.75, -1.4, rotateY(22, rotateX(30, scale(0.5, 1.45, 0.82, sphere(1.0)))))
+glintL = move(2.86, 11.45, 1.42, sphere(0.24))
+glintR = move(2.86, 11.45, -1.2, sphere(0.24))
+nostrils = group(move(2.1, 9.1, 0.2, sphere(0.13)), move(2.1, 9.1, -0.2, sphere(0.13)))
+mouth = move(1.55, 8.45, 0, rotateX(8, cube(0.4, 0.16, 0.8)))
+
+// ---- Headband, knotted at the side with two loose ends ----
+band = move(-0.1, 12.75, 0, rotateX(5, scale(0.95, 1.5, 1.07, torus(2.92, 0.24))))
+knot = move(-0.5, 12.95, -3.3, sphere(0.46))
+tails = group(move(-0.7, 13.5, -3.95, rotateX(50, scale(0.5, 1.5, 0.9, sphere(0.55)))), move(-0.7, 12.4, -3.95, rotateX(-50, scale(0.5, 1.5, 0.9, sphere(0.55)))))
+
+// ---- Body: sloping shoulders, a pot belly and a flared base for the legs ----
+chest = move(0, 7.0, 0, cone(1.9, 1.0, 2.6))
+bellyB = move(0.1, 5.7, 0, scale(1, 0.9, 1.12, sphere(1.75)))
+base = move(0, 4.7, 0, scale(0.95, 0.5, 1.2, sphere(1.75)))
+torso = smooth_union(0.6, smooth_union(0.7, chest, bellyB), base)
+tummy = move(0.62, 5.6, 0, scale(0.82, 1.05, 0.85, sphere(1.45)))
+
+// ---- Arms: shoulder -> elbow -> hands on the gun ----
+armL = group(move(0.20, 7.60, 1.50, sphere(0.72)), move(0.20, 7.50, 1.63, sphere(0.71)), move(0.20, 7.37, 1.82, sphere(0.71)), move(0.19, 7.21, 2.04, sphere(0.70)), move(0.20, 7.03, 2.27, sphere(0.68)), move(0.24, 6.86, 2.46, sphere(0.67)), move(0.30, 6.70, 2.60, sphere(0.66)), move(0.40, 6.54, 2.69, sphere(0.65)), move(0.53, 6.37, 2.75, sphere(0.63)), move(0.68, 6.19, 2.78, sphere(0.62)), move(0.85, 6.03, 2.79, sphere(0.61)), move(1.02, 5.90, 2.76, sphere(0.59)), move(1.20, 5.80, 2.70, sphere(0.58)), move(1.39, 5.75, 2.60, sphere(0.57)), move(1.59, 5.73, 2.45, sphere(0.56)), move(1.81, 5.73, 2.27, sphere(0.55)), move(2.02, 5.75, 2.07, sphere(0.54)), move(2.22, 5.78, 1.88, sphere(0.53)), move(2.40, 5.80, 1.70, sphere(0.52)), move(2.57, 5.82, 1.53, sphere(0.51)), move(2.73, 5.86, 1.34, sphere(0.51)), move(2.88, 5.90, 1.16, sphere(0.51)), move(3.01, 5.94, 0.99, sphere(0.50)), move(3.12, 5.98, 0.85, sphere(0.50)), move(3.20, 6.00, 0.75, sphere(0.50)))
+armR = group(move(0.20, 7.60, -1.50, sphere(0.72)), move(0.21, 7.49, -1.63, sphere(0.71)), move(0.21, 7.34, -1.83, sphere(0.71)), move(0.22, 7.16, -2.05, sphere(0.70)), move(0.25, 6.96, -2.27, sphere(0.68)), move(0.31, 6.77, -2.47, sphere(0.67)), move(0.40, 6.60, -2.60, sphere(0.66)), move(0.54, 6.43, -2.67, sphere(0.65)), move(0.72, 6.26, -2.71, sphere(0.63)), move(0.93, 6.08, -2.73, sphere(0.62)), move(1.15, 5.92, -2.71, sphere(0.61)), move(1.38, 5.79, -2.66, sphere(0.59)), move(1.60, 5.70, -2.60, sphere(0.58)), move(1.82, 5.66, -2.50, sphere(0.57)), move(2.06, 5.66, -2.37, sphere(0.56)), move(2.30, 5.68, -2.21, sphere(0.55)), move(2.54, 5.72, -2.04, sphere(0.54)), move(2.78, 5.77, -1.86, sphere(0.53)), move(3.00, 5.80, -1.70, sphere(0.52)), move(3.23, 5.83, -1.53, sphere(0.51)), move(3.46, 5.87, -1.35, sphere(0.51)), move(3.69, 5.91, -1.17, sphere(0.51)), move(3.90, 5.94, -1.00, sphere(0.50)), move(4.07, 5.98, -0.85, sphere(0.50)), move(4.20, 6.00, -0.75, sphere(0.50)))
+fingers = group(move(3.3, 6.45, 0.62, sphere(0.3)), move(3.65, 6.2, 0.72, sphere(0.3)), move(4.3, 6.45, -0.62, sphere(0.3)), move(4.65, 6.2, -0.72, sphere(0.3)))
+skin = smooth_union(0.5, smooth_union(0.45, torso, head), group(armL, armR))
+spots = group(move(-1.6, 13.55, 1.4, scale(1, 0.6, 1, sphere(0.62))), move(-2.6, 11.6, 0.9, scale(0.5, 1, 1, sphere(0.6))), move(-2.5, 12.0, -1.4, scale(0.6, 1, 1, sphere(0.5))), move(0.6, 14.1, -1.0, scale(1, 0.35, 1, sphere(0.55))), move(-1.4, 5.9, 0.9, scale(0.6, 1, 1, sphere(0.55))))
+
+// ---- Ray gun: a chunky grey box, cooling fins and a purple emitter ----
+gunBody = move(4.0, 6.3, 0, cube(2.6, 1.35, 0.8))
+gunTop = move(3.8, 7.1, 0, cube(1.5, 0.35, 0.5))
+barrel = move(5.8, 6.4, 0, rotateZ(90, cylinder(0.28, 1.4)))
+fins = group(move(5.5, 6.4, 0, rotateZ(90, cylinder(0.5, 0.16))), move(5.9, 6.4, 0, rotateZ(90, cylinder(0.46, 0.16))), move(6.3, 6.4, 0, rotateZ(90, cylinder(0.42, 0.16))))
+emitter = move(6.75, 6.4, 0, sphere(0.42))
+cell = move(3.2, 6.4, 0, cube(0.6, 0.8, 0.95))
+
+material(plastic, paint(#4FB52F, skin))
+material(plastic, paint(#A9DE7C, tummy))
+material(plastic, paint(#3C8A2B, spots))
+material(plastic, paint(#7BD05A, fingers))
+material(plastic, paint(#0B0C10, eyeL, eyeR))
+material(neon, paint(#FFFFFF, glintL, glintR))
+material(plastic, paint(#2C6A20, nostrils, mouth))
+material(plastic, paint(#7B2CD6, band, knot, tails))
+material(plastic, paint(#7D848E, gunBody))
+material(plastic, paint(#3B3F47, gunTop, barrel, fins))
+material(neon, paint(#B266FF, emitter, cell))

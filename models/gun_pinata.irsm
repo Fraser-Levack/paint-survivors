@@ -1,0 +1,43 @@
+// export-res: 180
+// "Pinata Popper": a festive blunderbuss that fires pinatas full of paint candy.
+// Barrel +X, units are 10 cm. The muzzle (bell mouth) is at (4.2, 0.55, 0).
+// Sight line: y 1.32 (rear notch at x -0.5, bead on the bell at x 3.9).
+
+// --- Brass receiver and lock, wooden stock with a curved grip.
+receiver = move(0.0, 0.45, 0, cube(1.6, 0.7, 0.6))
+lock = move(0.0, 0.45, -0.32, scale(1, 0.7, 0.2, sphere(0.35)))
+hammer = move(-0.55, 0.85, 0, rotateZ(30, cube(0.12, 0.35, 0.14)))
+stock = smooth_union(0.25, move(-1.6, 0.1, 0, rotateZ(12, cube(2.0, 0.7, 0.5))), move(-2.5, -0.15, 0, rotateZ(12, cube(0.4, 1.1, 0.55))))
+butt = move(-2.72, -0.2, 0, rotateZ(12, cube(0.1, 1.15, 0.6)))
+guard = move(-0.1, -0.05, 0, difference(rotateX(90, torus(0.28, 0.06)), move(0, 0.28, 0, cube(1, 0.56, 1))))
+trigger = move(-0.15, 0.0, 0, rotateZ(-10, cube(0.08, 0.22, 0.08)))
+
+// --- Barrel with party bands, and the flared bell.
+barrel = move(2.0, 0.55, 0, rotateZ(90, cylinder(0.3, 2.4)))
+bandA = move(1.2, 0.55, 0, rotateZ(90, cylinder(0.33, 0.18)))
+bandB = move(1.6, 0.55, 0, rotateZ(90, cylinder(0.33, 0.18)))
+bandC = move(2.0, 0.55, 0, rotateZ(90, cylinder(0.33, 0.18)))
+bandD = move(2.4, 0.55, 0, rotateZ(90, cylinder(0.33, 0.18)))
+bell = difference(move(3.7, 0.55, 0, rotateZ(-90, cone(0.3, 0.7, 1.0))), move(3.75, 0.55, 0, rotateZ(-90, cone(0.22, 0.62, 1.1))))
+lip = move(4.2, 0.55, 0, rotateZ(90, torus(0.66, 0.06)))
+
+// --- Streamers hanging off the bell, and a bow on the barrel.
+streamers = group(move(3.3, 0.0, 0.25, rotateX(-12, cube(0.06, 0.9, 0.12))), move(3.55, -0.05, -0.28, rotateX(14, cube(0.06, 1.0, 0.12))), move(3.0, 0.05, 0.0, cube(0.06, 0.8, 0.12)))
+bow = group(move(2.8, 0.95, 0.15, rotateX(30, scale(1, 0.5, 1, sphere(0.16)))), move(2.8, 0.95, -0.15, rotateX(-30, scale(1, 0.5, 1, sphere(0.16)))), move(2.8, 0.92, 0, sphere(0.08)))
+
+// --- Sights.
+rearPost = move(-0.5, 1.05, 0, cube(0.14, 0.5, 0.14))
+rearEars = group(move(-0.5, 1.35, 0.1, cube(0.12, 0.12, 0.08)), move(-0.5, 1.35, -0.1, cube(0.12, 0.12, 0.08)))
+beadPost = move(3.9, 1.22, 0, cube(0.06, 0.12, 0.06))
+bead = move(3.88, 1.32, 0, sphere(0.05))
+
+material(metal, paint(#C9A24A, receiver, lock, hammer, lip))
+material(plastic, paint(#8A5A2A, stock))
+material(plastic, paint(#23252B, butt, guard, trigger, rearPost, rearEars, beadPost))
+material(plastic, paint(#3B3F47, barrel))
+material(plastic, paint(#FF4F9A, bandA, streamers))
+material(plastic, paint(#FFD23F, bandB, bow))
+material(plastic, paint(#3FF0FF, bandC))
+material(plastic, paint(#43C463, bandD))
+material(plastic, paint(#FF7A1A, bell))
+material(neon, paint(#FFB020, bead))

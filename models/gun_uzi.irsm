@@ -1,0 +1,41 @@
+// export-res: 150
+// "Buzzbox": a compact paint machine pistol. Barrel +X, units are 10 cm.
+// Muzzle at (3.1, 0.55, 0). Sight line: y 1.25 (rear aperture at x -1.3,
+// hooded front post at x 2.15).
+
+// --- Receiver: a stamped box with pressed ribs, a top cover and cocking knob.
+receiver = smooth_intersection(0.05, move(0.4, 0.5, 0, cube(4.0, 1.0, 0.56)), move(0.4, 0.5, 0, scale(1, 1, 0.6, rotateZ(90, cylinder(0.75, 4.1)))))
+ribs = intersection(repeat(0.5, 0, 0, cube(0.32, 0.3, 2)), move(0.1, 0.45, 0, cube(2.6, 0.32, 0.62)))
+cover = move(0.4, 1.02, 0, cube(3.6, 0.1, 0.42))
+coverGroove = move(0.4, 1.08, 0, cube(2.4, 0.06, 0.08))
+knob = move(0.9, 1.13, 0, cube(0.3, 0.16, 0.2))
+port = move(0.8, 0.65, -0.29, cube(1.0, 0.3, 0.04))
+// --- Barrel nut and short barrel.
+nut = move(2.5, 0.55, 0, rotateZ(90, cylinder(0.3, 0.2)))
+nutKnurl = intersection(repeat(0, 0, 0.08, cube(0.24, 2, 0.04)), move(2.5, 0.55, 0, rotateZ(90, cylinder(0.32, 0.18))))
+barrel = move(2.85, 0.55, 0, rotateZ(90, cylinder(0.14, 0.55)))
+bore = move(3.1, 0.55, 0, rotateZ(90, cylinder(0.07, 0.05)))
+// --- Grip with the magazine inside, grip safety, trigger and guard.
+grip = move(0.35, -0.55, 0, cube(0.62, 1.4, 0.5))
+gripPanels = group(move(0.35, -0.5, 0.26, cube(0.5, 1.1, 0.04)), move(0.35, -0.5, -0.26, cube(0.5, 1.1, 0.04)))
+gripSafety = move(-0.02, -0.4, 0, cube(0.12, 0.8, 0.3))
+mag = move(0.38, -1.4, 0, cube(0.42, 0.5, 0.34))
+magBase = move(0.4, -1.7, 0, cube(0.58, 0.12, 0.42))
+guard = move(1.15, -0.2, 0, difference(cube(0.9, 0.5, 0.2), move(0.05, 0.05, 0, cube(0.7, 0.36, 0.4))))
+trigger = move(1.0, -0.1, 0, rotateZ(-10, cube(0.08, 0.24, 0.08)))
+selector = move(-0.1, 0.15, -0.3, rotateX(90, cylinder(0.08, 0.06)))
+// --- Folding wire stock, folded under the receiver.
+stockBars = group(move(-0.9, -0.08, 0.22, rotateZ(90, cylinder(0.05, 2.2))), move(-0.9, -0.08, -0.22, rotateZ(90, cylinder(0.05, 2.2))))
+stockHinge = move(-1.6, 0.1, 0, rotateX(90, cylinder(0.1, 0.56)))
+buttPlate = move(0.2, -0.08, 0, cube(0.08, 0.3, 0.5))
+// --- Sights: a flip aperture at the back, a hooded post at the front.
+rearBase = move(-1.3, 1.08, 0, cube(0.2, 0.1, 0.4))
+rearAperture = difference(move(-1.3, 1.25, 0, cube(0.08, 0.28, 0.28)), move(-1.3, 1.25, 0, rotateZ(90, cylinder(0.06, 0.2))))
+frontHood = difference(move(2.15, 1.18, 0, cube(0.2, 0.32, 0.34)), move(2.15, 1.2, 0, cube(0.4, 0.3, 0.24)))
+frontPost = move(2.15, 1.18, 0, cube(0.05, 0.18, 0.05))
+material(metal, paint(#2E3138, receiver, cover, nut, barrel, gripSafety, magBase, stockHinge, rearBase, rearAperture, frontHood))
+material(metal, paint(#1F2226, ribs, coverGroove, port, bore, nutKnurl, mag, guard, trigger, stockBars, buttPlate))
+material(plastic, paint(#16131C, grip))
+material(plastic, paint(#FF7A1A, gripPanels))
+material(metal, paint(#C7CCD4, knob, selector))
+material(neon, paint(#FF7A1A, frontPost))

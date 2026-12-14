@@ -1,0 +1,8 @@
+// export-res: 46
+// Round tub chair facing +X. Ground y = 0.
+shell = difference(move(0, 0.5, 0, cylinder(0.36, 0.56)), group(move(0.04, 0.68, 0, cylinder(0.29, 0.5)), move(0.4, 0.8, 0, cube(0.5, 0.6, 1))))
+pad = move(0.04, 0.45, 0, scale(1, 0.28, 1, sphere(0.28)))
+legs = group(move(0.184, 0.12, 0.184, cylinder(0.025, 0.24)), move(-0.184, 0.12, 0.184, cylinder(0.025, 0.24)), move(-0.184, 0.12, -0.184, cylinder(0.025, 0.24)), move(0.184, 0.12, -0.184, cylinder(0.025, 0.24)))
+material(plastic, paint(#F3F6F8, shell))
+material(matte, paint(#1B86A8, pad))
+material(plastic, paint(#C8915A, legs))

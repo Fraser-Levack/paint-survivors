@@ -1,0 +1,23 @@
+// export-res: 64
+// Vending machine, front faces +X. Ground y = 0.
+d = 0.8
+w = 1.0
+h = 1.9
+body = move(0, h / 2, 0, cube(d, h, w))
+glass = move(d / 2, 1.2, -0.1, cube(0.04, 1.0, 0.7))
+p1 = move(d / 2 - 0.02, 1.5, -0.3, cube(0.04, 0.12, 0.12))
+p2 = move(d / 2 - 0.02, 1.5, -0.1, cube(0.04, 0.12, 0.12))
+p3 = move(d / 2 - 0.02, 1.5, 0.1, cube(0.04, 0.12, 0.12))
+p4 = move(d / 2 - 0.02, 1.15, -0.3, cube(0.04, 0.12, 0.12))
+p5 = move(d / 2 - 0.02, 1.15, -0.1, cube(0.04, 0.12, 0.12))
+p6 = move(d / 2 - 0.02, 1.15, 0.1, cube(0.04, 0.12, 0.12))
+panel = move(d / 2, 1.2, 0.36, cube(0.04, 0.7, 0.2))
+tray = move(d / 2, 0.35, -0.1, cube(0.05, 0.25, 0.7))
+topSign = move(d / 2, 1.8, 0, cube(0.04, 0.15, 0.9))
+material(plastic, paint(#C23B35, body))
+material(neon, paint(#1E3A4A, glass))
+material(plastic, paint(#F2C230, p1, p4))
+material(plastic, paint(#3D9BE9, p2, p5))
+material(plastic, paint(#5BC46A, p3, p6))
+material(plastic, paint(#2A2A2A, panel, tray))
+material(neon, paint(#8A8A8A, topSign))

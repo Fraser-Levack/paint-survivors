@@ -1,0 +1,12 @@
+// export-res: 64
+// Wall shower: pipe up the wall (at x = 0), a head angled out over +X, and a valve. Ground y = 0.
+pipe = move(0.08, 1.15, 0, cylinder(0.05, 2.1))
+arm = move(0.25, 2.15, 0, rotateZ(-75, cylinder(0.05, 0.4)))
+head = move(0.45, 2.05, 0, rotateZ(-30, cone(0.06, 0.18, 0.18)))
+valve = move(0.14, 1.2, 0, rotateZ(90, cylinder(0.1, 0.08)))
+handle = move(0.2, 1.2, 0, cube(0.05, 0.28, 0.05))
+drain = move(0.6, 0.005, 0, cylinder(0.14, 0.02))
+material(plastic, paint(#C7CCD4, pipe, arm, valve))
+material(plastic, paint(#9AA1AB, head))
+material(plastic, paint(#E0353B, handle))
+material(matte, paint(#2B2E33, drain))

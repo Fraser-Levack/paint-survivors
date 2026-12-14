@@ -1,0 +1,59 @@
+// export-res: 220
+// "Long Drip": a long-barrelled precision beam marker with a scope and a thumbhole stock.
+// Barrel +X, units are 10 cm. The muzzle tip is at (8.3, 0.35, 0).
+// Scope eyepiece (the game adds the eyecup and lens): cup at x -1.6, y 1.4, r 0.34.
+
+// --- Receiver: rounded, with a bolt and handle, an ejection port and screws.
+rx = move(0, 0.2, 0, cube(4.0, 9, 9))
+ry = move(0, 0.2, 0, cube(9, 0.95, 9))
+rz = move(0, 0.2, 0, cube(9, 9, 0.7))
+body = difference(smooth_intersection(0.1, rx, smooth_intersection(0.1, ry, rz)), move(0.3, 0.55, 0.3, cube(1.0, 0.28, 0.2)))
+bolt = move(-0.6, 0.45, 0, rotateZ(90, cylinder(0.2, 1.6)))
+boltHandle = group(move(-1.1, 0.45, -0.5, rotateX(90, cylinder(0.06, 0.6))), move(-1.1, 0.45, -0.82, sphere(0.13)))
+screws = group(move(-1.4, -0.1, -0.36, rotateX(90, cylinder(0.05, 0.03))), move(1.4, -0.1, -0.36, rotateX(90, cylinder(0.05, 0.03))))
+
+// --- Fluted barrel, a beam emitter muzzle with cooling vents.
+barrelCore = move(5.0, 0.35, 0, rotateZ(90, cylinder(0.2, 6.0)))
+flutes = intersection(group(move(0, 0.55, 0, cube(9, 0.06, 0.08)), move(0, 0.15, 0, cube(9, 0.06, 0.08)), move(0, 0.35, 0.2, cube(9, 0.08, 0.06)), move(0, 0.35, -0.2, cube(9, 0.08, 0.06))), move(4.6, 0.35, 0, cube(3.6, 2, 2)))
+barrel = difference(barrelCore, flutes)
+muzzle = difference(move(8.05, 0.35, 0, rotateZ(90, cylinder(0.34, 0.5))), group(move(8.05, 0.62, 0, cube(0.1, 0.25, 0.9)), move(7.9, 0.62, 0, cube(0.1, 0.25, 0.9)), move(8.2, 0.35, 0, rotateZ(90, cylinder(0.18, 0.4)))))
+emitter = move(8.25, 0.35, 0, rotateZ(90, cylinder(0.16, 0.04)))
+
+// --- Scope: tube, bells, turrets, rings that clamp it to the mounts.
+scope = move(0.4, 1.4, 0, rotateZ(90, cylinder(0.32, 3.4)))
+bellF = move(2.2, 1.4, 0, rotateZ(90, cylinder(0.46, 0.5)))
+hoodF = difference(move(2.6, 1.4, 0, rotateZ(90, cylinder(0.48, 0.3))), move(2.6, 1.4, 0, rotateZ(90, cylinder(0.42, 0.5))))
+bellB = difference(move(-1.4, 1.4, 0, rotateZ(90, cylinder(0.4, 0.4))), move(-1.6, 1.4, 0, rotateZ(90, cylinder(0.34, 0.16))))
+focusRing = intersection(repeat(0.07, 0, 0, cube(0.035, 2, 2)), difference(move(-1.0, 1.4, 0, rotateZ(90, cylinder(0.37, 0.4))), move(-1.0, 1.4, 0, rotateZ(90, cylinder(0.33, 1)))))
+lens = move(2.45, 1.4, 0, rotateZ(90, cylinder(0.38, 0.12)))
+turrets = group(move(0.4, 1.83, 0, cylinder(0.17, 0.26)), move(0.4, 1.4, 0.43, rotateX(90, cylinder(0.17, 0.26))), move(0.4, 1.4, -0.4, rotateX(90, cylinder(0.12, 0.2))))
+turretCaps = group(move(0.4, 1.97, 0, cylinder(0.19, 0.05)), move(0.4, 1.4, 0.57, rotateX(90, cylinder(0.19, 0.05))))
+mounts = group(move(-0.4, 0.9, 0, cube(0.35, 0.45, 0.35)), move(1.2, 0.9, 0, cube(0.35, 0.45, 0.35)))
+rings = group(move(-0.4, 1.4, 0, rotateZ(90, torus(0.34, 0.07))), move(1.2, 1.4, 0, rotateZ(90, torus(0.34, 0.07))))
+ringScrews = group(move(-0.4, 1.4, -0.42, rotateX(90, cylinder(0.05, 0.06))), move(1.2, 1.4, -0.42, rotateX(90, cylinder(0.05, 0.06))))
+
+// --- Thumbhole stock with an adjustable cheek riser and a rubber pad.
+stock = difference(move(-3.3, -0.25, 0, cube(2.8, 1.6, 0.66)), move(-2.9, -0.35, 0, cube(1.0, 0.7, 1.0)))
+cheek = move(-3.2, 0.72, 0, cube(1.4, 0.18, 0.56))
+cheekPosts = group(move(-3.6, 0.6, 0, cylinder(0.05, 0.2)), move(-2.8, 0.6, 0, cylinder(0.05, 0.2)))
+pad = move(-4.76, -0.25, 0, cube(0.14, 1.66, 0.7))
+grip = move(-1.5, -0.55, 0, rotateZ(-20, cube(0.5, 0.9, 0.5)))
+tguard = move(-0.6, -0.4, 0, cube(0.8, 0.07, 0.34))
+trigger = move(-0.7, -0.3, 0, rotateZ(-10, cube(0.1, 0.24, 0.1)))
+
+// --- Magazine (a paint cell) and a folded bipod under the fore-end.
+mag = move(0.7, -0.6, 0, cube(1.0, 0.8, 0.56))
+magCell = move(0.7, -0.6, -0.29, cube(0.7, 0.5, 0.04))
+bipod = move(3.4, -0.1, 0, cube(1.6, 0.22, 0.4))
+bipodLegs = group(move(3.6, -0.3, 0.15, cube(1.3, 0.1, 0.1)), move(3.6, -0.3, -0.15, cube(1.3, 0.1, 0.1)))
+bipodFeet = group(move(4.25, -0.3, 0.15, sphere(0.09)), move(4.25, -0.3, -0.15, sphere(0.09)))
+
+material(plastic, paint(#1F5F5A, body, stock))
+material(plastic, paint(#174744, cheek))
+material(plastic, paint(#23252B, scope, bellF, hoodF, bellB, mounts, bipod, turrets, rings, bolt, grip, tguard, trigger, pad, bipodLegs, cheekPosts))
+material(plastic, paint(#141518, focusRing, bipodFeet))
+material(metal, paint(#4A4E56, barrel, boltHandle))
+material(plastic, paint(#C7CCD4, screws, ringScrews))
+material(plastic, paint(#FF7A1A, muzzle, mag, turretCaps))
+material(neon, paint(#FFB020, emitter, magCell))
+material(neon, paint(#3FF0FF, lens))

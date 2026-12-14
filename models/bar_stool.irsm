@@ -1,0 +1,7 @@
+// export-res: 42
+// Round bar stool. Ground y = 0.
+seat = move(0, 0.74, 0, scale(1, 0.32, 1, sphere(0.21)))
+stem = group(move(0, 0.37, 0, cylinder(0.035, 0.72)), move(0, 0.02, 0, cylinder(0.2, 0.04)))
+step = move(0, 0.3, 0, torus(0.15, 0.02))
+material(matte, paint(#1B86A8, seat))
+material(plastic, paint(#C9D1D8, stem, step))

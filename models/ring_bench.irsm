@@ -1,0 +1,13 @@
+// export-res: 64
+// Round slatted bench that wraps a column: 1.3 m outer radius, 0.78 m inner. Ground y = 0.
+seat = move(0, 0.43, 0, difference(cylinder(1.3, 0.06), cylinder(0.78, 1)))
+gaps = move(0, 0.46, 0, group(torus(0.91, 0.016), torus(1.04, 0.016), torus(1.17, 0.016)))
+under = move(0, 0.37, 0, difference(cylinder(1.22, 0.08), cylinder(0.86, 1)))
+legs = group(move(1.04, 0.17, 0, rotateY(0, cube(0.34, 0.34, 0.06))), move(0.52, 0.17, 0.901, rotateY(60, cube(0.34, 0.34, 0.06))), move(-0.52, 0.17, 0.901, rotateY(120, cube(0.34, 0.34, 0.06))), move(-1.04, 0.17, 1.27e-16, rotateY(180, cube(0.34, 0.34, 0.06))), move(-0.52, 0.17, -0.901, rotateY(240, cube(0.34, 0.34, 0.06))), move(0.52, 0.17, -0.901, rotateY(300, cube(0.34, 0.34, 0.06))))
+towel = move(0.72, 0.5, 0.74, rotateY(45, scale(1, 0.6, 1, rotateX(90, cylinder(0.1, 0.34)))))
+bag = group(move(-0.95, 0.6, 0.4, rotateY(60, scale(1.5, 0.95, 0.8, sphere(0.17)))), move(-0.95, 0.72, 0.4, rotateY(60, rotateX(90, torus(0.11, 0.02)))))
+material(plastic, paint(#C8915A, seat))
+material(matte, paint(#7A5230, gaps))
+material(plastic, paint(#F3F6F8, under, legs))
+material(matte, paint(#F6D25A, towel))
+material(matte, paint(#E8607A, bag))

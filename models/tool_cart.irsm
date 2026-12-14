@@ -1,0 +1,14 @@
+// export-res: 44
+// Rolling tool chest, 1 m along Z, drawers facing +X. Ground y = 0.
+body = move(0, 0.55, 0, cube(0.5, 0.8, 0.95))
+drawers = group(move(0.26, 0.28, 0, cube(0.04, 0.15, 0.86)), move(0.26, 0.46, 0, cube(0.04, 0.15, 0.86)), move(0.26, 0.64, 0, cube(0.04, 0.15, 0.86)), move(0.26, 0.82, 0, cube(0.04, 0.15, 0.86)))
+handles = group(move(0.3, 0.3, 0, cube(0.04, 0.03, 0.5)), move(0.3, 0.48, 0, cube(0.04, 0.03, 0.5)), move(0.3, 0.66, 0, cube(0.04, 0.03, 0.5)), move(0.3, 0.84, 0, cube(0.04, 0.03, 0.5)))
+tray = difference(move(0, 1.0, 0, cube(0.54, 0.14, 1.0)), move(0, 1.05, 0, cube(0.46, 0.14, 0.92)))
+wheels = group(move(-0.18, 0.08, -0.38, rotateX(90, cylinder(0.08, 0.06))), move(-0.18, 0.08, 0.38, rotateX(90, cylinder(0.08, 0.06))), move(0.18, 0.08, -0.38, rotateX(90, cylinder(0.08, 0.06))), move(0.18, 0.08, 0.38, rotateX(90, cylinder(0.08, 0.06))))
+tools = group(move(0.05, 1.04, -0.2, rotateY(20, cube(0.06, 0.05, 0.45))), move(-0.1, 1.04, 0.2, rotateY(-35, cylinder(0.03, 0.1))), move(0.1, 1.06, 0.28, cube(0.12, 0.1, 0.2)))
+bar = move(0, 0.95, 0.53, rotateZ(90, cylinder(0.025, 0.45)))
+material(plastic, paint(#8C1F1A, body))
+material(plastic, paint(#B52A22, drawers))
+material(plastic, paint(#8A939E, handles, tools, bar))
+material(plastic, paint(#59636F, tray))
+material(matte, paint(#15171B, wheels))

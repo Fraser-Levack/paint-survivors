@@ -1,0 +1,8 @@
+// export-res: 36
+// Lifebuoy ring hanging on a wall (wall at x = 0, ring faces +X). Centred at y = 0.
+ring = move(0.12, 0, 0, rotateZ(90, torus(0.3, 0.1)))
+bands = intersection(ring, group(move(0.12, 0.3, 0, cube(0.4, 0.2, 0.25)), move(0.12, -0.3, 0, cube(0.4, 0.2, 0.25)), move(0.12, 0, 0.3, cube(0.4, 0.25, 0.2)), move(0.12, 0, -0.3, cube(0.4, 0.25, 0.2))))
+hook = move(0.04, 0.38, 0, cube(0.08, 0.1, 0.08))
+material(plastic, paint(#E0353B, difference(ring, bands)))
+material(plastic, paint(#F2F2F2, bands))
+material(plastic, paint(#C7CCD4, hook))

@@ -1,0 +1,13 @@
+// export-res: 64
+// Curved lounge sofa, a 100-degree arc of 2 m outer radius. The middle of its curve is at the origin; it sits along -X, facing +X. Ground y = 0.
+cut = group(rotateY(-34, move(-3, 1, 0, cube(6, 4, 1.3))), rotateY(-17, move(-3, 1, 0, cube(6, 4, 1.3))), rotateY(0, move(-3, 1, 0, cube(6, 4, 1.3))), rotateY(17, move(-3, 1, 0, cube(6, 4, 1.3))), rotateY(34, move(-3, 1, 0, cube(6, 4, 1.3))))
+base = intersection(move(0, 0.2, 0, difference(cylinder(1.96, 0.24), cylinder(1.18, 2))), cut)
+seat = intersection(move(0, 0.39, 0, difference(cylinder(2.0, 0.18), cylinder(1.1, 2))), cut)
+back = intersection(move(0, 0.65, 0, difference(cylinder(2.06, 0.7), cylinder(1.78, 2))), cut)
+roll = intersection(move(0, 1.0, 0, torus(1.92, 0.14)), cut)
+seams = intersection(move(0, 0.4, 0, difference(cylinder(2.02, 0.2), cylinder(1.08, 2))), group(rotateY(-26, move(-1.5, 1, 0, cube(1.6, 4, 0.04))), rotateY(0, move(-1.5, 1, 0, cube(1.6, 4, 0.04))), rotateY(26, move(-1.5, 1, 0, cube(1.6, 4, 0.04)))))
+cushions = group(move(-1.62, 0.66, 0.35, rotateY(10, rotateZ(18, scale(0.45, 1, 1, sphere(0.24))))), move(-1.35, 0.66, -0.95, rotateY(-35, rotateZ(18, scale(0.45, 1, 1, sphere(0.24))))))
+material(matte, paint(#1B86A8, seat, back, roll))
+material(plastic, paint(#C8915A, base))
+material(matte, paint(#12607A, seams))
+material(matte, paint(#F6D25A, cushions))

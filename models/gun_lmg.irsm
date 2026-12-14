@@ -1,0 +1,61 @@
+// export-res: 200
+// "Firehose": a light-machine-gun marker with a drum hopper, a cooling shroud and a carry handle.
+// Barrel +X, units are 10 cm. The muzzle tip is at (6.25, 0.35, 0).
+// Sight line: y 1.85 (rear ring on the carry handle at x 0, front post at x 4.9).
+
+// --- Receiver: rounded, with a hinged feed cover, latch and rivets.
+rx = move(0, 0.3, 0, cube(3.6, 9, 9))
+ry = move(0, 0.3, 0, cube(9, 1.2, 9))
+rz = move(0, 0.3, 0, cube(9, 9, 0.82))
+receiver = smooth_intersection(0.1, rx, smooth_intersection(0.1, ry, rz))
+feedCover = move(0.4, 0.95, 0, cube(1.8, 0.12, 0.7))
+latch = move(1.35, 0.92, 0, cube(0.14, 0.16, 0.5))
+coverHinge = move(-0.5, 0.95, 0, rotateX(90, cylinder(0.07, 0.72)))
+rivets = group(move(-1.4, 0.7, -0.42, sphere(0.05)), move(-1.4, -0.1, -0.42, sphere(0.05)), move(1.6, 0.7, -0.42, sphere(0.05)), move(1.6, -0.1, -0.42, sphere(0.05)), move(0.1, -0.1, -0.42, sphere(0.05)))
+charge = move(1.2, 0.4, -0.5, cube(0.3, 0.14, 0.18))
+
+// --- Cooling shroud with rings and vent slots, barrel, flash hider.
+shroudBody = move(3.4, 0.35, 0, rotateZ(90, cylinder(0.42, 3.2)))
+slots = intersection(repeat(0.35, 0, 0, cube(0.12, 0.2, 9)), move(3.4, 0.35, 0, cube(2.8, 0.2, 9)))
+shroud = difference(shroudBody, slots)
+rings = group(move(2.3, 0.35, 0, rotateZ(90, torus(0.44, 0.13))), move(3.0, 0.35, 0, rotateZ(90, torus(0.44, 0.13))), move(3.7, 0.35, 0, rotateZ(90, torus(0.44, 0.13))), move(4.4, 0.35, 0, rotateZ(90, torus(0.44, 0.13))))
+barrel = move(5.4, 0.35, 0, rotateZ(90, cylinder(0.18, 1.2)))
+hider = difference(move(6.1, 0.35, 0, rotateZ(90, cylinder(0.3, 0.3))), group(move(6.15, 0.35, 0, rotateZ(90, cylinder(0.2, 0.4))), move(6.18, 0.35, 0, cube(0.3, 0.7, 0.08)), move(6.18, 0.35, 0, cube(0.3, 0.08, 0.7))))
+
+// --- Drum hopper with ridges, rivets and a window onto the paintballs.
+drumBody = move(0.4, -0.85, 0, rotateX(90, cylinder(0.95, 0.9)))
+drumWindow = move(0.4, -0.85, -0.42, rotateX(90, cylinder(0.5, 0.1)))
+drum = difference(drumBody, drumWindow)
+drumRidges = group(move(0.4, -0.85, 0.3, rotateX(90, torus(0.95, 0.04))), move(0.4, -0.85, -0.3, rotateX(90, torus(0.95, 0.04))))
+drumBalls = group(move(0.2, -0.7, -0.36, sphere(0.14)), move(0.55, -0.65, -0.36, sphere(0.14)), move(0.3, -1.0, -0.36, sphere(0.14)), move(0.62, -0.98, -0.36, sphere(0.14)), move(0.42, -1.25, -0.36, sphere(0.12)))
+drumHub = move(0.4, -0.85, -0.38, rotateX(90, cylinder(0.12, 0.12)))
+neck = move(0.4, -0.15, 0, cube(0.45, 0.5, 0.45))
+
+// --- Carry handle, grip, buffer stock, extended bipod.
+handle = difference(move(0.6, 1.3, 0, cube(1.6, 0.7, 0.32)), move(0.6, 1.2, 0, cube(1.1, 0.45, 1)))
+grip = move(-1.0, -0.85, 0, rotateZ(-15, cube(0.6, 1.4, 0.56)))
+gripRidges = move(-1.0, -0.85, 0, rotateZ(-15, intersection(repeat(0, 0.18, 0, cube(0.64, 0.05, 0.62)), cube(0.64, 1.0, 0.62))))
+tguard = move(-0.3, -0.45, 0, cube(0.8, 0.07, 0.36))
+trigger = move(-0.4, -0.35, 0, rotateZ(-10, cube(0.1, 0.26, 0.1)))
+stock = move(-2.8, 0.1, 0, cube(2.0, 1.0, 0.62))
+stockRibs = intersection(repeat(0.3, 0, 0, cube(0.07, 1.04, 0.66)), move(-2.6, 0.1, 0, cube(1.4, 1.04, 0.66)))
+pad = move(-3.86, 0.1, 0, cube(0.14, 1.08, 0.68))
+legs = group(move(4.75, -0.75, 0.3, rotateX(-12, cube(0.16, 1.4, 0.16))), move(4.75, -0.75, -0.3, rotateX(12, cube(0.16, 1.4, 0.16))))
+feet = group(move(4.75, -1.45, 0.45, cube(0.3, 0.08, 0.24)), move(4.75, -1.45, -0.45, cube(0.3, 0.08, 0.24)))
+bipodClamp = move(4.75, 0.0, 0, rotateZ(90, cylinder(0.48, 0.24)))
+
+// --- Iron sights on the carry handle (unchanged positions).
+rearStem = move(0.0, 1.7, 0, cube(0.15, 0.15, 0.15))
+rearRing = move(0.0, 1.85, 0, rotateZ(90, torus(0.12, 0.05)))
+frontPost = move(4.9, 1.32, 0, cube(0.12, 1.06, 0.1))
+frontWings = group(move(4.9, 1.6, 0.17, cube(0.12, 0.5, 0.06)), move(4.9, 1.6, -0.17, cube(0.12, 0.5, 0.06)))
+
+material(plastic, paint(#4A5232, receiver, stock))
+material(plastic, paint(#3A4027, feedCover, stockRibs))
+material(plastic, paint(#23252B, shroud, handle, grip, legs, neck, rearStem, rearRing, frontPost, frontWings, latch, coverHinge, charge, tguard, trigger, pad, feet, bipodClamp))
+material(plastic, paint(#141518, gripRidges))
+material(metal, paint(#5A5E66, rings, barrel))
+material(plastic, paint(#B8862B, rivets, drumHub))
+material(plastic, paint(#FF7A1A, drum, hider))
+material(plastic, paint(#C85E12, drumRidges))
+material(plastic, paint(#FFD8B0, drumBalls))

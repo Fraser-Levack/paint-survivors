@@ -1,0 +1,7 @@
+// export-res: 34
+// Yellow "slippery floor" A-board, facing +X. Ground y = 0.
+a = move(0.13, 0.32, 0, rotateZ(-22, cube(0.04, 0.68, 0.34)))
+b = move(-0.13, 0.32, 0, rotateZ(22, cube(0.04, 0.68, 0.34)))
+man = move(0.15, 0.32, 0, rotateZ(-22, group(move(0, 0.19, 0.05, rotateZ(90, cylinder(0.04, 0.035))), move(0, 0.07, 0, rotateX(25, cube(0.035, 0.18, 0.05))), move(0, -0.07, 0.04, rotateX(-50, cube(0.035, 0.18, 0.04))), move(0, -0.06, -0.06, rotateX(30, cube(0.035, 0.16, 0.04))), move(0, -0.2, 0, cube(0.035, 0.03, 0.22)))))
+material(plastic, paint(#F7C928, a, b))
+material(matte, paint(#1C1C1C, man))

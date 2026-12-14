@@ -1,0 +1,10 @@
+// export-res: 70
+// A 4 m section of lane rope along X: alternating floats on a cable. Centre at y = 0 (the water line).
+cable = rotateZ(90, cylinder(0.025, 4.0))
+red = group(move(-1.75, 0, 0, rotateZ(90, cylinder(0.1, 0.22))), move(-0.75, 0, 0, rotateZ(90, cylinder(0.1, 0.22))), move(0.25, 0, 0, rotateZ(90, cylinder(0.1, 0.22))), move(1.25, 0, 0, rotateZ(90, cylinder(0.1, 0.22))))
+white = group(move(-1.5, 0, 0, rotateZ(90, cylinder(0.1, 0.22))), move(-0.5, 0, 0, rotateZ(90, cylinder(0.1, 0.22))), move(0.5, 0, 0, rotateZ(90, cylinder(0.1, 0.22))), move(1.5, 0, 0, rotateZ(90, cylinder(0.1, 0.22))))
+blue = group(move(-1.25, 0, 0, rotateZ(90, cylinder(0.1, 0.22))), move(-0.25, 0, 0, rotateZ(90, cylinder(0.1, 0.22))), move(0.75, 0, 0, rotateZ(90, cylinder(0.1, 0.22))), move(1.75, 0, 0, rotateZ(90, cylinder(0.1, 0.22))), move(-1.0, 0, 0, rotateZ(90, cylinder(0.1, 0.22))), move(0.0, 0, 0, rotateZ(90, cylinder(0.1, 0.22))), move(1.0, 0, 0, rotateZ(90, cylinder(0.1, 0.22))))
+material(plastic, paint(#5A5F66, cable))
+material(plastic, paint(#E0353B, red))
+material(plastic, paint(#F2F2F2, white))
+material(plastic, paint(#2B6CCB, blue))

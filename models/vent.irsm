@@ -1,0 +1,9 @@
+// export-res: 50
+// Wall air vent, 1.4 m along Z, facing +X. Centred on the origin.
+frame = difference(move(0.05, 0, 0, cube(0.1, 0.9, 1.4)), move(0.06, 0, 0, cube(0.2, 0.7, 1.2)))
+slats = group(move(0.05, -0.28, 0, rotateZ(-35, cube(0.1, 0.025, 1.22))), move(0.05, -0.14, 0, rotateZ(-35, cube(0.1, 0.025, 1.22))), move(0.05, 0, 0, rotateZ(-35, cube(0.1, 0.025, 1.22))), move(0.05, 0.14, 0, rotateZ(-35, cube(0.1, 0.025, 1.22))), move(0.05, 0.28, 0, rotateZ(-35, cube(0.1, 0.025, 1.22))))
+hole = move(0.01, 0, 0, cube(0.03, 0.74, 1.24))
+bolts = group(move(0.1, -0.4, -0.64, sphere(0.03)), move(0.1, -0.4, 0.64, sphere(0.03)), move(0.1, 0.4, -0.64, sphere(0.03)), move(0.1, 0.4, 0.64, sphere(0.03)))
+material(plastic, paint(#59636F, frame))
+material(plastic, paint(#8A939E, slats, bolts))
+material(matte, paint(#08090B, hole))

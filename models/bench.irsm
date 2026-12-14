@@ -1,0 +1,12 @@
+// export-res: 80
+// Platform bench, 2 m long along Z, seat faces +X. Ground y = 0.
+len = 2
+slat1 = move(0.18, 0.46, 0, cube(0.13, 0.06, len))
+slat2 = move(0, 0.46, 0, cube(0.13, 0.06, len))
+slat3 = move(-0.18, 0.46, 0, cube(0.13, 0.06, len))
+back1 = move(-0.3, 0.68, 0, rotateZ(-12, cube(0.06, 0.13, len)))
+back2 = move(-0.33, 0.86, 0, rotateZ(-12, cube(0.06, 0.13, len)))
+legA = group(move(0, 0.22, 0.8, cube(0.5, 0.44, 0.07)), move(-0.32, 0.6, 0.8, cube(0.07, 0.55, 0.07)))
+legB = group(move(0, 0.22, -0.8, cube(0.5, 0.44, 0.07)), move(-0.32, 0.6, -0.8, cube(0.07, 0.55, 0.07)))
+material(plastic, paint(#A0703F, slat1, slat2, slat3, back1, back2))
+material(plastic, paint(#2B2E33, legA, legB))

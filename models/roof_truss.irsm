@@ -1,0 +1,7 @@
+// export-res: 110
+// Roof truss section, 7 m along Z. It hangs down from y = 0.
+chords = group(move(0.25, -0.1, 0, cube(0.12, 0.14, 7)), move(-0.25, -0.1, 0, cube(0.12, 0.14, 7)), move(0, -1.0, 0, cube(0.2, 0.16, 7)))
+webs = group(move(0, -0.55, -3, rotateX(48, cube(0.09, 1.3, 0.09))), move(0, -0.55, -2, rotateX(-48, cube(0.09, 1.3, 0.09))), move(0, -0.55, -1, rotateX(48, cube(0.09, 1.3, 0.09))), move(0, -0.55, 0, rotateX(-48, cube(0.09, 1.3, 0.09))), move(0, -0.55, 1, rotateX(48, cube(0.09, 1.3, 0.09))), move(0, -0.55, 2, rotateX(-48, cube(0.09, 1.3, 0.09))), move(0, -0.55, 3, rotateX(48, cube(0.09, 1.3, 0.09))))
+ties = group(move(0, -0.1, -3, cube(0.6, 0.1, 0.1)), move(0, -0.1, -2, cube(0.6, 0.1, 0.1)), move(0, -0.1, -1, cube(0.6, 0.1, 0.1)), move(0, -0.1, 0, cube(0.6, 0.1, 0.1)), move(0, -0.1, 1, cube(0.6, 0.1, 0.1)), move(0, -0.1, 2, cube(0.6, 0.1, 0.1)), move(0, -0.1, 3, cube(0.6, 0.1, 0.1)))
+material(plastic, paint(#39414D, chords))
+material(plastic, paint(#59636F, webs, ties))

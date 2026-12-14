@@ -1,0 +1,11 @@
+// export-res: 72
+// Hanging platform sign, 3 m along Z, readable from +X and -X. Hangs from y = 0.
+board = move(0, -0.9, 0, cube(0.1, 0.55, 3))
+disc = move(0, -0.9, -1.15, rotateZ(90, cylinder(0.2, 0.14)))
+line1 = move(0, -0.82, 0.2, cube(0.13, 0.1, 1.9))
+line2 = move(0, -1.0, 0, cube(0.13, 0.08, 1.5))
+rods = group(move(0, -0.3, 1.2, cylinder(0.035, 0.6)), move(0, -0.3, -1.2, cylinder(0.035, 0.6)))
+material(plastic, paint(#1B2A4A, board))
+material(plastic, paint(#F2C230, disc))
+material(plastic, paint(#F4F4F4, line1, line2))
+material(matte, paint(#3A3D42, rods))

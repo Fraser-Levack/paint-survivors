@@ -1,0 +1,9 @@
+// export-res: 30
+// Beach ball, 0.7 m across. Ground y = 0.
+ball = move(0, 0.35, 0, sphere(0.35))
+gores = move(0, 0.35, 0, intersection(sphere(0.353), group(rotateY(0, move(0.5, 0, 0, cube(1, 2, 0.24))), rotateY(120, move(0.5, 0, 0, cube(1, 2, 0.24))), rotateY(240, move(0.5, 0, 0, cube(1, 2, 0.24))))))
+goresB = move(0, 0.35, 0, intersection(sphere(0.353), group(rotateY(60, move(0.5, 0, 0, cube(1, 2, 0.24))), rotateY(180, move(0.5, 0, 0, cube(1, 2, 0.24))), rotateY(300, move(0.5, 0, 0, cube(1, 2, 0.24))))))
+caps = move(0, 0.69, 0, scale(1, 0.3, 1, sphere(0.1)))
+material(plastic, paint(#FBFCFA, ball, caps))
+material(plastic, paint(#1B86A8, gores))
+material(plastic, paint(#F6D25A, goresB))

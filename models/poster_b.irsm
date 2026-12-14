@@ -1,0 +1,13 @@
+// export-res: 64
+// Wall poster in a frame, 1.6 m wide along Z, front faces +X. Centred on y = 0.
+frame = cube(0.06, 1.1, 1.6)
+bg = move(0.03, 0, 0, cube(0.02, 0.96, 1.46))
+ring = move(0.045, 0.05, -0.25, rotateZ(90, difference(cylinder(0.32, 0.02), cylinder(0.2, 0.1))))
+bar1 = move(0.045, 0.2, 0.4, cube(0.02, 0.12, 0.5))
+bar2 = move(0.045, 0.0, 0.4, cube(0.02, 0.08, 0.5))
+bar3 = move(0.045, -0.15, 0.4, cube(0.02, 0.08, 0.4))
+stripe = move(0.045, -0.38, 0, cube(0.02, 0.12, 1.46))
+material(plastic, paint(#2A2D33, frame))
+material(matte, paint(#F3E6CF, bg))
+material(matte, paint(#D2493A, ring, stripe))
+material(matte, paint(#2A2D33, bar1, bar2, bar3))

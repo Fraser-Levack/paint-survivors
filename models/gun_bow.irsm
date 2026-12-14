@@ -1,0 +1,37 @@
+// export-res: 200
+// "Drawstring": a recurve paint bow. Held upright; arrows fly toward +X.
+// Units are 10 cm. The grip is at the origin, the limbs curve back toward the
+// archer to tips at (-1.7, +-6.2); the string runs between the tips (drawn by the
+// game, not here). The arrow rests on the shelf at y 0.9 and nocks at x -1.7.
+
+grip = smooth_union(0.15, move(0.0, 0.0, 0, cube(0.62, 1.6, 0.42)), move(-0.15, 0.0, 0, scale(0.8, 1.3, 0.75, sphere(0.42))))
+gripWrap = intersection(repeat(0, 0.16, 0, cube(2, 0.06, 2)), move(-0.05, -0.1, 0, cube(0.7, 1.1, 0.48)))
+riserUp = move(0.15, 1.35, 0, rotateZ(-6, cube(0.5, 1.4, 0.36)))
+riserDn = move(0.15, -1.35, 0, rotateZ(6, cube(0.5, 1.4, 0.36)))
+shelf = move(0.15, 0.8, -0.18, cube(0.5, 0.08, 0.2))
+window = move(0.15, 1.3, -0.2, cube(0.3, 0.8, 0.06))
+// Each limb is a chain of four blended segments curving back toward the
+// archer, ending in a recurve tip with a string nock.
+limbU = smooth_union(0.12, smooth_union(0.12, move(-0.05, 2.65, 0, rotateZ(8.7, cube(0.38, 1.45, 0.24))), move(-0.425, 3.9, 0, rotateZ(24.6, cube(0.34, 1.47, 0.22)))), smooth_union(0.12, move(-1.075, 5.05, 0, rotateZ(34.3, cube(0.3, 1.48, 0.2))), move(-1.575, 5.9, 0, rotateZ(22.6, cube(0.26, 0.8, 0.2)))))
+limbD = smooth_union(0.12, smooth_union(0.12, move(-0.05, -2.65, 0, rotateZ(-8.7, cube(0.38, 1.45, 0.24))), move(-0.425, -3.9, 0, rotateZ(-24.6, cube(0.34, 1.47, 0.22)))), smooth_union(0.12, move(-1.075, -5.05, 0, rotateZ(-34.3, cube(0.3, 1.48, 0.2))), move(-1.575, -5.9, 0, rotateZ(-22.6, cube(0.26, 0.8, 0.2)))))
+tipU = intersection(limbU, move(-1.6, 5.95, 0, cube(1, 0.6, 1)))
+tipD = intersection(limbD, move(-1.6, -5.95, 0, cube(1, 0.6, 1)))
+nockU = move(-1.7, 6.2, 0, sphere(0.14))
+nockD = move(-1.7, -6.2, 0, sphere(0.14))
+limbStripes = intersection(scale(1, 1, 1.08, group(limbU, limbD)), intersection(repeat(0, 0.5, 0, cube(4, 0.12, 4)), group(move(0, 3.6, 0, cube(4, 2, 4)), move(0, -3.6, 0, cube(4, 2, 4)))))
+// A little paint pot strapped to the riser and a stabiliser rod.
+pot = move(0.55, -1.5, 0, cylinder(0.3, 0.5))
+potPaint = move(0.55, -1.22, 0, cylinder(0.24, 0.08))
+stab = move(1.4, -0.7, 0, rotateZ(-90, cylinder(0.06, 1.6)))
+stabWeight = move(2.25, -0.7, 0, rotateZ(-90, cylinder(0.14, 0.3)))
+
+material(plastic, paint(#3E2A1E, grip))
+material(plastic, paint(#16131C, gripWrap, stab, stabWeight))
+material(plastic, paint(#2E8B6E, riserUp, riserDn, shelf))
+material(plastic, paint(#C08040, limbU, limbD))
+material(plastic, paint(#16131C, tipU, tipD))
+material(plastic, paint(#E8D9A8, nockU, nockD))
+material(plastic, paint(#7A5030, limbStripes))
+material(plastic, paint(#9AA0AA, window))
+material(metal, paint(#C7CCD4, pot))
+material(neon, paint(#FF7A1A, potPaint))

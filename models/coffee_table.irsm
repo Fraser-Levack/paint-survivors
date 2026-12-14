@@ -1,0 +1,11 @@
+// export-res: 36
+// Low round table with magazines and a starfish. Ground y = 0.
+top = move(0, 0.4, 0, cylinder(0.5, 0.05))
+edge = move(0, 0.4, 0, torus(0.5, 0.03))
+leg = group(move(0, 0.2, 0, cone(0.22, 0.1, 0.4)), move(0, 0.03, 0, cylinder(0.3, 0.05)))
+mags = group(move(0.12, 0.44, 0.14, rotateY(20, cube(0.22, 0.04, 0.3))), move(0.13, 0.47, 0.15, rotateY(-8, cube(0.22, 0.03, 0.3))))
+star = move(-0.18, 0.45, -0.1, group(rotateY(0, move(0.07, 0, 0, scale(1, 0.4, 0.4, sphere(0.09)))), rotateY(72, move(0.07, 0, 0, scale(1, 0.4, 0.4, sphere(0.09)))), rotateY(144, move(0.07, 0, 0, scale(1, 0.4, 0.4, sphere(0.09)))), rotateY(216, move(0.07, 0, 0, scale(1, 0.4, 0.4, sphere(0.09)))), rotateY(288, move(0.07, 0, 0, scale(1, 0.4, 0.4, sphere(0.09))))))
+material(plastic, paint(#F3F6F8, top, leg))
+material(plastic, paint(#C8915A, edge))
+material(matte, paint(#2FA283, mags))
+material(matte, paint(#EE7A5C, star))

@@ -1,0 +1,9 @@
+// export-res: 56
+// Ticket gate cabinet, 1.2 m long along X, 0.3 m wide. Ground y = 0.
+cab = move(0, 0.5, 0, cube(1.2, 1.0, 0.3))
+top = move(0, 1.02, 0, cube(1.22, 0.06, 0.32))
+reader = move(0.35, 1.06, 0, cube(0.22, 0.03, 0.22))
+arrow = move(-0.4, 0.75, 0, cube(0.12, 0.12, 0.32))
+material(plastic, paint(#B8BCC2, cab))
+material(plastic, paint(#2A2D33, top))
+material(neon, paint(#1F7A3A, reader, arrow))

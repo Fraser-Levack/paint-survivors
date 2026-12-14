@@ -1,0 +1,8 @@
+// export-res: 72
+// Vertical wall light, 2 m tall, facing +X. Centred on the origin.
+housing = move(0.04, 0, 0, cube(0.08, 2.0, 0.34))
+ends = group(move(0.07, 0.94, 0, cube(0.14, 0.14, 0.38)), move(0.07, -0.94, 0, cube(0.14, 0.14, 0.38)))
+tube = move(0.09, 0, 0, cube(0.07, 1.72, 0.14))
+material(plastic, paint(#2A313B, housing))
+material(plastic, paint(#59636F, ends))
+material(neon, paint(#9FE8FF, tube))

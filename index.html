@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#1436ff" />
+    <title>Paint Survivors</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%231436ff' d='M0 0h64v64H0z'/%3E%3Cpath fill='%23fff' d='M0 18h40v7H0z'/%3E%3Cpath fill='%23ffd60a' d='M0 25h40v7H0z'/%3E%3Cpath fill='%23ff3d8b' d='M0 32h40v7H0z'/%3E%3Cpath fill='%233ff0ff' d='M0 39h40v7H0z'/%3E%3Ccircle cx='40' cy='32' r='20' fill='%23ff6a13'/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600..900&text=%2B%C3%97%E2%86%92&display=swap" rel="stylesheet" />
+  </head>
+  <body class="no-hud">
+    <div id="app"></div>
+
+    <div id="hud">
+      <div id="damage-vignette"></div>
+      <div id="splats"></div>
+      <canvas id="crosshair"></canvas>
+
+      <div id="health" class="lane">
+        <div class="cap" data-icon="heart"></div>
+        <div class="meter"><div id="hp-fill"></div><b id="hp-text"></b></div>
+      </div>
+
+      <div id="xp" class="lane">
+        <div class="cap" data-icon="level"><b>Level <span id="level"></span></b></div>
+        <div class="meter"><div id="xp-fill"></div></div>
+      </div>
+
+      <div id="run">
+        <div class="lane">
+          <div id="kills-lane" class="cap"><b id="kills">0</b></div>
+          <div id="timer">0:00</div>
+        </div>
+        <div id="tray"></div>
+      </div>
+
+      <div id="toast"></div>
+      <div id="ground-hint"></div>
+
+      <div id="gun">
+        <div id="notes"></div>
+        <div class="lane">
+          <div id="gun-pic"></div>
+          <div id="ammo">
+            <div id="ammo-count"><b id="ammo-cur">30</b><span id="ammo-max"></span></div>
+            <div id="reload-bar"><div id="reload-fill"></div></div>
+          </div>
+        </div>
+        <div id="gun-name"><b></b><span id="gun-rank"></span></div>
+      </div>
+
+      <div id="turf">
+        <div class="cap" id="turf-you" data-icon="roller"><b></b></div>
+        <div class="meter"><div id="turf-player"></div><div id="turf-enemy"></div></div>
+        <div class="cap" id="turf-them"><b></b></div>
+      </div>
+    </div>
+
+    <div id="levelup" class="hidden">
+      <header>
+        <h2></h2>
+        <p></p>
+      </header>
+      <div id="cards"></div>
+      <p class="legend">Colour shows how rare a card is. Numerals show its rank: pick a card again to rank it up.</p>
+    </div>
+
+    <div id="overlay" class="hidden"></div>
+
+    <div id="splash">
+      <svg id="trail" aria-hidden="true"></svg>
+      <h1 class="wordmark"><span>Paint</span><span>Survivors</span></h1>
+      <div class="foot">
+        <p id="splash-status" role="status">Mixing paint</p>
+        <button id="splash-go" class="btn" hidden>Click to start</button>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,38 @@
+// export-res: 200
+// "Hush": a suppressed paint pistol. Barrel +X, units are 10 cm.
+// Muzzle at (6.25, 0.85, 0). Suppressor-height sights: line y 1.5
+// (rear notch at x -1.0, front post at x 2.1).
+
+// --- Slide with front and rear serrations and an ejection port.
+slide = smooth_intersection(0.06, move(0.55, 0.9, 0, cube(3.7, 0.7, 0.46)), move(0.55, 0.95, 0, scale(1, 1, 0.7, rotateZ(90, cylinder(0.42, 3.8)))))
+serr = intersection(repeat(0.12, 0, 0, cube(0.05, 2, 2)), group(move(-1.0, 0.95, 0, cube(0.7, 0.55, 0.5)), move(1.95, 0.95, 0, cube(0.5, 0.55, 0.5))))
+port = move(0.9, 1.15, -0.2, cube(0.8, 0.3, 0.12))
+// --- Frame, accessory rail with a laser, trigger guard, grip.
+frame = move(0.6, 0.38, 0, cube(3.2, 0.38, 0.42))
+rail = intersection(repeat(0.18, 0, 0, cube(0.1, 2, 2)), move(1.6, 0.16, 0, cube(1.1, 0.1, 0.32)))
+laser = move(1.6, -0.03, 0, cube(1.0, 0.3, 0.36))
+laserLens = move(2.12, -0.03, 0, rotateZ(90, cylinder(0.08, 0.04)))
+guard = move(0.35, 0.0, 0, difference(rotateX(90, torus(0.34, 0.07)), move(0, 0.34, 0, cube(1, 0.68, 1))))
+trigger = move(0.3, 0.06, 0, rotateZ(-10, scale(0.5, 1, 0.6, sphere(0.18))))
+grip = move(-0.7, -0.6, 0, rotateZ(-16, smooth_intersection(0.08, cube(0.72, 1.7, 0.5), scale(1, 1, 0.8, cylinder(0.5, 1.7)))))
+gripTex = intersection(repeat(0.1, 0.1, 0, rotateZ(45, cube(0.05, 0.05, 2))), move(-0.7, -0.6, 0, rotateZ(-16, cube(0.5, 1.3, 0.56))))
+beaver = move(-1.25, 0.32, 0, cube(0.4, 0.22, 0.4))
+// --- Suppressor: a long can with grip rings, an end cap and a paint stripe.
+can = move(4.3, 0.85, 0, rotateZ(90, cylinder(0.36, 3.9)))
+canRings = intersection(repeat(0.22, 0, 0, rotateZ(90, cylinder(0.385, 0.08))), move(3.4, 0.85, 0, cube(1.4, 1, 1)))
+canStripe = move(5.4, 0.85, 0, rotateZ(90, cylinder(0.37, 0.16)))
+canCap = move(6.2, 0.85, 0, rotateZ(90, cylinder(0.3, 0.12)))
+canBore = move(6.27, 0.85, 0, rotateZ(90, cylinder(0.1, 0.06)))
+threadCollar = move(2.4, 0.85, 0, rotateZ(90, cylinder(0.25, 0.25)))
+// --- Tall sights (to see over the can).
+rearSight = difference(move(-1.0, 1.38, 0, cube(0.28, 0.26, 0.44)), move(-1.0, 1.5, 0, cube(0.4, 0.14, 0.1)))
+rearDots = group(move(-0.86, 1.45, 0.13, rotateZ(90, cylinder(0.035, 0.02))), move(-0.86, 1.45, -0.13, rotateZ(90, cylinder(0.035, 0.02))))
+frontSight = move(2.1, 1.38, 0, cube(0.16, 0.28, 0.09))
+frontDot = move(2.03, 1.48, 0, rotateZ(90, cylinder(0.035, 0.02)))
+material(plastic, paint(#23252B, slide, frame, guard, grip, beaver, rearSight, frontSight))
+material(plastic, paint(#16131C, serr, port, rail, gripTex, canBore))
+material(plastic, paint(#4A5A3A, laser, can))
+material(plastic, paint(#3B4630, canRings))
+material(neon, paint(#FF7A1A, canStripe, frontDot))
+material(neon, paint(#3FF0FF, laserLens, rearDots))
+material(metal, paint(#9AA3AE, canCap, threadCollar, trigger))

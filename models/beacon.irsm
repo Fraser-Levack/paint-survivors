@@ -1,0 +1,11 @@
+// export-res: 34
+// Alarm beacon on a wall bracket, facing +X. src/hangar.js lights it when a bay door moves.
+plate = move(0.04, 0, 0, cube(0.08, 0.5, 0.36))
+arm = move(0.2, -0.12, 0, cube(0.3, 0.1, 0.2))
+base = move(0.3, -0.02, 0, cylinder(0.17, 0.12))
+lamp = move(0.3, 0.16, 0, smooth_union(0.05, cylinder(0.12, 0.2), move(0, 0.1, 0, sphere(0.12))))
+cage = move(0.3, 0.16, 0, torus(0.15, 0.02))
+material(plastic, paint(#2A313B, plate, arm))
+material(plastic, paint(#E0A010, base))
+material(neon, paint(#FF2A14, lamp))
+material(plastic, paint(#15171B, cage))

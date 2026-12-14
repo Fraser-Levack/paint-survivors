@@ -1,0 +1,13 @@
+// export-res: 96
+// Overhead crane trolley with a cable and hook. Hangs down from y = 0 to y = -4.2.
+trolley = move(0, -0.35, 0, cube(1.1, 0.5, 0.9))
+wheels = group(move(0.4, -0.08, 0.35, rotateX(90, cylinder(0.14, 0.1))), move(-0.4, -0.08, 0.35, rotateX(90, cylinder(0.14, 0.1))), move(0.4, -0.08, -0.35, rotateX(90, cylinder(0.14, 0.1))), move(-0.4, -0.08, -0.35, rotateX(90, cylinder(0.14, 0.1))))
+drum = move(0, -0.7, 0, rotateX(90, cylinder(0.2, 0.7)))
+cables = group(move(0.1, -1.95, 0, cylinder(0.035, 2.4)), move(-0.1, -1.95, 0, cylinder(0.035, 2.4)))
+block = move(0, -3.2, 0, cube(0.4, 0.5, 0.26))
+hook = group(move(0, -3.55, 0, cylinder(0.05, 0.3)), difference(move(0, -3.9, 0, rotateX(90, torus(0.22, 0.06))), move(0.25, -3.78, 0, cube(0.4, 0.28, 0.4))))
+warn = move(0.56, -0.35, 0, cube(0.04, 0.12, 0.5))
+material(plastic, paint(#D9900C, trolley, block))
+material(plastic, paint(#2A313B, wheels, drum, cables))
+material(plastic, paint(#AEB7C0, hook))
+material(neon, paint(#FF2A14, warn))

@@ -1,0 +1,11 @@
+// export-res: 34
+// The Six Shooter's hammer, in the frame's coordinates. It pivots about Z at
+// (-0.45, 0.95, 0); the spur sticks up and back. Drawn down (fired).
+body = move(-0.5, 1.12, 0, rotateZ(18, cube(0.2, 0.5, 0.16)))
+spur = move(-0.68, 1.38, 0, rotateZ(40, cube(0.36, 0.12, 0.22)))
+checks = intersection(repeat(0.06, 0, 0.06, cube(0.03, 1, 0.03)), move(-0.68, 1.45, 0, rotateZ(40, cube(0.34, 0.04, 0.2))))
+nose = move(-0.32, 1.1, 0, rotateZ(-30, cube(0.12, 0.1, 0.08)))
+pivot = move(-0.45, 0.95, 0, rotateX(90, cylinder(0.08, 0.2)))
+material(metal, paint(#3B3F47, body, spur, nose))
+material(metal, paint(#16131C, checks))
+material(metal, paint(#C7CCD4, pivot))

@@ -1,0 +1,10 @@
+// export-res: 90
+// Double-sided station clock hung from the ceiling (at y = 0), faces +X and -X.
+rod = group(move(0, -0.5, 0, cylinder(0.035, 1.0)), move(0, -0.03, 0, cylinder(0.1, 0.06)))
+case = move(0, -1.4, 0, rotateZ(90, cylinder(0.46, 0.24)))
+face = move(0, -1.4, 0, rotateZ(90, cylinder(0.4, 0.27)))
+marks = group(move(0, -1.4, 0, rotateX(0, move(0, 0.33, 0, cube(0.3, 0.1, 0.035)))), move(0, -1.4, 0, rotateX(30, move(0, 0.33, 0, cube(0.3, 0.05, 0.035)))), move(0, -1.4, 0, rotateX(60, move(0, 0.33, 0, cube(0.3, 0.05, 0.035)))), move(0, -1.4, 0, rotateX(90, move(0, 0.33, 0, cube(0.3, 0.1, 0.035)))), move(0, -1.4, 0, rotateX(120, move(0, 0.33, 0, cube(0.3, 0.05, 0.035)))), move(0, -1.4, 0, rotateX(150, move(0, 0.33, 0, cube(0.3, 0.05, 0.035)))), move(0, -1.4, 0, rotateX(180, move(0, 0.33, 0, cube(0.3, 0.1, 0.035)))), move(0, -1.4, 0, rotateX(210, move(0, 0.33, 0, cube(0.3, 0.05, 0.035)))), move(0, -1.4, 0, rotateX(240, move(0, 0.33, 0, cube(0.3, 0.05, 0.035)))), move(0, -1.4, 0, rotateX(270, move(0, 0.33, 0, cube(0.3, 0.1, 0.035)))), move(0, -1.4, 0, rotateX(300, move(0, 0.33, 0, cube(0.3, 0.05, 0.035)))), move(0, -1.4, 0, rotateX(330, move(0, 0.33, 0, cube(0.3, 0.05, 0.035)))))
+hands = group(move(0, -1.4, 0, rotateX(-55, move(0, 0.1, 0, cube(0.31, 0.22, 0.045)))), move(0, -1.4, 0, rotateX(70, move(0, 0.14, 0, cube(0.32, 0.31, 0.03)))), move(0, -1.4, 0, rotateZ(90, cylinder(0.035, 0.33))))
+material(plastic, paint(#1D3D38, rod, case))
+material(plastic, paint(#F4F0E2, face))
+material(matte, paint(#17181B, marks, hands))

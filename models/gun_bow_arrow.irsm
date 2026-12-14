@@ -1,0 +1,15 @@
+// export-res: 150
+// The bow's paint arrow, in the bow's frame: it nocks at (-1.7, 0.9) and the
+// head's tip is at (4.7, 0.9), on the shelf side (z -0.18).
+shaft = move(1.4, 0.9, -0.18, rotateZ(90, cylinder(0.055, 6.2)))
+head = move(4.25, 0.9, -0.18, scale(1.6, 1, 1, sphere(0.16)))
+tip = move(4.6, 0.9, -0.18, rotateZ(-90, cone(0.09, 0.22)))
+collar = move(3.95, 0.9, -0.18, rotateZ(90, cylinder(0.09, 0.12)))
+vanes = group(move(-1.05, 1.02, -0.18, cube(0.9, 0.2, 0.02)), move(-1.05, 0.84, -0.08, rotateX(60, cube(0.9, 0.2, 0.02))), move(-1.05, 0.84, -0.28, rotateX(-60, cube(0.9, 0.2, 0.02))))
+nock = move(-1.62, 0.9, -0.18, rotateZ(90, cylinder(0.07, 0.16)))
+cresting = group(move(-0.3, 0.9, -0.18, rotateZ(90, cylinder(0.062, 0.08))), move(-0.15, 0.9, -0.18, rotateZ(90, cylinder(0.062, 0.04))))
+material(plastic, paint(#C08040, shaft))
+material(neon, paint(#FF7A1A, head))
+material(metal, paint(#C7CCD4, tip, collar))
+material(plastic, paint(#FF4F9A, vanes))
+material(plastic, paint(#16131C, nock, cresting))
