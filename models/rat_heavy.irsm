@@ -1,0 +1,68 @@
+// export-res: 62
+// Bin Lid rat: the tunnel rat (rat.irsm) gone to seed. A huge belly, a double chin,
+// a saucepan for a helmet, a dustbin lid for a shield and a blunderbuss poking out
+// beside it. Legs and tail are rat_heavy_leg and rat_tail. Front faces +X. Feet are at y = 0 when the
+// legs hang from the hips at y = 5.5 (see VARIANTS in src/enemies.js).
+
+// ---- Torso: mostly belly ----
+belly = move(-0.4, 6.9, 0, scale(1.08, 1.06, 1.2, sphere(3.3)))
+chest = move(0.3, 10.0, 0, scale(1, 0.9, 1.15, sphere(2.3)))
+torso = smooth_union(1.2, belly, chest)
+tummy = move(0.85, 6.9, 0, scale(0.75, 0.95, 1.02, sphere(3.05)))
+
+// ---- Head: the same rat, with jowls and a second chin ----
+skull = move(1.6, 12.0, 0, sphere(1.75))
+snout = move(3.2, 11.5, 0, scale(1.5, 0.95, 1.05, sphere(1.2)))
+jowls = group(move(2.5, 10.85, 0.95, sphere(0.95)), move(2.5, 10.85, -0.95, sphere(0.95)))
+chin = move(1.9, 10.4, 0, scale(1, 0.6, 1.2, sphere(1.5)))
+head = smooth_union(0.6, smooth_union(0.7, skull, snout), smooth_union(0.5, jowls, chin))
+nose = move(4.95, 11.7, 0, sphere(0.46))
+toothL = move(4.35, 10.5, 0.18, cube(0.3, 0.75, 0.3))
+toothR = move(4.35, 10.5, -0.18, cube(0.3, 0.75, 0.3))
+eyeL = move(2.95, 12.45, 0.95, sphere(0.34))
+eyeR = move(2.95, 12.45, -0.95, sphere(0.34))
+browL = move(3.05, 12.85, 0.95, rotateX(28, cube(0.5, 0.26, 1.0)))
+browR = move(3.05, 12.85, -0.95, rotateX(-28, cube(0.5, 0.26, 1.0)))
+earL = move(0.5, 12.9, 2.1, rotateX(-58, scale(0.4, 1, 1, sphere(1.15))))
+earR = difference(move(0.5, 12.9, -2.1, rotateX(58, scale(0.4, 1, 1, sphere(1.15)))), move(0.5, 13.7, -2.9, sphere(0.45)))
+earInL = move(0.72, 12.95, 2.1, rotateX(-58, scale(0.25, 0.8, 0.8, sphere(1.15))))
+earInR = difference(move(0.72, 12.95, -2.1, rotateX(58, scale(0.25, 0.8, 0.8, sphere(1.15)))), move(0.5, 13.7, -2.9, sphere(0.5)))
+
+// ---- Saucepan helmet, handle out the back ----
+pan = group(move(1.35, 13.85, 0, rotateZ(6, cylinder(1.72, 1.5))), move(1.43, 13.2, 0, rotateZ(6, torus(1.78, 0.17))))
+handle = move(-1.5, 13.95, 0, rotateZ(-6, cube(2.8, 0.3, 0.5)))
+panBand = move(1.38, 13.6, 0, rotateZ(6, cylinder(1.8, 0.4)))
+
+// ---- Shield: a dustbin lid, held out in front ----
+lid = move(4.9, 7.1, 0.7, rotateZ(-90, group(cylinder(3.2, 0.3), torus(3.2, 0.24), move(0, 0.12, 0, scale(1, 0.24, 1, sphere(2.5))), move(0, 0.2, 0, torus(2.5, 0.16)))))
+lidGrip = move(5.75, 7.1, 0.7, cube(0.5, 0.45, 1.7))
+lidPaint = move(5.2, 7.1, 0.7, group(rotateX(45, cube(0.5, 5.2, 0.62)), rotateX(-45, cube(0.5, 5.2, 0.62))))
+lidMark = intersection(lidPaint, move(4.98, 7.1, 0.7, rotateZ(-90, group(cylinder(3.0, 0.36), move(0, 0.14, 0, scale(1, 0.25, 1, sphere(2.55)))))))
+
+// ---- Blunderbuss, beside the shield ----
+gunBody = move(3.6, 8.2, -3.5, cube(3.2, 1.05, 0.85))
+barrel = move(5.9, 8.35, -3.5, rotateZ(90, cylinder(0.42, 2.2)))
+bell = move(7.2, 8.35, -3.5, rotateZ(-90, cone(0.95, 0.42, 1.1)))
+muzzle = move(7.72, 8.35, -3.5, rotateZ(90, cylinder(0.72, 0.16)))
+hopper = move(3.4, 9.2, -3.5, scale(1.2, 0.9, 0.9, sphere(0.85)))
+grip = move(2.7, 7.35, -3.5, rotateZ(-12, cube(0.6, 1.3, 0.6)))
+
+// ---- Arms ----
+armL = group(move(0.4, 10.3, 2.3, sphere(0.95)), move(0.507, 10.1, 2.47, sphere(0.933)), move(0.607, 9.83, 2.65, sphere(0.917)), move(0.71, 9.61, 2.8, sphere(0.9)), move(0.83, 9.39, 2.94, sphere(0.884)), move(0.969, 9.17, 3.05, sphere(0.867)), move(1.16, 8.94, 3.11, sphere(0.851)), move(1.38, 8.71, 3.11, sphere(0.835)), move(1.6, 8.52, 3.09, sphere(0.818)), move(1.83, 8.33, 3.03, sphere(0.801)), move(2.08, 8.15, 2.95, sphere(0.785)), move(2.32, 7.98, 2.85, sphere(0.768)), move(2.56, 7.82, 2.72, sphere(0.752)), move(2.81, 7.68, 2.55, sphere(0.736)), move(3.03, 7.57, 2.37, sphere(0.719)), move(3.26, 7.47, 2.15, sphere(0.703)), move(3.49, 7.37, 1.93, sphere(0.686)), move(3.71, 7.29, 1.7, sphere(0.669)), move(3.91, 7.21, 1.5, sphere(0.653)), move(4.1, 7.14, 1.29, sphere(0.636)), move(4.2, 7.1, 1.2, sphere(0.62)))
+armR = group(move(0.4, 10.3, -2.3, sphere(0.95)), move(0.469, 10.1, -2.49, sphere(0.926)), move(0.529, 9.86, -2.67, sphere(0.903)), move(0.6, 9.62, -2.86, sphere(0.879)), move(0.683, 9.38, -3.06, sphere(0.856)), move(0.776, 9.14, -3.24, sphere(0.832)), move(0.9, 8.9, -3.4, sphere(0.809)), move(1.07, 8.66, -3.52, sphere(0.785)), move(1.27, 8.44, -3.6, sphere(0.761)), move(1.49, 8.23, -3.65, sphere(0.738)), move(1.7, 8.05, -3.68, sphere(0.714)), move(1.95, 7.87, -3.7, sphere(0.691)), move(2.2, 7.74, -3.66, sphere(0.667)), move(2.47, 7.66, -3.58, sphere(0.644)), move(2.7, 7.6, -3.5, sphere(0.62)))
+handL = move(4.35, 7.1, 1.1, sphere(0.68))
+handR = move(2.8, 7.55, -3.5, sphere(0.66))
+
+fur = smooth_union(0.5, smooth_union(0.6, torso, head), group(armL, armR))
+
+material(matte, paint(#5E4A3E, fur, earL, earR))
+material(matte, paint(#B59A80, tummy))
+material(matte, paint(#33271F, browL, browR))
+material(plastic, paint(#E7A0AA, nose, earInL, earInR, handL, handR))
+material(plastic, paint(#F4EFDC, toothL, toothR))
+material(plastic, paint(#111111, eyeL, eyeR))
+material(plastic, paint(#8A929C, pan, lid))
+material(plastic, paint(#2A2D34, handle, lidGrip, gunBody, grip))
+material(plastic, paint(#7B2CD6, panBand, lidMark, hopper))
+material(plastic, paint(#B58A3C, barrel, bell))
+material(neon, paint(#B266FF, muzzle))

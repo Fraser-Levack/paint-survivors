@@ -1,0 +1,11 @@
+// export-res: 84
+// The pufferfish's: fish_leg in sand.
+// One fish leg: short and thick, on a big webbed foot. The hip is at the origin,
+// the sole at y = -3.7, and the foot points +X.
+leg = smooth_union(0.5, move(0, -0.9, 0, scale(1, 1.35, 1, sphere(1.12))), move(0.05, -2.4, 0, cylinder(0.66, 1.9)))
+toes = group(move(1.35, -3.42, 0.85, rotateY(-32, scale(1.45, 0.3, 0.5, sphere(1)))), move(1.6, -3.42, 0, scale(1.5, 0.3, 0.5, sphere(1))), move(1.35, -3.42, -0.85, rotateY(32, scale(1.45, 0.3, 0.5, sphere(1)))))
+web = move(0.95, -3.5, 0, scale(1.45, 0.17, 1.25, sphere(1)))
+foot = smooth_union(0.25, toes, move(0.1, -3.2, 0, scale(0.95, 0.5, 0.8, sphere(1))))
+material(plastic, paint(#C9974A, leg))
+material(plastic, paint(#7A5226, foot))
+material(plastic, paint(#E0B465, web))

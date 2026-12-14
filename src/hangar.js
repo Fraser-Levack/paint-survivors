@@ -342,7 +342,7 @@ export class Hangar {
           const a = Math.random() * Math.PI * 2;
           const r = Math.random() * 0.8;
           _p.set(s.pos.x + Math.cos(a) * r, this.cfg.pit, s.pos.z + Math.sin(a) * r);
-          this.beamDown(this.spawnAlien(_p), s.pos.y - BELLY - 0.9, 2.6);
+          this.beamDown(enemies.recruit(_p), s.pos.y - BELLY - 0.9, 2.6);
         } else if (!this.beams.some((b) => b.saucer)) {
           s.beam.visible = false;
           this.go('landing');
@@ -509,12 +509,6 @@ export class Hangar {
   }
 
   // ============================================================ teleport beams
-
-  /** A new alien, as tough and fast as the time calls for. */
-  spawnAlien(pos) {
-    const { enemies, time } = this.game;
-    return enemies.spawn(pos, 2 + Math.floor(time / 45), Math.min(5.4, 3.4 + time * 0.01) * (0.85 + Math.random() * 0.3));
-  }
 
   /**
    * Lowers an alien to the ground (where it was spawned) in a beam of light,
@@ -713,7 +707,7 @@ export class Hangar {
     const n = Math.min(this.game.enemies.room, 3 + ((Math.random() * 2) | 0) + Math.floor(this.game.time / 150), 6);
     for (let i = 0; i < n; i++) {
       _p.set(l.x - 0.6 + (i % 3) * 0.6, l.y, l.z - 0.5 + ((i / 3) | 0) * 1);
-      const e = this.spawnAlien(_p);
+      const e = this.game.enemies.recruit(_p);
       e.boarded = l;
       l.boarded.add(e);
     }

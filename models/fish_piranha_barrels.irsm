@@ -1,0 +1,9 @@
+// export-res: 28
+// The piranha's minigun barrels: six round an axle along +X, starting at the
+// origin, so the game can spin them about X.
+barrels = group(move(1.7, 0.52, 0, rotateZ(90, cylinder(0.2, 3.4))), move(1.7, 0.26, 0.45, rotateZ(90, cylinder(0.2, 3.4))), move(1.7, -0.26, 0.45, rotateZ(90, cylinder(0.2, 3.4))), move(1.7, -0.52, 6.37e-17, rotateZ(90, cylinder(0.2, 3.4))), move(1.7, -0.26, -0.45, rotateZ(90, cylinder(0.2, 3.4))), move(1.7, 0.26, -0.45, rotateZ(90, cylinder(0.2, 3.4))))
+hub = group(move(0.4, 0, 0, rotateZ(90, cylinder(0.78, 0.3))), move(2.2, 0, 0, rotateZ(90, cylinder(0.78, 0.22))), move(1.6, 0, 0, rotateZ(90, cylinder(0.2, 3.0))))
+tips = group(move(3.4, 0.52, 0, rotateZ(90, cylinder(0.24, 0.3))), move(3.4, 0.26, 0.45, rotateZ(90, cylinder(0.24, 0.3))), move(3.4, -0.26, 0.45, rotateZ(90, cylinder(0.24, 0.3))), move(3.4, -0.52, 6.37e-17, rotateZ(90, cylinder(0.24, 0.3))), move(3.4, -0.26, -0.45, rotateZ(90, cylinder(0.24, 0.3))), move(3.4, 0.26, -0.45, rotateZ(90, cylinder(0.24, 0.3))))
+material(plastic, paint(#3B4048, barrels))
+material(plastic, paint(#8A929C, hub))
+material(neon, paint(#A63DFF, tips))

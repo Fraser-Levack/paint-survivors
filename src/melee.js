@@ -47,13 +47,13 @@ export class Melee {
       if (d > 0.35 && _to.dot(_flat) / d < arc) continue;
       _p.set(e.pos.x, e.baseY + 0.75, e.pos.z);
       g.enemies.paint(e, _p, 0.7, TEAM.PLAYER, 1.5);
-      g.enemies.damage(e, damage);
+      // A shield stops three quarters of a slash from the front (a blade's harder to block than a paintball).
+      const blocked = g.enemies.guard(e, _p.y, _flat) < 1;
+      if (blocked) sfx.clang(_p);
+      g.enemies.damage(e, blocked ? damage * 0.25 : damage);
       g.particles.burst(_p, YOURS, 16, 5, TEAM.PLAYER, e.baseY);
       // Knock it back a little.
-      if (e.vx !== undefined) {
-        e.vx += _flat.x * 5;
-        e.vz += _flat.z * 5;
-      }
+      g.enemies.shove(e, _flat.x * 5, _flat.z * 5);
       g.effects.onHit(e, { damage, crit }, _p);
       hits++;
     }

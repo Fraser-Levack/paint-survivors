@@ -66,8 +66,7 @@ export class Effects {
     const { stats, enemies, projectiles, beams } = this.game;
     if (shot.knock && shot.vel) {
       const l = Math.hypot(shot.vel.x, shot.vel.z) || 1;
-      enemy.vx += (shot.vel.x / l) * shot.knock;
-      enemy.vz += (shot.vel.z / l) * shot.knock;
+      enemies.shove(enemy, (shot.vel.x / l) * shot.knock, (shot.vel.z / l) * shot.knock);
     }
     if (shot.freeze) enemy.stuck = shot.freeze;
     if (stats.slow > 0) enemy.gunk = 2;
@@ -120,8 +119,8 @@ export class Effects {
   }
 
   /** A flat ring that races outwards along the floor. */
-  ring(x, y, z, radius) {
-    const mat = new THREE.MeshBasicMaterial({ color: YOURS, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+  ring(x, y, z, radius, color = YOURS) {
+    const mat = new THREE.MeshBasicMaterial({ color, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
     const mesh = new THREE.Mesh(RING, mat);
     mesh.position.set(x, y, z);
     this.scene.add(mesh);

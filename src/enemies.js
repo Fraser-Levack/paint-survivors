@@ -1,12 +1,16 @@
 import * as THREE from 'three';
 import { makePaintableMesh } from './assets.js';
+import { buildLods, useLods } from './lod.js';
 import { GRAVITY, TEAM } from './constants.js';
+import { THEIRS } from './paintColor.js';
 import { sfx } from './audio.js';
 import { NavGrid } from './nav.js';
+import { ATTACKS, Rays, VARIANTS } from './variants.js';
 
 // Armed critters: upright, with little paintball guns. They keep their
 // distance, strafe, and fire short bursts. Each level picks a species (tunnel
 // rats, rabid pool fish, aliens); they share one rig and one set of behaviours.
+// Later in a run, tougher variants of the species join in (see variants.js).
 
 /**
  * Species share the rig's frame (hips, tail and gun at the same model-unit
@@ -75,16 +79,54 @@ export const SPECIES = {
 
 const HEIGHT = 1.35; // metres, feet to ear tips
 const ACID_FLOOR = 0.25; // Acid Paint can't take a rat below this share of its health
-const HIT_RADIUS = 0.42;
 const BODY_RADIUS = 0.38;
-const BALL_SPEED = 19;
 
 // Attachment points in model units (see models/rat*.irsm).
 const HIP = [-0.3, 5.5, 1.2];
 const TAIL = [-2.0, 5.0, 0];
 const MUZZLE = [7.8, 8.15, 0];
 const MODEL_TOP = 14.4;
-const MAX = 45; // rats alive at once (each is ~100k triangles)
+// Rats alive at once: at first, at most, and the threat it takes to make room for
+// one more. (What limits it is drawing them: see lod.js.)
+const CROWD = [45, 100, 9];
+const SHADOW_REACH = 22; // further off than this, you can't tell they have no shadow
+
+// An ordinary enemy. Variants are changes to this (see the list in variants.js).
+const BASE = {
+  hp: 1,
+  speed: 1,
+  scale: 1,
+  height: HEIGHT,
+  radius: 0.42,
+  range: [5, 6],
+  weave: 0.75,
+  weight: 1,
+  xp: 1,
+};
+
+// The ordinary gun: bursts of `burst` shots (least, extra at random), `gap`
+// seconds apart, after a brief aim (`windup`), with `rest` seconds in between.
+const GUN = {
+  burst: [2, 1],
+  gap: 0.14,
+  windup: 0.25,
+  rest: [2.4, 2.2],
+  reach: 20,
+  pellets: 1,
+  spread: 1, // how badly it misses
+  speed: 19,
+  damage: 6, // per ball
+  size: 1,
+  splat: 0.5,
+  shot: 'ball',
+  hold: 0.15, // share of its speed it keeps while firing
+  steady: false, // true if being hit doesn't interrupt it
+};
+
+const THREAT_PER_LEVEL = 3; // seconds each of your levels brings variants forward by
+const TOUGHEN = 200; // threat it takes for a variant's health to double (on top of everyone's growing)
+const WARD_FILL = 0.8; // seconds for a force field to fill up
+const WARD_REST = 1.6; // seconds after a hit before it starts to
 
 const _from = new THREE.Vector3();
 const _to = new THREE.Vector3();
@@ -93,6 +135,7 @@ const _wp = new THREE.Vector3();
 const _eye = new THREE.Vector3();
 const _chest = new THREE.Vector3();
 const _door = new THREE.Vector3();
+const _orb = new THREE.Vector3();
 
 /** Velocity for a low-arc shot from `from` to `to` at a fixed speed. */
 function ballistic(from, to, speed, out) {
@@ -112,20 +155,23 @@ export class Enemies {
     this.species = SPECIES[species];
     // Levels with rooms and corridors get a flow field so enemies use doorways.
     this.nav = game.map.nav ? new NavGrid(game.world, this.species.climb) : null;
-    const { models: names, muzzle = MUZZLE, limbs = null, hip = HIP, tail: tailAt = TAIL } = this.species;
-    const [body, leg, tail] = names.map((name) => models[name]);
-    models = { body, leg, tail };
-    this.muzzleAt = muzzle;
-    this.limbs = limbs;
-    this.hip = hip;
-    this.tailAt = tailAt;
+    this.ordinary = { ...BASE, muzzle: MUZZLE, limbs: null, hip: HIP, tail: TAIL, ...this.species, id: species };
+    this.variants = VARIANTS[species].map((v) => ({ ...this.ordinary, ...v }));
+    for (const kind of [this.ordinary, ...this.variants]) {
+      kind.gun = { ...GUN, ...kind.gun };
+      kind.unit = (HEIGHT / MODEL_TOP) * kind.scale; // metres per model unit
+      kind.furColor = new THREE.Color(kind.fur);
+      kind.geo = kind.models.map((name) => models[name]); // body, leg, tail
+      if (kind.spinner) kind.geo.push(models[kind.spinner[0]]);
+      for (const geo of kind.geo) buildLods(geo); // worked out now, not when the first one walks in
+      kind.pool = []; // rigs are reused: their meshes share buffers with the base models
+    }
     this.game = game;
     this.scene = scene;
-    this.models = models; // { body, leg, tail }
     this.material = material;
-    this.unit = HEIGHT / MODEL_TOP; // metres per model unit
+    this.rays = new Rays(scene);
+    this.seen = new Set(); // variants you've met this run
     this.list = [];
-    this.pool = []; // rigs are reused: their meshes share buffers with the base models
     this.chatter = 2;
   }
 
@@ -135,13 +181,15 @@ export class Enemies {
 
   /** How many more rats can be spawned. */
   get room() {
-    return Math.max(0, MAX - this.list.length);
+    const [least, most, per] = CROWD;
+    const max = Math.min(most, least + Math.floor(Math.max(0, this.threat - 150) / per));
+    return Math.max(0, max - this.list.length);
   }
 
   /** Builds one rat: a group with the body, two legs and a tail (or the species' own limbs) as paintable meshes. */
-  makeRig() {
-    const { body, leg, tail } = this.models;
-    const u = this.unit;
+  makeRig(kind) {
+    const [body, leg, tail, barrels] = kind.geo;
+    const u = kind.unit;
     const root = new THREE.Group();
     const lean = new THREE.Group(); // leans/recoils/falls about the feet
     root.add(lean);
@@ -150,26 +198,29 @@ export class Enemies {
       const m = makePaintableMesh(geo, this.material);
       m.position.set(x * u, y * u, z * u);
       m.scale.setScalar(u);
+      useLods(m, geo);
+      m.userData.lodScale = body.boundingSphere.radius / geo.boundingSphere.radius;
       m.castShadow = geo === body;
       lean.add(m);
       parts.push(m);
       return m;
     };
     add(body, 0, 0, 0);
-    if (this.limbs) {
-      const limbs = this.limbs.map(([model, hip, turn, offset]) => {
+    const spinner = barrels ? add(barrels, ...kind.spinner[1]) : null;
+    if (kind.limbs) {
+      const limbs = kind.limbs.map(([model, hip, turn, offset]) => {
         const m = add(model === 1 ? leg : tail, ...hip);
         m.rotation.order = 'ZXY'; // swing about the body's axes, whichever way the limb points
         m.rotation.y = turn;
         return { mesh: m, side: Math.sign(hip[2]), offset, outer: model === 1 };
       });
-      return { root, lean, limbs, parts };
+      return { root, lean, limbs, spinner, parts };
     }
-    const [hx, hy, hz] = this.hip;
+    const [hx, hy, hz] = kind.hip;
     const legL = add(leg, hx, hy, hz);
     const legR = add(leg, hx, hy, -hz);
-    const tailMesh = add(tail, ...this.tailAt);
-    return { root, lean, legL, legR, tail: tailMesh, parts };
+    const tailMesh = add(tail, ...kind.tail);
+    return { root, lean, legL, legR, tail: tailMesh, spinner, parts };
   }
 
   /**
@@ -206,14 +257,56 @@ export class Enemies {
     rig.tail.rotation.z = -0.25 + Math.sin(phase * 0.7) * 0.15;
   }
 
-  spawn(pos, hp, speed) {
-    const rig = this.pool.pop() || this.makeRig();
+  /** How dangerous things should be by now: seconds into the run, brought forward by your level. */
+  get threat() {
+    return this.game.time + (this.game.level - 1) * THREAT_PER_LEVEL;
+  }
+
+  /** Which kind the next enemy is: ordinary to begin with, then more and more variants. */
+  pickKind() {
+    const { threat } = this;
+    let roll = Math.random();
+    for (const v of this.variants) {
+      const over = threat - v.from;
+      if (over < 0) continue;
+      if (!this.seen.has(v)) return v; // the first one comes as soon as it can
+      const chance = v.chance * Math.min(2, 1 + over / 300);
+      if (roll < chance) {
+        const alive = this.list.filter((e) => e.kind === v && !e.dying).length;
+        return alive < v.most[0] + Math.floor(over / v.most[1]) ? v : this.ordinary;
+      }
+      roll -= chance;
+    }
+    return this.ordinary;
+  }
+
+  /**
+   * A new enemy, as tough and fast as the time calls for. Everything that brings
+   * enemies in (packs, trains, saucers, the lift) comes through here. `kind`
+   * picks one; otherwise it depends how the run's going.
+   */
+  recruit(pos, kind = this.pickKind()) {
+    const { time, hud } = this.game;
+    if (kind.intro && !this.seen.has(kind)) {
+      this.seen.add(kind);
+      hud.toast(kind.intro, 'foe');
+    }
+    const grown = kind.from ? 1 + Math.max(0, this.threat - kind.from) / TOUGHEN : 1;
+    const hp = (2 + Math.floor(time / 45)) * kind.hp * grown;
+    const speed = Math.min(5.4, 3.4 + time * 0.01) * (0.85 + Math.random() * 0.3) * kind.speed;
+    return this.spawn(pos, hp, speed, kind);
+  }
+
+  spawn(pos, hp, speed, kind = this.ordinary) {
+    const rig = kind.pool.pop() || this.makeRig(kind);
     for (const m of rig.parts) m.userData.paint.reset();
     rig.root.position.copy(pos);
     rig.root.scale.setScalar(1);
     rig.lean.rotation.set(0, 0, 0);
+    rig.lean.scale.setScalar(1);
     this.scene.add(rig.root);
     const e = {
+      kind,
       rig,
       mesh: rig.root,
       pos: rig.root.position,
@@ -223,7 +316,21 @@ export class Enemies {
       maxHp: hp,
       speed,
       pitch: 0.8 + Math.random() * 0.5, // squeak voice
-      range: 5 + Math.random() * 6, // preferred distance from the player
+      range: kind.range[0] + Math.random() * kind.range[1], // preferred distance from the player
+      facing: null, // which way it's turned (radians)
+      hold: 1, // share of its speed it keeps while attacking
+      charge: 0, // seconds into a special attack
+      aim: new THREE.Vector3(), // where that's aimed
+      tick: 0, // until a laser next does damage
+      look: 0, // until it next checks it can still see you, while it charges up
+      swell: 1, // how big a pufferfish has got
+      rush: false, // whether it has seen you and is sprinting
+      spin: 0, // how fast its barrels are going
+      shield: 0, // force field left (see ward)
+      shieldMax: 0,
+      shieldRest: 0, // seconds until it starts to refill
+      shieldFlash: 0,
+      warded: 0, // seconds until it starts to fade
       strafe: Math.random() < 0.5 ? 1 : -1,
       strafeTimer: 1 + Math.random() * 2,
       cooldown: 1.2 + Math.random() * 2,
@@ -255,6 +362,8 @@ export class Enemies {
   /** Clears them all away. */
   reset() {
     for (const e of [...this.list]) this.remove(e);
+    this.seen.clear();
+    this.rays.end();
   }
 
   /** Removes a rat without a kill (e.g. it rode a train away). */
@@ -264,7 +373,7 @@ export class Enemies {
     this.unboard(e);
     this.scene.remove(e.rig.root);
     for (const m of e.rig.parts) m.userData.paint.dispose();
-    this.pool.push(e.rig);
+    e.kind.pool.push(e.rig);
     this.list.splice(i, 1);
   }
 
@@ -285,9 +394,9 @@ export class Enemies {
       const dx = p.x - e.pos.x;
       const dz = p.z - e.pos.z;
       const y = p.y - e.baseY;
-      const r = HIT_RADIUS + pad;
-      if (y > 0.15 - pad && y < HEIGHT + pad && dx * dx + dz * dz < r * r) {
-        this.headshot = y > this.species.headY;
+      const r = e.kind.radius * e.swell + pad;
+      if (y > 0.15 - pad && y < e.kind.height * e.swell + pad && dx * dx + dz * dz < r * r) {
+        this.headshot = y > e.kind.headY * e.swell;
         return e;
       }
     }
@@ -299,6 +408,26 @@ export class Enemies {
     return this.list.filter((e) => !e.dying && e.pos.distanceTo(p) < radius + BODY_RADIUS);
   }
 
+  /**
+   * The share of a hit's damage that gets past a shield carried in front, for a
+   * hit at height `y` (world) travelling along `dir`.
+   */
+  guard(e, y, dir) {
+    const { guard } = e.kind;
+    if (!guard || e.facing === null) return 1;
+    const h = y - e.baseY;
+    if (h < guard.from || h > guard.to) return 1;
+    const flat = Math.hypot(dir.x, dir.z) || 1;
+    const into = (dir.z * Math.sin(e.facing) - dir.x * Math.cos(e.facing)) / flat; // 1: straight at its front
+    return into > 0.35 ? guard.leak : 1;
+  }
+
+  /** Knocks an enemy along. Big ones don't go far. */
+  shove(e, x, z) {
+    e.vx += x / e.kind.weight;
+    e.vz += z / e.kind.weight;
+  }
+
   /** Splats paint onto whichever parts of the rat are near the hit. */
   paint(e, p, radius, team, amount) {
     for (const m of e.rig.parts) m.userData.paint.splat(p, radius, team, amount);
@@ -306,10 +435,24 @@ export class Enemies {
 
   damage(e, amount) {
     if (e.dying) return;
-    e.hp -= amount;
-    e.flinch = 1;
-    e.burst = 0; // interrupted
     _to.set(e.pos.x, e.baseY + 1, e.pos.z);
+    if (e.shield > 0) {
+      // The force field takes it, or as much as it can.
+      const soaked = Math.min(e.shield, amount);
+      e.shield -= soaked;
+      amount -= soaked;
+      e.shieldRest = WARD_REST;
+      e.shieldFlash = 1;
+      if (e.shield <= 0) {
+        this.game.particles.burst(_to, THEIRS, 24, 5, -1, e.baseY);
+        sfx.shieldBreak(_to);
+      } else sfx.shieldHit(_to);
+      if (amount <= 0) return;
+    }
+    e.hp -= amount;
+    e.flinch = 1 / e.kind.weight;
+    if (!e.kind.gun.steady) e.burst = 0; // interrupted
+    ATTACKS[e.kind.attack]?.interrupt?.(e);
     if (e.hp <= 0) {
       e.dying = 1e-4;
       this.unboard(e);
@@ -326,6 +469,7 @@ export class Enemies {
     this.chatter -= dt;
     this.clock = (this.clock || 0) + dt;
     if (this.nav) this.nav.update(player.pos.x, player.pos.y, player.pos.z);
+    this.ward(dt);
     for (let i = this.list.length - 1; i >= 0; i--) {
       const e = this.list[i];
       const rig = e.rig;
@@ -337,11 +481,12 @@ export class Enemies {
         rig.lean.rotation.z = (Math.PI / 2) * t * t * 0.95;
         rig.lean.rotation.x = e.fallDir * 0.3 * t;
         this.pose(e, 0, t);
+        rig.lean.scale.setScalar(THREE.MathUtils.lerp(e.swell, 1, t));
         if (e.dying > 0.55) rig.root.scale.setScalar(Math.max(0.01, 1 - (e.dying - 0.55) / 0.2));
         if (e.dying > 0.75) {
           this.scene.remove(rig.root);
           for (const m of rig.parts) m.userData.paint.dispose();
-          this.pool.push(rig);
+          e.kind.pool.push(rig);
           this.list.splice(i, 1);
         }
         continue;
@@ -350,6 +495,7 @@ export class Enemies {
       const dx = player.pos.x - e.pos.x;
       const dz = player.pos.z - e.pos.z;
       const dist = Math.max(0.001, Math.hypot(dx, dz));
+      e.rig.parts[0].castShadow = dist < SHADOW_REACH;
       const fx = dx / dist;
       const fz = dz / dist;
 
@@ -363,7 +509,7 @@ export class Enemies {
           e.pos.y = e.baseY + Math.abs(Math.sin(e.phase)) * 0.03;
           this.pose(e, 0, 'hang');
           rig.lean.rotation.z = Math.sin(e.phase * 0.5) * 0.05;
-          e.mesh.rotation.y = Math.atan2(-dz, dx);
+          this.face(e, Math.atan2(-dz, dx), Infinity);
           continue;
         }
       }
@@ -405,8 +551,9 @@ export class Enemies {
         mx = wx / wl;
         mz = wz / wl;
       } else {
-        const radial = dist > 16 ? 1 : THREE.MathUtils.clamp((dist - e.range) * 0.6, -0.8, 1);
-        const side = dist > 16 ? 0.15 : 0.75;
+        const far = dist > Math.max(16, e.range + 3);
+        const radial = far ? 1 : THREE.MathUtils.clamp((dist - e.range) * 0.6, -0.8, 1);
+        const side = far ? 0.15 : e.kind.weave;
         mx = fx * radial - fz * e.strafe * side;
         mz = fz * radial + fx * e.strafe * side;
       }
@@ -456,10 +603,10 @@ export class Enemies {
           // Acid only softens: it can't take a rat below a quarter of its
           // health, and it doesn't make it flinch (so it can still shoot back).
           const floor = e.maxHp * ACID_FLOOR;
-          if (e.hp > floor) e.hp = Math.max(floor, e.hp - this.game.stats.acid * 0.5);
+          if (e.hp > floor && e.shield <= 0) e.hp = Math.max(floor, e.hp - this.game.stats.acid * 0.5);
         }
       }
-      const go = e.burst > 0 ? 0.15 : 1;
+      const go = e.burst > 0 ? e.kind.gun.hold : e.hold;
       // No turning round in mid-air, or they'd land back on the edge they stepped off.
       const k = e.falling ? 0 : Math.min(1, dt * 8);
       e.vx += (mx * e.speed * slow * go - e.vx) * k;
@@ -490,26 +637,38 @@ export class Enemies {
       const stride = Math.min(1, moved / 3);
       e.phase += dt * (4 + moved * 3.2);
       this.pose(e, stride, climbing ? 'climb' : null);
-      e.pos.y = e.baseY + Math.abs(Math.cos(e.phase)) * 0.06 * stride;
+      const bob = e.kind.hovers ? 0.06 + Math.sin(this.clock * 2.2 + e.pitch * 9) * 0.05 : Math.abs(Math.cos(e.phase)) * 0.06 * stride;
+      e.pos.y = e.baseY + bob;
       e.recoil = Math.max(0, e.recoil - dt * 9);
       e.flinch = Math.max(0, e.flinch - dt * 5);
       rig.lean.rotation.z = -0.12 * stride + 0.18 * e.recoil + 0.35 * e.flinch + (climbing ? -0.35 : 0);
       rig.lean.rotation.x = Math.sin(e.phase) * 0.06 * stride;
-      e.mesh.rotation.y = Math.atan2(-dz, dx);
+      const off = this.face(e, Math.atan2(-dz, dx), dt);
 
-      // Shooting: short bursts from mid range.
+      // Attacking: something special, or short bursts from mid range.
       e.cooldown -= dt;
-      if (e.burst > 0) {
+      const { gun, attack } = e.kind;
+      if (attack) {
+        e.hold = 1;
+        ATTACKS[attack].update(this, e, dt, { dist, clear: !climbing && !detour });
+        if (!rig.root.parent) continue; // it burst
+        rig.lean.scale.setScalar(e.swell);
+      } else if (e.burst > 0) {
         e.burstTimer -= dt;
         if (e.burstTimer <= 0) {
           this.shoot(e, dist);
           e.burst--;
-          e.burstTimer = 0.14;
+          e.burstTimer = gun.gap;
         }
-      } else if (e.cooldown <= 0 && dist > 2 && dist < 20 && !climbing && !detour) {
-        e.burst = 2 + ((Math.random() * 2) | 0);
-        e.burstTimer = 0.25; // brief aim before the first shot
-        e.cooldown = 2.4 + Math.random() * 2.2;
+      } else if (e.cooldown <= 0 && dist > 2 && dist < gun.reach && !climbing && !detour && off < 0.5) {
+        e.burst = gun.burst[0] + Math.floor(Math.random() * (gun.burst[1] + 1));
+        e.burstTimer = gun.windup; // brief aim before the first shot
+        e.cooldown = gun.rest[0] + Math.random() * gun.rest[1];
+        if (rig.spinner) sfx.spinUp(e.pos, gun.windup);
+      }
+      if (rig.spinner) {
+        e.spin += ((e.burst > 0 ? 26 : 0) - e.spin) * Math.min(1, dt * 4);
+        rig.spinner.rotation.x += e.spin * dt;
       }
 
       // A nibble if you let them get too close.
@@ -522,29 +681,92 @@ export class Enemies {
         this.chatter = 1.5 + Math.random() * 3;
       }
     }
+    this.drawShields(dt);
+    this.rays.end();
+  }
+
+  /** Turns towards an angle, as fast as it can. Returns how far off it still is. */
+  face(e, angle, dt) {
+    const { turn } = e.kind;
+    if (!turn || e.facing === null || dt === Infinity) e.facing = angle;
+    else {
+      const left = Math.atan2(Math.sin(angle - e.facing), Math.cos(angle - e.facing));
+      e.facing += THREE.MathUtils.clamp(left, -turn * dt, turn * dt);
+    }
+    e.mesh.rotation.y = e.facing;
+    return Math.abs(Math.atan2(Math.sin(angle - e.facing), Math.cos(angle - e.facing)));
+  }
+
+  /** Wardens keep force fields up on themselves and the nearest few others. Without one, they fade. */
+  ward(dt) {
+    for (const w of this.list) {
+      const { ward } = w.kind;
+      if (!ward || w.dying || w.boarded) continue;
+      this.muzzle(w, _orb);
+      w.warded = 0.25;
+      w.shieldMax = w.maxHp * ward.own;
+      const near = this.list
+        .filter((e) => !e.kind.ward && !e.dying && !e.boarded && e.pos.distanceTo(w.pos) < ward.reach)
+        .sort((a, b) => a.pos.distanceToSquared(w.pos) - b.pos.distanceToSquared(w.pos));
+      for (const e of near.slice(0, ward.most)) {
+        e.warded = 0.25;
+        e.shieldMax = e.maxHp * ward.share;
+        _to.set(e.pos.x, e.baseY + e.kind.height * 0.6, e.pos.z);
+        this.rays.ray(_orb, _to, 0.014, 0.3); // so you can see whose doing it is
+      }
+    }
+    for (const e of this.list) {
+      if (e.dying || !e.shieldMax) continue;
+      e.shieldRest -= dt;
+      e.warded -= dt;
+      if (e.warded <= 0) e.shield = Math.max(0, e.shield - (e.shieldMax * dt) / 0.4);
+      else if (e.shieldRest <= 0) e.shield = Math.min(e.shieldMax, e.shield + (e.shieldMax * dt) / WARD_FILL);
+    }
+  }
+
+  drawShields(dt) {
+    for (const e of this.list) {
+      e.shieldFlash = Math.max(0, e.shieldFlash - dt * 5);
+      if (e.shield <= 0 || e.dying) continue;
+      const h = e.kind.height;
+      this.rays.bubble(e.pos.x, e.baseY + h * 0.52, e.pos.z, h * 0.56, h * 0.66, 0.35 + 0.65 * (e.shield / e.shieldMax), e.shieldFlash);
+    }
   }
 
   /** Muzzle position in world space. */
   muzzle(e, out) {
-    const u = this.unit;
+    const u = e.kind.unit;
     e.mesh.updateMatrixWorld();
-    const [x, y, z] = this.muzzleAt;
-    return out.set(x * u, y * u, z * u).applyMatrix4(e.rig.lean.matrixWorld);
+    const [x, y, z] = e.kind.muzzle;
+    out.set(x * u, y * u, z * u).applyMatrix4(e.rig.lean.matrixWorld);
+    // Up against a wall, a long barrel would poke through it.
+    if (this.game.world.isSolid(out)) out.set(e.pos.x, out.y, e.pos.z);
+    return out;
   }
 
   shoot(e, dist) {
     const { player, projectiles } = this.game;
+    const { gun } = e.kind;
     this.muzzle(e, _from);
     // Lead the target a little, and miss a little.
-    const lead = (dist / BALL_SPEED) * 0.5;
-    const miss = 0.5 + dist * 0.06;
-    _to.set(
-      player.pos.x + player.vel.x * lead + (Math.random() - 0.5) * miss,
-      player.pos.y + 0.9 + (Math.random() - 0.5) * 0.6,
-      player.pos.z + player.vel.z * lead + (Math.random() - 0.5) * miss,
-    );
-    projectiles.spawn(TEAM.ENEMY, _from, ballistic(_from, _to, BALL_SPEED, _vel), { splatRadius: 0.5 });
-    e.recoil = 1;
-    sfx.enemyShoot(_from);
+    const lead = (dist / gun.speed) * 0.5;
+    const miss = (0.5 + dist * 0.06) * gun.spread;
+    for (let i = 0; i < gun.pellets; i++) {
+      _to.set(
+        player.pos.x + player.vel.x * lead + (Math.random() - 0.5) * miss,
+        player.pos.y + 0.9 + (Math.random() - 0.5) * 0.6 * gun.spread,
+        player.pos.z + player.vel.z * lead + (Math.random() - 0.5) * miss,
+      );
+      projectiles.spawn(TEAM.ENEMY, _from, ballistic(_from, _to, gun.speed, _vel), {
+        kind: gun.shot,
+        size: gun.size,
+        damage: gun.damage,
+        splatRadius: gun.splat,
+        maxLife: gun.life,
+      });
+    }
+    e.recoil = gun.gap < 0.1 ? 0.3 : 1; // rapid fire judders rather than kicks
+    if (gun.pellets > 1) sfx.enemyBlast(_from);
+    else sfx.enemyShoot(_from);
   }
 }

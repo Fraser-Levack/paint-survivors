@@ -1,0 +1,10 @@
+// export-res: 56
+// The piranha's: fish_tail in slate.
+// The fish's tail: thick at the root, sagging to the floor behind it and off to
+// one side, with a big forked fin. Attached at the origin, running out towards -X.
+stalk = group(move(-0, -0, 0, sphere(1.35)), move(-0.418, -0.285, 0.00909, sphere(1.27)), move(-0.836, -0.566, 0.0364, sphere(1.18)), move(-1.25, -0.835, 0.0818, sphere(1.1)), move(-1.67, -1.09, 0.145, sphere(1.02)), move(-2.09, -1.32, 0.227, sphere(0.932)), move(-2.51, -1.53, 0.327, sphere(0.848)), move(-2.93, -1.71, 0.445, sphere(0.765)), move(-3.35, -1.86, 0.582, sphere(0.681)), move(-3.76, -1.98, 0.736, sphere(0.597)), move(-4.18, -2.06, 0.909, sphere(0.514)), move(-4.6, -2.09, 1.1, sphere(0.43)))
+lobeUp = group(move(-5, -1.5, 1.3, scale(1, 1, 0.34, sphere(0.8))), move(-5.28, -1.25, 1.34, scale(1, 1, 0.34, sphere(0.71))), move(-5.56, -1.01, 1.37, scale(1, 1, 0.34, sphere(0.62))), move(-5.84, -0.765, 1.41, scale(1, 1, 0.34, sphere(0.53))), move(-6.11, -0.519, 1.44, scale(1, 1, 0.34, sphere(0.44))), move(-6.39, -0.274, 1.48, scale(1, 1, 0.34, sphere(0.35))), move(-6.67, -0.0291, 1.51, scale(1, 1, 0.34, sphere(0.26))), move(-6.95, 0.216, 1.55, scale(1, 1, 0.34, sphere(0.17))))
+lobeDown = group(move(-5, -2, 1.3, scale(1, 1, 0.34, sphere(0.8))), move(-5.36, -2.1, 1.34, scale(1, 1, 0.34, sphere(0.71))), move(-5.72, -2.19, 1.37, scale(1, 1, 0.34, sphere(0.62))), move(-6.08, -2.29, 1.41, scale(1, 1, 0.34, sphere(0.53))), move(-6.44, -2.39, 1.44, scale(1, 1, 0.34, sphere(0.44))), move(-6.8, -2.48, 1.48, scale(1, 1, 0.34, sphere(0.35))), move(-7.16, -2.58, 1.51, scale(1, 1, 0.34, sphere(0.26))), move(-7.52, -2.68, 1.55, scale(1, 1, 0.34, sphere(0.17))))
+root = move(-4.5, -1.9, 1.15, scale(0.9, 0.75, 0.42, sphere(1)))
+material(plastic, paint(#4E6272, stalk))
+material(plastic, paint(#2C3A47, smooth_union(0.3, group(lobeUp, lobeDown), root)))

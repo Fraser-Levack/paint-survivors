@@ -402,6 +402,117 @@ export class Sfx {
     this.track(n, 0.08);
   }
 
+  /** One tone sliding from f0 to f1, positioned: what the variants' sounds are built from. */
+  tone(pos, { type = 'sine', f0, f1, dur, gain, attack = 0.01, ref = 4, wobble = 0, depth = 0 }) {
+    const c = this.ctx;
+    const t = c.currentTime;
+    const o = c.createOscillator();
+    o.type = type;
+    o.frequency.setValueAtTime(f0, t);
+    o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    if (wobble) {
+      const lfo = c.createOscillator();
+      lfo.frequency.value = wobble;
+      const lg = c.createGain();
+      lg.gain.value = f0 * depth;
+      lfo.connect(lg).connect(o.frequency);
+      this.track(lfo, dur + 0.05);
+    }
+    const g = c.createGain();
+    this.env(g.gain, t, attack, 1, Math.max(0.02, dur - attack));
+    o.connect(g).connect(this.out(pos, gain, ref));
+    this.track(o, dur + 0.05);
+  }
+
+  /** A burst of noise through a filter sliding from f0 to f1, positioned. */
+  whoosh(pos, { type = 'lowpass', f0, f1, dur, gain, ref = 4, q = 1 }) {
+    const c = this.ctx;
+    const t = c.currentTime;
+    const n = this.noiseSrc();
+    const f = c.createBiquadFilter();
+    f.type = type;
+    f.Q.value = q;
+    f.frequency.setValueAtTime(f0, t);
+    f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    const g = c.createGain();
+    this.env(g.gain, t, 0.003, 1, dur);
+    n.connect(f).connect(g).connect(this.out(pos, gain, ref));
+    this.track(n, dur + 0.05);
+  }
+
+  /** A Sniper Rat or Laser Alien charging up: a rising whine, so you know before you see it. */
+  charge(pos, dur) {
+    if (!this.ok('charge', 0.1)) return;
+    this.tone(pos, { type: 'triangle', f0: 380, f1: 1500, dur, gain: 0.3, attack: dur * 0.8, ref: 7, wobble: 14, depth: 0.04 });
+  }
+
+  /** The Sniper Rat's shot: a sharp crack with a thump under it. */
+  enemySnipe(pos) {
+    if (!this.ok('esnipe', 0.05)) return;
+    this.whoosh(pos, { type: 'bandpass', f0: 4200, f1: 700, dur: 0.16, gain: 1.1, ref: 8 });
+    this.tone(pos, { f0: 240, f1: 45, dur: 0.22, gain: 0.9, attack: 0.003, ref: 8 });
+  }
+
+  /** A Bin Lid Rat's blunderbuss. */
+  enemyBlast(pos) {
+    if (!this.ok('eblast', 0.05)) return;
+    this.whoosh(pos, { f0: 2200, f1: 260, dur: 0.24, gain: 0.9, ref: 5 });
+    this.tone(pos, { f0: 170, f1: 42, dur: 0.2, gain: 0.8, attack: 0.003, ref: 5 });
+  }
+
+  /** The laser beam: a buzz, played a slice at a time for as long as it's on. */
+  laser(pos) {
+    if (!this.ok('laser', 0.08)) return;
+    this.tone(pos, { type: 'sawtooth', f0: 185, f1: 170, dur: 0.28, gain: 0.22, attack: 0.03, ref: 5, wobble: 47, depth: 0.12 });
+    this.tone(pos, { type: 'square', f0: 742, f1: 690, dur: 0.28, gain: 0.06, attack: 0.03, ref: 5, wobble: 31, depth: 0.05 });
+  }
+
+  /** The Piranha's barrels spinning up. */
+  spinUp(pos, dur) {
+    if (!this.ok('spinup', 0.1)) return;
+    this.tone(pos, { type: 'sawtooth', f0: 60, f1: 340, dur, gain: 0.2, attack: dur * 0.7, ref: 5 });
+  }
+
+  /** A Pufferfish that has seen you. */
+  shriek(pos, pitch) {
+    if (!this.ok('shriek', 0.15)) return;
+    this.tone(pos, { type: 'sawtooth', f0: 620 * pitch, f1: 1500 * pitch, dur: 0.55, gain: 0.4, attack: 0.04, ref: 8, wobble: 31, depth: 0.14 });
+    this.whoosh(pos, { type: 'bandpass', f0: 1800, f1: 4200, dur: 0.5, gain: 0.4, ref: 8, q: 4 });
+  }
+
+  /** A Pufferfish swelling up: a balloon about to go. */
+  swell(pos, dur) {
+    if (!this.ok('swell', 0.08)) return;
+    this.tone(pos, { f0: 220, f1: 980, dur, gain: 0.45, attack: dur * 0.6, ref: 5, wobble: 22, depth: 0.1 });
+    this.whoosh(pos, { type: 'bandpass', f0: 900, f1: 3800, dur, gain: 0.35, ref: 5, q: 3 });
+  }
+
+  /** ...and going. */
+  burst(pos) {
+    if (!this.ok('burst', 0.05)) return;
+    this.whoosh(pos, { f0: 5200, f1: 160, dur: 0.4, gain: 1.2, ref: 6 });
+    this.tone(pos, { f0: 190, f1: 34, dur: 0.35, gain: 1, attack: 0.003, ref: 6 });
+  }
+
+  /** Paint bouncing off a dustbin lid. */
+  clang(pos) {
+    if (!this.ok('clang', 0.06)) return;
+    for (const [f, a] of [[512, 0.3], [1187, 0.18], [1913, 0.1]]) this.tone(pos, { type: 'triangle', f0: f, f1: f * 0.97, dur: 0.28, gain: a, attack: 0.002 });
+  }
+
+  /** A force field taking a hit. */
+  shieldHit(pos) {
+    if (!this.ok('shieldhit', 0.06)) return;
+    this.tone(pos, { f0: 1250, f1: 720, dur: 0.14, gain: 0.25, attack: 0.003, wobble: 60, depth: 0.1 });
+  }
+
+  /** ...and giving way. */
+  shieldBreak(pos) {
+    if (!this.ok('shieldbreak', 0.06)) return;
+    this.tone(pos, { type: 'triangle', f0: 1700, f1: 190, dur: 0.35, gain: 0.45, attack: 0.003, ref: 5 });
+    this.whoosh(pos, { type: 'highpass', f0: 2400, f1: 5200, dur: 0.25, gain: 0.35, ref: 5 });
+  }
+
   /** Wet paint hitting something. `big` for kills. */
   splat(pos, big = false) {
     if (!this.ok(big ? 'bigsplat' : 'splat', big ? 0.02 : 0.045)) return;

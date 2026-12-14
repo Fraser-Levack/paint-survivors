@@ -675,8 +675,16 @@ body.no-hud #hud {
   background: #ff3d8b;
   font-size: 36px;
 }
+#toast.foe {
+  background: var(--them);
+  color: #fff;
+}
 #toast.show {
   animation: toast 1.7s linear;
+}
+/* Longer: it's telling you how to beat them. */
+#toast.foe.show {
+  animation-duration: 3.4s;
 }
 /* Painted on from the left, and off again. */
 @keyframes toast {

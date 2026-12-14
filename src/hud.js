@@ -376,12 +376,12 @@ export class Hud {
     this.el.levelup.classList.add('hidden');
   }
 
-  /** A message in the middle of the screen. kind: '', 'synergy' or 'fusion'. */
+  /** A message in the middle of the screen. kind: '', 'synergy', 'fusion' or 'foe' (a new variant). */
   toast(text, kind = '') {
     const t = this.el.toast;
     t.textContent = this.say(text);
     t.className = kind;
-    if (kind) t.insertAdjacentHTML('afterbegin', icon(kind === 'fusion' ? 'fusion' : 'star'));
+    if (kind) t.insertAdjacentHTML('afterbegin', icon(kind === 'fusion' ? 'fusion' : kind === 'foe' ? this.game.enemies.species.name : 'star'));
     void t.offsetWidth; // restart the animation
     t.classList.add('show');
   }

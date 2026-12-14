@@ -18,7 +18,7 @@ ledges), **M** mute, **Esc** pause.
 shows every gun and fusion as a button (click to equip), your gun rank, toggles
 for god mode, infinite ammo and enemy spawns, and a command line (`help` lists
 the commands: `give long drip 3`, `pickup bubble`, `upgrade pierce 2`,
-`fusions`, `synergies`, `reset`, `spawn 10`, `level 3`...). Close it with **`** or **Esc**. Code:
+`fusions`, `synergies`, `reset`, `spawn 10`, `spawn 3 sniper`, `time 300`, `level 3`...). Close it with **`** or **Esc**. Code:
 `src/devconsole.js`.
 
 ## Interface
@@ -406,9 +406,14 @@ bucks) and Rocket Recoil (shots shove you backwards; fire down to fly).
 
 Packs arrive more often, toughen and speed up with time, and grow with time *and*
 your level (one more enemy per pack every 7 levels), so levelling fast draws a
-bigger crowd. At most 45 are alive at once; any over that wait and come in as
-soon as there's room. Levels cost `3 + 2.3 × level + 0.08 × level²` XP: the squared
+bigger crowd. At most 45 are alive at once to begin with, rising to 100 as the
+threat (see [Variants](#variants)) goes from 150 to 645 (`CROWD` in
+`src/enemies.js`); any over that wait and come in as soon as there's room. The
+limit is there for the frame rate (see [Detail levels](#detail-levels)). Levels cost `3 + 2.3 × level + 0.08 × level²` XP: the squared
 part stops the extra enemies' XP from feeding back into ever faster levels.
+
+Variants are the other half of it: tougher enemies that start turning up after a
+minute or so and take a growing share of every pack (see [Variants](#variants)).
 
 Card and menu text is written about rats; `Hud.say` swaps in the current map's
 species ("Fat Rats" is "Fat Fish" in the water park).
@@ -436,6 +441,41 @@ paintable meshes, so your paint coats their fur, legs and tail.
 - It plants its feet to fire bursts of 2–3 shots, with recoil.
 - It scrambles up platform edges, flinches and squeaks when hit, and topples
   over when splatted.
+
+### Variants
+
+Each species has two, defined in `src/variants.js`. A banner introduces each one
+the first time it turns up in a run.
+
+| Map | Variant | What it does | How to beat it |
+|---|---|---|---|
+| Subway | **Bin Lid Rat** (`rat_heavy`) | Nine times the health, slow, with a double-barrelled blunderbuss: a wide scatter of small pellets that do little each and only carry about 13 m. Its dustbin lid stops 96% of damage from the front, feet included (three quarters of a katana slash) | Keep your distance and shoot its head, or get round behind it: it turns slowly. Explosions ignore the lid |
+| Subway | **Sniper Rat** (`rat_sniper`) | Hangs back 20-30 m and can hit you from 55. A laser sight follows you, then stops dead and brightens, and a fast 25-damage shot comes down it | Move when it brightens, or hit it before then to spoil its aim. Once it has locked on, it will fire |
+| Water park | **Piranha** (`fish_piranha`) | A minigun: spins up for half a second, then fires 22-34 balls, from up to 32 m. Being hit doesn't stop it | Cover, when you hear the barrels |
+| Water park | **Pufferfish** (`fish_puffer`) | Shrieks when it sees you and sprints at you, much faster than you can run, spitting spines. Then it swells up and bursts: up to 45 damage within 4.2 m, a ring of paintballs and a big purple puddle. No gem if it does | Listen for the shriek and splat it on the way in. Running as it swells only softens the blast |
+| Hangar | **Laser Alien** (`alien_laser`) | Charges up, then holds a beam on you for 2.2 s that paints whatever it crosses. Reaches 40 m | Keep running: the beam follows a little more slowly than you move. Hitting it early in its charge stops it |
+| Hangar | **Warden** (`alien_warden`) | Keeps force fields on the nearest 10 aliens (two and a half times their health again) and on itself, refilling after 1.6 s without a hit, and lobs globs three at a time | Splat it first: its tethers show you where it is, and its fields fade when it goes |
+
+How many come depends on the *threat*: seconds into the run, plus 3 for each of
+your levels, so a strong build meets them sooner. The first variant starts at 80
+and the second at 170-180. From then on each one's share of new enemies doubles
+over 5 minutes, the number allowed at once creeps up (`most`), and their health
+grows faster than the ordinary enemies' does (`TOUGHEN`). They drop bigger gems.
+
+To add one, give it an entry in `VARIANTS`. An ordinary gun is only numbers
+(`gun`); anything stranger is a small object in `ATTACKS`. `spawn 3 <id>` in the
+dev console sends you some.
+
+### Detail levels
+
+An enemy is about 100,000 triangles, so that paint can run down it. Drawing them
+is what limits how many there can be, not their AI. So `src/lod.js` works out two
+simpler versions of every enemy model as it loads (about a sixth and a twentieth
+of the triangles). Each is only a shorter list of triangles over the same
+vertices, so paint shows on all of them and costs nothing extra. Size on screen
+picks the version, so an enemy in a scope is drawn in full. Shadows always use
+the simplest, and enemies over 22 m away don't cast one. 100 enemies now take
+about as long to draw as 45 did before.
 
 ## Sound
 
@@ -485,6 +525,8 @@ Paint is a simple fluid. Everywhere it lives, it is stored as
 | `src/level/textures.js` | Procedural base textures (tiles, terrazzo, ballast...) |
 | `src/player.js` | FPS movement (pointer lock), health |
 | `src/enemies.js` | Tunnel rats: rig, animation, AI (range, strafe, bursts) |
+| `src/variants.js` | Each species' two variants, their special attacks, laser beams and force fields |
+| `src/lod.js` | Simpler versions of the enemy models, for distance and shadows |
 | `src/audio.js` | Procedural WebAudio sound effects and ambience |
 | `src/trains.js` | Train lines: schedule, modular cars, doors, colliders, riders |
 | `src/projectiles.js` | Everything guns fire that flies (balls, globs, bolts, needles, bolas...): gravity, drag, sub-stepped collision |
@@ -508,5 +550,5 @@ Paint is a simple fluid. Everywhere it lives, it is stored as
 
 ## Ideas for next steps
 
-- More enemy types (fast splitters, tanky sprayers, a boss)
+- A boss for each map
 - Paint coverage milestones that trigger rewards

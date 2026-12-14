@@ -319,12 +319,11 @@ export class Trains {
 
     // Passengers. More of them as the game goes on and you level up.
     const n = Math.min(enemies.room, 3 + Math.floor(time / 50) + Math.floor(this.game.level / 7), 14);
-    const hp = 2 + Math.floor(time / 45);
     for (let i = 0; i < n; i++) {
       const u = line.seats[(Math.random() * line.seats.length) | 0] + (Math.random() - 0.5) * 1.6;
       const v = (Math.random() - 0.5) * 1.6;
       _p.set(line.x - v, 0, line.z + u);
-      const e = enemies.spawn(_p, hp, Math.min(5.4, 3.4 + time * 0.01) * (0.85 + Math.random() * 0.3));
+      const e = enemies.recruit(_p);
       e.boarded = line;
       line.boarded.add(e);
     }

@@ -1,0 +1,68 @@
+// export-res: 112
+// Sniper rat: the tunnel rat (rat.irsm) on a diet, in a hooded cloak, with a
+// scope for one eye and a paint rifle nearly as long as it is tall. Legs are
+// rat_leg, tail rat_tail. Front faces +X. Feet are at y = 0 when the legs hang from y = 5.5.
+
+// ---- Torso: lean ----
+belly = move(-0.1, 6.4, 0, scale(0.95, 1.2, 0.9, sphere(1.85)))
+chest = move(0.5, 9.0, 0, scale(0.95, 1.05, 0.95, sphere(1.6)))
+torso = smooth_union(0.9, belly, chest)
+tummy = move(0.75, 6.9, 0, scale(0.55, 1.15, 0.75, sphere(1.75)))
+
+// ---- Head: narrow, long in the snout ----
+skull = move(1.4, 11.0, 0, sphere(1.65))
+snout = move(3.2, 10.6, 0, scale(1.95, 0.75, 0.75, sphere(1.1)))
+head = smooth_union(0.7, skull, snout)
+nose = move(5.25, 10.75, 0, sphere(0.36))
+toothL = move(4.5, 9.85, 0.15, cube(0.24, 0.5, 0.22))
+toothR = move(4.5, 9.85, -0.15, cube(0.24, 0.5, 0.22))
+eyeL = move(2.6, 11.5, 0.9, sphere(0.34))
+glintL = move(2.88, 11.64, 0.96, sphere(0.1))
+earL = move(0.5, 13.0, 1.45, rotateX(-25, scale(0.4, 1, 1, sphere(1.25))))
+earR = move(0.5, 13.0, -1.45, rotateX(25, scale(0.4, 1, 1, sphere(1.25))))
+earInL = move(0.72, 13.0, 1.45, rotateX(-25, scale(0.25, 0.8, 0.8, sphere(1.25))))
+earInR = move(0.72, 13.0, -1.45, rotateX(25, scale(0.25, 0.8, 0.8, sphere(1.25))))
+
+// ---- The other eye: a purple monocle on a strap ----
+eyecup = move(2.75, 11.5, -0.92, rotateY(18, rotateZ(90, cylinder(0.56, 0.75))))
+eyeLens = move(3.14, 11.5, -1.05, rotateY(18, rotateZ(90, cylinder(0.42, 0.16))))
+strap = move(1.4, 11.55, 0, scale(1, 0.6, 1, torus(1.68, 0.2)))
+
+// ---- Hood and cloak: open at the front, ragged along the hem ----
+hood = difference(move(1.0, 11.15, 0, scale(1, 1.02, 1.05, sphere(2.05))), move(3.1, 10.9, 0, scale(1, 1.05, 1.1, sphere(1.95))))
+cape = difference(move(-0.1, 7.2, 0, cone(3.1, 1.55, 6.6)), move(3.0, 6.6, 0, cube(4.2, 9, 5.4)))
+hem = group(move(-2.6, 3.9, 1.2, sphere(0.85)), move(-3.0, 3.8, -0.6, sphere(0.75)), move(-1.5, 3.8, 2.6, sphere(0.8)), move(-1.7, 3.8, -2.5, sphere(0.9)), move(0.1, 3.9, 3.0, sphere(0.6)), move(0.1, 3.9, -3.0, sphere(0.7)))
+cloak = difference(smooth_union(0.8, hood, cape), hem)
+clasp = move(1.75, 9.35, 0, scale(0.7, 1, 1, sphere(0.5)))
+
+// ---- Rifle: barrel along +X ----
+stock = group(move(1.9, 7.9, -0.1, cube(1.9, 1.0, 0.5)), move(3.4, 8.25, -0.1, cube(2.6, 0.75, 0.6)))
+barrel = move(8.4, 8.4, -0.1, rotateZ(90, cylinder(0.2, 8.0)))
+shroud = move(6.0, 8.35, -0.1, rotateZ(90, cylinder(0.34, 3.0)))
+brake = move(12.3, 8.4, -0.1, rotateZ(90, cylinder(0.36, 1.0)))
+muzzle = move(12.9, 8.4, -0.1, rotateZ(90, cylinder(0.28, 0.3)))
+scope = group(move(5.6, 9.3, -0.1, rotateZ(90, cylinder(0.3, 2.6))), move(6.9, 9.3, -0.1, rotateZ(90, cylinder(0.45, 0.7))), move(5.2, 8.9, -0.1, cube(0.3, 0.6, 0.3)), move(6.2, 8.9, -0.1, cube(0.3, 0.6, 0.3)))
+scopeLens = move(7.28, 9.3, -0.1, rotateZ(90, cylinder(0.36, 0.12)))
+bipod = group(move(7.9, 7.95, 0.2, rotateX(-18, rotateZ(58, cube(0.2, 1.9, 0.2)))), move(7.9, 7.95, -0.4, rotateX(18, rotateZ(58, cube(0.2, 1.9, 0.2)))))
+wrap = group(move(9.0, 8.4, -0.1, rotateZ(90, cylinder(0.3, 0.45))), move(9.8, 8.4, -0.1, rotateZ(90, cylinder(0.3, 0.45))), move(10.6, 8.4, -0.1, rotateZ(90, cylinder(0.3, 0.45))))
+tank = move(3.6, 7.45, -0.1, rotateZ(90, cylinder(0.36, 1.5)))
+
+// ---- Arms ----
+armL = group(move(0.7, 9.5, 1.4, sphere(0.52)), move(0.778, 9.37, 1.46, sphere(0.515)), move(0.858, 9.21, 1.53, sphere(0.511)), move(0.932, 9.07, 1.6, sphere(0.506)), move(1.02, 8.92, 1.67, sphere(0.501)), move(1.11, 8.76, 1.74, sphere(0.496)), move(1.21, 8.61, 1.8, sphere(0.492)), move(1.32, 8.46, 1.85, sphere(0.487)), move(1.44, 8.33, 1.89, sphere(0.482)), move(1.57, 8.22, 1.9, sphere(0.478)), move(1.71, 8.13, 1.89, sphere(0.473)), move(1.86, 8.06, 1.87, sphere(0.468)), move(2.03, 7.98, 1.83, sphere(0.464)), move(2.21, 7.92, 1.77, sphere(0.459)), move(2.35, 7.88, 1.73, sphere(0.454)), move(2.49, 7.84, 1.68, sphere(0.449)), move(2.64, 7.81, 1.62, sphere(0.445)), move(2.78, 7.78, 1.56, sphere(0.44)), move(2.93, 7.75, 1.5, sphere(0.435)), move(3.07, 7.73, 1.44, sphere(0.431)), move(3.22, 7.72, 1.38, sphere(0.426)), move(3.35, 7.7, 1.32, sphere(0.421)), move(3.49, 7.7, 1.26, sphere(0.416)), move(3.64, 7.7, 1.19, sphere(0.412)), move(3.79, 7.71, 1.11, sphere(0.407)), move(3.94, 7.72, 1.03, sphere(0.402)), move(4.1, 7.74, 0.94, sphere(0.398)), move(4.26, 7.77, 0.851, sphere(0.393)), move(4.41, 7.79, 0.763, sphere(0.388)), move(4.56, 7.82, 0.676, sphere(0.384)), move(4.7, 7.85, 0.592, sphere(0.379)), move(4.84, 7.88, 0.514, sphere(0.374)), move(4.99, 7.91, 0.42, sphere(0.369)), move(5.12, 7.94, 0.344, sphere(0.365)), move(5.2, 7.95, 0.3, sphere(0.36)))
+armR = group(move(0.7, 9.5, -1.4, sphere(0.52)), move(0.716, 9.36, -1.48, sphere(0.514)), move(0.726, 9.21, -1.57, sphere(0.508)), move(0.737, 9.08, -1.65, sphere(0.503)), move(0.75, 8.94, -1.73, sphere(0.497)), move(0.767, 8.8, -1.81, sphere(0.491)), move(0.79, 8.66, -1.88, sphere(0.485)), move(0.827, 8.5, -1.95, sphere(0.479)), move(0.876, 8.35, -1.99, sphere(0.473)), move(0.955, 8.21, -2, sphere(0.468)), move(1.06, 8.07, -1.96, sphere(0.462)), move(1.17, 7.95, -1.9, sphere(0.456)), move(1.28, 7.86, -1.84, sphere(0.45)), move(1.39, 7.77, -1.76, sphere(0.444)), move(1.5, 7.7, -1.67, sphere(0.438)), move(1.61, 7.64, -1.58, sphere(0.432)), move(1.72, 7.59, -1.48, sphere(0.427)), move(1.84, 7.56, -1.37, sphere(0.421)), move(1.96, 7.55, -1.23, sphere(0.415)), move(2.07, 7.55, -1.12, sphere(0.409)), move(2.17, 7.55, -0.999, sphere(0.403)), move(2.28, 7.56, -0.881, sphere(0.398)), move(2.39, 7.58, -0.742, sphere(0.392)), move(2.49, 7.59, -0.622, sphere(0.386)), move(2.6, 7.6, -0.5, sphere(0.38)))
+handL = move(5.3, 7.95, 0.2, sphere(0.45))
+handR = move(2.7, 7.6, -0.4, sphere(0.45))
+
+fur = smooth_union(0.4, smooth_union(0.6, torso, head), group(armL, armR))
+
+material(matte, paint(#7C7068, fur, earL, earR))
+material(matte, paint(#C4B6A6, tummy))
+material(matte, paint(#3C4A3A, cloak))
+material(plastic, paint(#E7A0AA, nose, earInL, earInR, handL, handR))
+material(plastic, paint(#F4EFDC, toothL, toothR))
+material(plastic, paint(#111111, eyeL))
+material(plastic, paint(#FFFFFF, glintL))
+material(plastic, paint(#2A2D34, eyecup, stock, scope, brake))
+material(plastic, paint(#4A4F59, barrel, shroud, bipod))
+material(plastic, paint(#7B2CD6, strap, clasp, wrap, tank))
+material(neon, paint(#B266FF, eyeLens, scopeLens, muzzle))

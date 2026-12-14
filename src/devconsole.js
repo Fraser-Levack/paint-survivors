@@ -19,7 +19,8 @@ const HELP = [
   ['god', 'toggle taking no damage'],
   ['ammo', 'toggle infinite ammo (no reloads)'],
   ['spawns', 'toggle enemy spawning'],
-  ['spawn [n]', 'send a pack of n enemies'],
+  ['spawn [n] [kind]', 'send a pack of n enemies, or n of one variant (e.g. "spawn 3 sniper")'],
+  ['time <seconds>', 'skip to a point in the run: later is tougher, with more variants'],
   ['kill', 'splat every enemy'],
   ['level [n]', 'gain n levels (cards open when you close the console)'],
   ['heal', 'full health'],
@@ -69,7 +70,7 @@ export class DevConsole {
     addGuns(ALL_FUSIONS, '.dc-fusions');
     const toggles = el.querySelector('.dc-toggles');
     this.toggleButtons = {};
-    for (const [label, cmd] of [['God mode', 'god'], ['Infinite ammo', 'ammo'], ['Spawns off', 'spawns'], ['Spawn pack', 'spawn 6'], ['Kill all', 'kill'], ['Heal', 'heal'], ['+1 level', 'level']]) {
+    for (const [label, cmd] of [['God mode', 'god'], ['Infinite ammo', 'ammo'], ['Spawns off', 'spawns'], ['Spawn pack', 'spawn 6'], ...game.enemies.variants.map((v) => [`${v.name} x3`, `spawn 3 ${v.id}`]), ['Kill all', 'kill'], ['Heal', 'heal'], ['+1 level', 'level']]) {
       const b = document.createElement('button');
       b.textContent = label;
       b.onclick = () => this.run(cmd);
@@ -242,10 +243,18 @@ export class DevConsole {
         break;
       case 'spawn': {
         const n = Math.max(1, Math.min(40, +args[0] || 6));
-        g.spawnPack(n);
+        const kinds = [g.enemies.ordinary, ...g.enemies.variants];
+        const kind = args[1] && kinds.find((k) => k.id === args[1].toLowerCase());
+        if (args[1] && !kind) return this.print(`No "${args[1]}" on this map. Try: ${kinds.map((k) => k.id).join(', ')}`, 'err');
+        g.spawnPack(n, kind);
         this.print(`Sent a pack of up to ${n} (${g.enemies.list.length} enemies now).`, 'ok');
         break;
       }
+      case 'time':
+        if (!(+args[0] >= 0)) return this.print('How many seconds in? e.g. "time 300"', 'err');
+        g.time = +args[0];
+        this.print(`${g.time} seconds into the run.`, 'ok');
+        break;
       case 'kill': {
         const n = g.enemies.list.length;
         for (const e of [...g.enemies.list]) g.enemies.damage(e, 1e9);

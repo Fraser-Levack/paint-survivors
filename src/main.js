@@ -10,6 +10,7 @@ import { Melee } from './melee.js';
 import { Clouds } from './clouds.js';
 import { Effects } from './effects.js';
 import { Enemies, SPECIES } from './enemies.js';
+import { enemyModels } from './variants.js';
 import { Trains, TRAIN_MODELS } from './trains.js';
 import { Hangar, HANGAR_MODELS } from './hangar.js';
 import { Pickups } from './pickups.js';
@@ -31,12 +32,13 @@ import { setGunPhotographer } from './icons.js';
 
 const LEVELS = [SUBWAY, POOL, HANGAR];
 
-const RAT_BALL_DAMAGE = 6; // rats fire bursts, so each ball hurts less than a blob's lob did
 const PREVIEW = [[0.3, -0.42, TEAM.PLAYER], [0.12, -0.2, TEAM.ENEMY]]; // where on the screen (-1..1) the start screen tries your paint out
-const MAX_RESERVES = 40;
+const MAX_RESERVES = 80;
 const RELOCK_TIME = 1600; // ms to keep trying to catch the mouse: browsers refuse for a moment after Esc
 const CRIT_GOLD = new THREE.Color('#ffc23f');
 const HEAD_RED = new THREE.Color('#ff4040');
+const VISOR_SPLAT = 6; // damage per splat on your visor (one ordinary paintball)
+const STEEL = new THREE.Color('#c7ccd4');
 
 const _spawn = new THREE.Vector3();
 const _ray = new THREE.Vector3();
@@ -48,7 +50,7 @@ function modelsFor(level) {
       ...SHARED_MODELS,
       ...level.props.map((p) => p.model),
       ...level.instanced.map((g) => g.model),
-      ...SPECIES[level.enemy].models,
+      ...enemyModels(SPECIES[level.enemy], level.enemy),
       ...(level.trains.length ? TRAIN_MODELS : []),
       ...(level.hangar ? HANGAR_MODELS : []),
     ]),
@@ -228,7 +230,6 @@ class Game {
     this.clouds = new Clouds(this, this.scene);
     this.effects = new Effects(this, this.scene);
     this.enemies = new Enemies(this, this.scene, models, material, level.enemy);
-    this.furColor = new THREE.Color(this.enemies.species.fur);
     this.trains = new Trains(this, this.scene, models, material, level.trains);
     this.hangar = level.hangar ? new Hangar(this, this.scene, models, material, level.hangar) : null;
     this.pickups = new Pickups(this, this.scene, models.paint_tank, material);
@@ -291,6 +292,7 @@ class Game {
     this.spawnTimer = 1;
     this.reserves = 0; // enemies waiting for room (only so many can be alive at once)
     this.reserveTimer = 0;
+    this.visor = 0; // damage since the last splat on your visor
   }
 
   /** Asks for the mouse. The run starts or resumes once we have it (see the 'lock' listener). */
@@ -397,9 +399,10 @@ class Game {
   /**
    * Sends a pack of rats out of one tunnel (preferring tunnels away from the
    * player). Packs toughen and speed up with time, and grow with time and with
-   * your level, so a strong build draws a bigger crowd.
+   * your level, so a strong build draws a bigger crowd. `kind` (from the dev
+   * console) makes them all one variant.
    */
-  spawnPack(size) {
+  spawnPack(size, kind) {
     const room = this.enemies.room;
     const want = size ?? 2 + ((Math.random() * 2) | 0) + Math.floor(this.time / 80) + Math.floor(this.level / 7);
     const n = Math.min(room, want);
@@ -409,11 +412,9 @@ class Game {
     const far = spawns.filter(([x, , z]) => Math.hypot(x - this.player.pos.x, z - this.player.pos.z) > 14);
     const pick = far.length ? far : spawns;
     const [x, y, z] = pick[(Math.random() * pick.length) | 0];
-    const hp = 2 + Math.floor(this.time / 45);
     for (let i = 0; i < n; i++) {
       _spawn.set(x + (Math.random() - 0.5) * 3, y, z + (Math.random() - 0.5) * 4);
-      const speed = Math.min(5.4, 3.4 + this.time * 0.01) * (0.85 + Math.random() * 0.3);
-      const e = this.enemies.spawn(_spawn, hp, speed);
+      const e = this.enemies.recruit(_spawn, kind);
       this.hangar?.beamDown(e); // aliens teleport in
     }
   }
@@ -431,11 +432,15 @@ class Game {
   onEnemyHit(enemy, b) {
     const p = b.mesh.position;
     this.enemies.paint(enemy, p, 0.35 + b.radius * 0.35, TEAM.PLAYER, 1.2);
-    sfx.splat(p);
     this.particles.burst(p, TEAM_COLOR[TEAM.PLAYER], 12, 3.5, TEAM.PLAYER, enemy.baseY);
     const head = this.enemies.headshot;
+    const through = head ? 1 : this.enemies.guard(enemy, p.y, b.vel); // less than 1 off a shield
+    if (through < 1) {
+      sfx.clang(p);
+      this.particles.burst(p, STEEL, 6, 4, -1, enemy.baseY);
+    } else sfx.splat(p);
     const close = b.life < b.closeTime ? b.closeMul : 1; // point-blank bonus (shotgun)
-    this.enemies.damage(enemy, b.damage * (head ? b.headMul : 1) * close);
+    this.enemies.damage(enemy, b.damage * (head ? b.headMul : 1) * close * through);
     this.effects.onHit(enemy, b, p);
     if (b.crit || head) this.particles.burst(p, b.crit ? CRIT_GOLD : HEAD_RED, 14, 5, -1, enemy.baseY);
     if (head) sfx.headshot(p);
@@ -450,19 +455,30 @@ class Game {
   }
 
   onPlayerHit(b) {
-    this.player.damage(RAT_BALL_DAMAGE * (this.player.onPaint ? 1 - this.stats.turfArmor : 1));
-    this.hud.screenSplat();
+    this.hurtPlayer(b.damage, b.mesh.position, b.vel);
+  }
+
+  /** Enemy paint gets you, at `pos`, travelling along `vel`. */
+  hurtPlayer(damage, pos, vel) {
+    this.player.damage(damage * (this.player.onPaint ? 1 - this.stats.turfArmor : 1));
+    // A splat on the visor for every few points of damage, so rapid fire and
+    // lasers don't blind you with a full-sized one per hit.
+    this.visor += damage;
+    if (this.visor >= VISOR_SPLAT) {
+      this.visor = 0;
+      this.hud.screenSplat();
+    }
     sfx.hurt();
     // The paint still lands at the player's feet.
-    _spawn.set(b.mesh.position.x, this.player.pos.y, b.mesh.position.z);
-    this.world.splat(_spawn, 0.5, TEAM.ENEMY, b.vel);
+    _spawn.set(pos.x, this.player.pos.y, pos.z);
+    this.world.splat(_spawn, 0.5, TEAM.ENEMY, vel);
   }
 
   onEnemyKilled(e) {
     this.kills++;
     _spawn.set(e.pos.x, e.baseY, e.pos.z);
     this.world.splat(_spawn, 1.3, TEAM.PLAYER, null, 1.5);
-    this.pickups.dropGem(_spawn, (this.time > 150 ? 2 : 1) * this.stats.xpGain);
+    this.pickups.dropGem(_spawn, (this.time > 150 ? 2 : 1) * e.kind.xp * this.stats.xpGain);
     // Luck makes health jugs (and crits) more common.
     if (Math.random() < 0.06 * (1 + this.stats.luck * 0.35)) this.pickups.dropJug(_spawn);
     this.gun.onKill();
@@ -470,7 +486,7 @@ class Game {
     if (this.stats.killHeal > 0) this.player.heal(this.stats.killHeal);
     _spawn.y += 0.7;
     this.particles.burst(_spawn, TEAM_COLOR[TEAM.PLAYER], 40, 6, TEAM.PLAYER, e.baseY);
-    this.particles.burst(_spawn, this.furColor, 20, 5, -1, e.baseY);
+    this.particles.burst(_spawn, e.kind.furColor, 20, 5, -1, e.baseY);
     sfx.splat(_spawn, true);
   }
 
