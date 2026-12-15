@@ -1,0 +1,52 @@
+// export-res: 135
+// "Gumball Machine" (Splat Marker + Bubble Wand): a cast-iron sweet-shop machine turned on its side into a gun.
+// Barrel +X, units are 10 cm. The muzzle is at (4.7, 0.2, 0). The game draws the glass globe: centre (0.4, 1.25, 0), radius 0.9.
+// Sight line: y 2.4 (notch on the lid at x 0.05, bead on a tall post at x 4.3).
+
+// --- Red cast-iron base with a chrome collar and lid, crank, coin slot and prize flap.
+base = smooth_union(0.18, move(0.4, 0.1, 0, smooth_intersection(0.14, cube(3.6, 30, 30), smooth_intersection(0.14, cube(30, 0.8, 30), cube(30, 30, 1)))), move(0.4, 0.4, 0, cone(0.62, 0.58, 0.4)))
+foot = smooth_union(0.1, move(-1.3, 0.1, 0, smooth_intersection(0.1, cube(0.4, 30, 30), smooth_intersection(0.1, cube(30, 1, 30), cube(30, 30, 1.12)))), move(2.1, 0.1, 0, smooth_intersection(0.1, cube(0.4, 30, 30), smooth_intersection(0.1, cube(30, 1, 30), cube(30, 30, 1.12)))))
+collar = group(move(0.4, 0.62, 0, cylinder(0.66, 0.12)), move(0.4, 0.68, 0, torus(0.62, 0.06)))
+lid = smooth_union(0.1, move(0.4, 2.07, 0, cone(0.5, 0.28, 0.18)), move(0.4, 2.17, 0, cylinder(0.14, 0.14)))
+lidRim = move(0.4, 2, 0, torus(0.5, 0.05))
+plate = move(0.4, 0.11, -0.5, smooth_intersection(0.05, cube(1.5, 30, 30), smooth_intersection(0.05, cube(30, 0.62, 30), cube(30, 30, 0.2))))
+dial = move(0.1, 0.1, -0.625, rotateX(90, cylinder(0.22, 0.15)))
+crank = group(move(0.1, 0.1, -0.75, rotateZ(35, cube(0.56, 0.12, 0.08))), move(0.1, 0.1, -0.71, rotateX(90, cylinder(0.07, 0.22))))
+slot = move(0.66, 0.16, -0.61, cube(0.08, 0.32, 0.06))
+coin = move(0.66, 0.24, -0.66, rotateX(90, cylinder(0.13, 0.08)))
+label = move(0.94, 0.1, -0.605, cube(0.24, 0.4, 0.05))
+
+// --- Gumballs heaped in the globe, and one waiting in the chute.
+balls1 = group(move(0, 1.303, -0.322, sphere(0.18)), move(0.32, 0.726, -0.17, sphere(0.18)), move(-0.079, 1.445, 0.1, sphere(0.18)), move(0.497, 1.481, 0.586, sphere(0.18)), move(-0.223, 1.128, 0.008, sphere(0.18)), move(0.858, 0.787, 0.07, sphere(0.18)), move(0.331, 1.495, -0.282, sphere(0.18)))
+balls2 = group(move(0.833, 0.809, -0.274, sphere(0.18)), move(-0.144, 1.292, 0.394, sphere(0.18)), move(0.392, 1.018, 0.06, sphere(0.18)), move(-0.033, 0.728, -0.031, sphere(0.18)), move(0.808, 1.341, 0.447, sphere(0.18)), move(1.026, 1, -0.085, sphere(0.18)), move(0.228, 1.198, 0.582, sphere(0.18)))
+balls3 = group(move(0.647, 1.259, -0.464, sphere(0.18)), move(0.287, 0.888, 0.561, sphere(0.18)), move(0.79, 1.052, 0.233, sphere(0.18)), move(0.526, 0.7, 0.203, sphere(0.18)), move(0.977, 1.503, -0.011, sphere(0.18)), move(-0.048, 0.932, 0.38, sphere(0.18)), move(0.244, 1.061, -0.623, sphere(0.18)))
+balls4 = group(move(0.926, 1.319, -0.288, sphere(0.18)), move(0.046, 0.879, -0.42, sphere(0.18)), move(0.686, 1.401, 0.039, sphere(0.18)), move(0.315, 1.276, 0.215, sphere(0.18)), move(0.697, 1.052, -0.106, sphere(0.18)), move(0.128, 1.227, -0.046, sphere(0.18)), move(1.014, 1.275, 0.216, sphere(0.18)))
+balls5 = group(move(0.45, 1.209, -0.226, sphere(0.18)), move(0.165, 1.476, 0.431, sphere(0.18)), move(0.541, 0.89, -0.431, sphere(0.18)), move(0.526, 1.108, 0.518, sphere(0.18)), move(0.345, 1.364, -0.645, sphere(0.18)), move(0.169, 0.746, 0.229, sphere(0.18)), move(0.686, 1.53, -0.267, sphere(0.18)))
+
+// --- Candy-cane barrel (bands of red on white) with a chrome chute mouth.
+barrel = move(3.3, 0.2, 0, rotateZ(90, cylinder(0.3, 2.4)))
+stripes = intersection(repeat(0.42, 0, 0, rotateZ(24, cube(0.18, 9, 9))), move(3.25, 0.2, 0, rotateZ(90, cylinder(0.315, 2.1))))
+mouth = difference(move(4.475, 0.2, 0, rotateZ(90, cone(0.32, 0.5, 0.45))), move(4.525, 0.2, 0, rotateZ(90, cone(0.22, 0.42, 0.45))))
+mouthBall = move(4.35, 0.2, 0, sphere(0.22))
+
+// --- Grip, trigger and guard, sights.
+grip = smooth_union(0.08, move(-0.95, -0.95, 0, rotateZ(15, cube(0.56, 1.25, 0.46))), move(-1.12, -1.5, 0, rotateZ(15, cube(0.7, 0.16, 0.54))))
+gripDots = group(move(-0.85, -0.6, -0.23, sphere(0.09)), move(-0.85, -0.6, 0.23, sphere(0.09)), move(-0.96, -0.92, -0.23, sphere(0.09)), move(-0.96, -0.92, 0.23, sphere(0.09)), move(-1.07, -1.24, -0.23, sphere(0.09)), move(-1.07, -1.24, 0.23, sphere(0.09)))
+tguard = difference(move(-0.15, -0.4, 0, rotateX(90, torus(0.38, 0.07))), cube(2, 0.8, 2))
+trigger = move(-0.25, -0.45, 0, rotateZ(-12, cube(0.1, 0.34, 0.12)))
+rear = difference(move(0.05, 2.325, 0, cube(0.1, 0.35, 0.4)), move(0.05, 2.49, 0, cube(0.3, 0.22, 0.14)))
+post = group(move(4.3, 1.43, 0, cylinder(0.04, 1.86)), move(4.3, 0.525, 0, cylinder(0.1, 0.15)))
+bead = move(4.3, 2.4, 0, sphere(0.07))
+
+material(plastic, paint(#E3262E, base, lid, stripes))
+material(plastic, paint(#B3161D, foot, grip))
+material(metal, paint(#D7DCE3, collar, lidRim, plate, mouth, tguard, post))
+material(plastic, paint(#FFD23F, dial, coin, balls2, trigger))
+material(metal, paint(#9AA3AE, crank))
+material(plastic, paint(#16131C, slot, rear))
+material(plastic, paint(#FFFFFF, label, barrel, gripDots))
+material(plastic, paint(#FF4F9A, balls1, mouthBall))
+material(plastic, paint(#3FF0FF, balls3))
+material(plastic, paint(#43C463, balls4))
+material(plastic, paint(#FF7A1A, balls5))
+material(neon, paint(#FF4F9A, bead))

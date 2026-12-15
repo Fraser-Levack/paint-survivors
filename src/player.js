@@ -113,7 +113,9 @@ export class Player {
       wx = (wx / len) * speed;
       wz = (wz / len) * speed;
     }
-    const accel = Math.min(1, (this.onGround ? 14 : 3) * dt);
+    // Going much faster than you can run (Rocket Recoil), the air drags at you more.
+    const rush = Math.max(0, Math.hypot(this.vel.x, this.vel.z) - 12);
+    const accel = Math.min(1, (this.onGround ? 14 : 3 + rush * 0.15) * dt);
     this.vel.x += (wx - this.vel.x) * accel;
     this.vel.z += (wz - this.vel.z) * accel;
 
@@ -152,11 +154,16 @@ export class Player {
     // Vertical: gravity, landing, stepping up and down stairs.
     const wasOnGround = this.onGround;
     this.vel.y -= FALL_GRAVITY * dt;
-    this.pos.y += this.vel.y * dt;
-    // Bump your head rather than jumping up through a ceiling.
-    if (this.vel.y > 0 && world.isSolid(_trail.set(this.pos.x, this.pos.y + HEIGHT, this.pos.z))) {
-      this.pos.y -= this.vel.y * dt;
-      this.vel.y = 0;
+    // Bump your head rather than jumping up through a ceiling (short hops again).
+    const lifts = this.vel.y > 0 ? Math.max(1, Math.ceil((this.vel.y * dt) / MAX_HOP)) : 1;
+    const lift = (this.vel.y * dt) / lifts;
+    for (let i = 0; i < lifts; i++) {
+      this.pos.y += lift;
+      if (lift > 0 && world.isSolid(_trail.set(this.pos.x, this.pos.y + HEIGHT, this.pos.z))) {
+        this.pos.y -= lift;
+        this.vel.y = 0;
+        break;
+      }
     }
     this.underGlass();
     const fall = -this.vel.y;

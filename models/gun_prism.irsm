@@ -1,0 +1,61 @@
+// export-res: 220
+// "Prism" (Triple Tap + Long Drip): an optical bench. One white beam goes into a crystal, three colours come out.
+// Barrel +X, units are 10 cm. The middle emitter (muzzle) is at (8.4, 0.35, 0).
+// Scope eyepiece (the game adds the eyecup and lens): cup at x -1.6, y 1.4, r 0.34.
+
+// --- Faceted black body with a rainbow inlaid along the side.
+body = smooth_difference(0.03, smooth_difference(0.03, smooth_difference(0.03, smooth_difference(0.03, move(0.2, 0.3, 0, cube(4.2, 1.2, 0.88)), move(-7.7, -8.15, 0, rotateZ(36.87, cube(20, 20, 2.88)))), move(7.547, -8.421, 0, rotateZ(-33.69, cube(20, 20, 2.88)))), move(5.889, 9.941, 0, rotateZ(-156.801, cube(20, 20, 2.88)))), move(-7.7, 8.75, 0, rotateZ(143.13, cube(20, 20, 2.88))))
+stripe0 = move(-0.1, 0.62, 0, cube(2.9, 0.1, 0.92))
+stripe1 = move(-0.1, 0.52, 0, cube(2.9, 0.1, 0.92))
+stripe2 = move(-0.1, 0.42, 0, cube(2.9, 0.1, 0.92))
+stripe3 = move(-0.1, 0.32, 0, cube(2.9, 0.1, 0.92))
+stripe4 = move(-0.1, 0.22, 0, cube(2.9, 0.1, 0.92))
+stripe5 = move(-0.1, 0.12, 0, cube(2.9, 0.1, 0.92))
+trim = group(move(2.3, 0.35, 0, cube(0.2, 0.7, 0.8)), move(-1.92, 0.3, 0, cube(0.12, 0.6, 0.8)))
+
+// --- White beam in an open truss, into the crystal.
+beam = move(3.95, 0.35, 0, rotateZ(90, cylinder(0.1, 3.3)))
+truss = group(move(3.75, 0.05, -0.28, rotateZ(90, cylinder(0.05, 2.9))), move(3.75, 0.05, 0.28, rotateZ(90, cylinder(0.05, 2.9))), move(3.75, 0.65, -0.28, rotateZ(90, cylinder(0.05, 2.9))), move(3.75, 0.65, 0.28, rotateZ(90, cylinder(0.05, 2.9))))
+frames = group(difference(move(2.9, 0.35, 0, smooth_intersection(0.05, cube(0.18, 30, 30), smooth_intersection(0.05, cube(30, 0.8, 30), cube(30, 30, 0.76)))), move(2.9, 0.35, 0, cube(2, 0.5, 0.44))), difference(move(3.9, 0.35, 0, smooth_intersection(0.05, cube(0.18, 30, 30), smooth_intersection(0.05, cube(30, 0.8, 30), cube(30, 30, 0.76)))), move(3.9, 0.35, 0, cube(2, 0.5, 0.44))), difference(move(4.9, 0.35, 0, smooth_intersection(0.05, cube(0.18, 30, 30), smooth_intersection(0.05, cube(30, 0.8, 30), cube(30, 30, 0.76)))), move(4.9, 0.35, 0, cube(2, 0.5, 0.44))))
+crystal = smooth_difference(0.03, smooth_difference(0.03, move(6.05, 0.425, 0, cube(2, 1.75, 0.84)), move(15.232, 5.386, 0, rotateZ(-119.745, cube(20, 20, 2.84)))), move(-3.132, 5.386, 0, rotateZ(119.745, cube(20, 20, 2.84))))
+facets = difference(difference(difference(move(6.05, 0.384, 0, cube(1.72, 1.505, 0.9)), move(15.162, 5.346, 0, rotateZ(-119.745, cube(20, 20, 2.9)))), move(-3.062, 5.346, 0, rotateZ(119.745, cube(20, 20, 2.9)))), difference(difference(move(6.05, 0.355, 0, cube(1.52, 1.33, 2)), move(15.112, 5.316, 0, rotateZ(-119.745, cube(20, 20, 4)))), move(-3.012, 5.316, 0, rotateZ(119.745, cube(20, 20, 4)))))
+heart = difference(difference(move(6.05, 0.279, 0, cube(1, 0.875, 0.92)), move(14.982, 5.241, 0, rotateZ(-119.745, cube(20, 20, 2.92)))), move(-2.882, 5.241, 0, rotateZ(119.745, cube(20, 20, 2.92))))
+cradle = move(6.05, -0.51, 0, cube(2.2, 0.18, 0.96))
+
+// --- Three colours fanning out through their own emitters.
+red = move(6.5, 0.62, 0, rotateZ(-13, move(0.875, 0, 0, cube(1.75, 0.12, 0.12))))
+redTip = move(8.156, 1.002, 0, rotateZ(-13, difference(move(-0.025, 0, 0, rotateZ(90, cone(0.15, 0.2, 0.45))), move(0.2, 0, 0, rotateZ(90, cylinder(0.11, 0.4))))))
+green = move(6.5, 0.35, 0, rotateZ(0, move(0.875, 0, 0, cube(1.75, 0.12, 0.12))))
+greenTip = move(8.2, 0.35, 0, rotateZ(0, difference(move(-0.025, 0, 0, rotateZ(90, cone(0.15, 0.2, 0.45))), move(0.2, 0, 0, rotateZ(90, cylinder(0.11, 0.4))))))
+blue = move(6.5, 0.08, 0, rotateZ(13, move(0.875, 0, 0, cube(1.75, 0.12, 0.12))))
+blueTip = move(8.156, -0.302, 0, rotateZ(13, difference(move(-0.025, 0, 0, rotateZ(90, cone(0.15, 0.2, 0.45))), move(0.2, 0, 0, rotateZ(90, cylinder(0.11, 0.4))))))
+tipBars = group(move(7.9, 0.3, 0, cube(0.1, 1.8, 0.1)), move(7.475, -0.55, 0, cube(0.95, 0.1, 0.2)))
+
+// --- Scope on a silver bridge, grip, trigger, open stock.
+scope = group(move(0.1, 1.4, 0, rotateZ(90, cylinder(0.3, 2.4))), difference(move(-1.3, 1.4, 0, rotateZ(90, cylinder(0.4, 0.6))), move(-1.61, 1.4, 0, rotateZ(90, cylinder(0.34, 0.18)))), move(1.6, 1.4, 0, rotateZ(90, cone(0.3, 0.46, 0.7))))
+scopeRings = group(move(-0.7, 1.4, 0, rotateZ(90, torus(0.31, 0.05))), move(0.8, 1.4, 0, rotateZ(90, torus(0.31, 0.05))), move(1.95, 1.4, 0, rotateZ(90, torus(0.45, 0.05))))
+scopeLens = move(1.91, 1.4, 0, rotateZ(90, cylinder(0.4, 0.12)))
+mounts = group(move(-0.7, 1, 0, cube(0.3, 0.3, 0.28)), move(0.8, 1, 0, cube(0.3, 0.3, 0.28)))
+grip = move(-1.25, -0.85, 0, rotateZ(18, cube(0.5, 1.2, 0.42)))
+tguard = difference(move(-0.4, -0.515, 0, cube(1.1, 0.53, 0.2)), move(-0.4, -0.45, 0, cube(0.94, 0.5, 2)))
+trigger = move(-0.5, -0.48, 0, rotateZ(-12, cube(0.08, 0.28, 0.09)))
+stock = difference(smooth_difference(0.05, move(-3.175, -0.175, 0, cube(2.65, 1.55, 0.4)), move(0.2, -9.888, 0, rotateZ(-19.722, cube(20, 20, 2.4)))), smooth_difference(0.05, move(-3.225, -0.11, 0, cube(1.85, 0.94, 2)), move(0.135, -9.669, 0, rotateZ(-19.634, cube(20, 20, 4)))))
+stockEdge = move(-3.175, 0.62, 0, cube(2.65, 0.08, 0.28))
+pad = move(-4.565, -0.16, 0, cube(0.17, 1.64, 0.52))
+
+material(plastic, paint(#14131C, body, truss, cradle, tipBars, scope, stock))
+material(plastic, paint(#FF2E4D, stripe0, redTip, trigger))
+material(plastic, paint(#FF9A1A, stripe1))
+material(plastic, paint(#FFE03A, stripe2))
+material(plastic, paint(#36E06A, stripe3, greenTip))
+material(plastic, paint(#2FA8FF, stripe4, blueTip))
+material(plastic, paint(#A04DFF, stripe5))
+material(metal, paint(#D7DCE3, trim, scopeRings, mounts, tguard, stockEdge))
+material(neon, paint(#FFFFFF, beam, heart))
+material(plastic, paint(#2B2940, frames, grip, pad))
+material(plastic, paint(#CFEFFF, crystal))
+material(plastic, paint(#8FD0F0, facets))
+material(neon, paint(#FF2E4D, red))
+material(neon, paint(#36E06A, green))
+material(neon, paint(#2FA8FF, blue))
+material(neon, paint(#A04DFF, scopeLens))

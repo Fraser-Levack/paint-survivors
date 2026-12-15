@@ -69,6 +69,12 @@ const ART = {
   landlord: '<circle class="f" cx="20" cy="22" r="18"/><circle class="pf" cx="20" cy="22" r="8"/><path class="f" d="M28 36l8-8 26 26v8H50v-8h-7v-7h-4z"/>',
   territory: '<path class="f" d="M10 2h8v54h-8z"/><path class="pf" d="M18 6c12-6 20 6 40 0v28c-20 6-28-6-40 0z"/><path class="f" d="M2 54h24v7H2z"/>',
   wildride: '<path class="pf" d="M4 6c-3 16 6 22 16 22l4-8C16 20 10 16 4 6zM60 6c3 16-6 22-16 22l-4-8c8 0 14-4 20-14z"/><path class="f" d="M18 18h28l-3 22c5 4 4 20-11 20S16 44 21 40z"/><path class="ps t" d="M24 50c0 8 16 8 16 0"/><circle class="pf" cx="26" cy="31" r="3"/><circle class="pf" cx="38" cy="31" r="3"/>',
+  still: '<path class="s" d="M12 60 24 12M52 60 40 12M32 12V4M18 60l0 0"/><path class="f" d="M6 10h52v36H6z"/><path class="pf" d="M12 16h40v24H12z"/><circle class="f" cx="26" cy="31" r="7"/><circle class="f" cx="39" cy="32" r="5.500"/><path class="s t" d="M26 24l3-5"/>',
+  hangtime: '<path class="f" d="M16 4h16l2 12c2 5 16 5 18 14v7H16z"/><path class="pf" d="M16 37h36v6H16z"/><path class="ps" d="M20 50v8M34 50v12M48 50v8"/>',
+  personal: '<circle class="s" cx="32" cy="32" r="27"/><circle class="pf" cx="32" cy="32" r="9"/><path class="f" d="M32 9l7 9H25zM32 55l-7-9h14zM9 32l9-7v14zM55 32l-9 7V25z"/>',
+  longgame: '<path class="f" d="M4 44h8v16H4zM18 34h8v26h-8zM32 24h8v36h-8zM46 12h8v48h-8z"/><path class="ps" d="M6 28 46 4"/><circle class="pf" cx="50" cy="5" r="5"/>',
+  numbers: '<path class="f" d="M4 4h26v26H4zM34 34h26v26H34z"/><path class="pf" d="M34 4h26v26H34zM4 34h26v26H4z"/><path class="ps t" d="M14 12l5-3v16M41 42h11v5H42v6h12"/><path class="s t" d="M41 10h11l-5 6c6 0 6 9-5 8M13 40v8h10M20 40v15"/>',
+  splashback: `${SPLAT(32, 32, 1.35, 'pf')}<circle class="f" cx="32" cy="32" r="11"/><path class="ps t" d="M27 29l3 3m0-3l-3 3M35 29l3 3m0-3l-3 3"/>`,
 
   // Epic
   rocket: '<path class="f" d="M60 4C40 4 28 12 20 26L8 28l-4 12 12-1 9 9-1 12 12-4 2-12C52 36 60 24 60 4z"/><circle class="pf" cx="42" cy="22" r="6.500"/><path class="pf" d="M13 43c-7 3-9 10-9 17 7 0 14-2 17-9z"/>',
@@ -78,8 +84,13 @@ const ART = {
   geyser: `${PUDDLE}<path class="s" d="M32 51V16M32 24C31 6 14 6 13 24M32 24C33 6 50 6 51 24"/><circle class="f" cx="32" cy="7" r="5"/><circle class="f" cx="13" cy="34" r="4.5"/><circle class="f" cx="51" cy="34" r="4.5"/>`,
   spill: '<path class="f" d="M22 4 58 22 42 54 6 36z"/><path class="pf" d="M6 36l36 18c-6 4-10 0-12 6-3 4-7 3-7-2 0-4-4-2-6 2-3 5-10 3-9-3 1-5-6-12-2-21z"/><path class="s t" d="M30 8c10-8 28 0 24 14"/>',
   glass: '<path class="f" d="M6 28 50 8l10 20-44 20c-6 2-10-1-12-6-2-6-1-11 2-14z"/><circle class="pf" cx="22" cy="48" r="13"/><circle class="f" cx="22" cy="48" r="5"/><path class="ps t" d="M42 11l-5 8 8 3-5 9"/>',
+  overspray: `${SPLATTED(17, 22, 0.9)}${SPLATTED(48, 46, 0.8)}<path class="ps" d="M28 10c14-6 24 2 24 16"/><path class="pf" d="M43 22h18l-9 11z"/>`,
+  bubblewrap: '<circle class="f" cx="32" cy="32" r="29"/><circle class="pf" cx="32" cy="32" r="22"/><circle class="f" cx="32" cy="24" r="7"/><path class="f" d="M20 47c0-18 24-18 24 0z"/><path class="ps" d="M11 26c2-7 6-11 12-14"/>',
+  goldleaf: '<path class="f" d="M58 6C30 4 8 18 10 46l-6 12 6 2 6-10C42 54 58 34 58 6z"/><path class="ps" d="M14 48 46 18M24 38V26M33 30V19M28 35h12"/>',
 
   // Legendary
+  ducks: '<path class="f" d="M20 14a13 13 0 0 1 25 5c0 5-2 8-4 11 8 0 14-4 19-8 2 18-8 34-28 34S4 48 6 34c2 4 8 2 14-3-3-4-3-11 0-17z"/><path class="pf" d="M20 16 4 21l15 7z"/><circle class="pf" cx="30" cy="17" r="3.500"/><path class="ps" d="M26 42c6 6 16 4 20-2"/>',
+  plughole: '<ellipse class="f" cx="32" cy="34" rx="30" ry="24"/><path class="ps" d="M32 34c4-4 10 1 7 7-4 8-20 6-22-5C15 23 32 15 44 22c9 5 11 15 8 22"/><circle class="pf" cx="31" cy="35" r="4"/>',
   echo: '<circle class="f" cx="14" cy="32" r="12"/><path class="ps" d="M32 16c8 9 8 23 0 32"/><path class="s" d="M43 9c12 13 12 33 0 46"/><path class="ps" d="M54 3c15 17 15 41 0 58"/>',
   secondcoat: '<ellipse class="ps" cx="32" cy="9" rx="16" ry="5"/>' + HEART(32, 42, 2.1) + '<path class="pf" d="M28.500 29h7v6.500H42v7h-6.500V49h-7v-6.500H22v-7h6.500z"/>',
   encore: '<path class="pf" d="M4 14 30 6l12 42-26 8z"/><path class="f" d="M28 12h30v46H28z"/><path class="pf" d="M39.500 24h7v7.500H54v7h-7.500V46h-7v-7.500H32v-7h7.500z"/>',

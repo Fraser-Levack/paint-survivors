@@ -11,8 +11,13 @@ const DEFAULT_FOV = 75;
 const SETTLED = 0.4; // seconds without a shot before Sure Shot is ready
 const CLIMB_SHOTS = 10; // a burst climbs hard for this many shots, then sways more than it climbs
 const CLIMB_TAPER = 0.65; // share of the climb left after that
-const HEAT_FULL = 10; // degrees of recent kick for the full Wild Ride bonus
-const MAX_SHOVE = 12; // m/s sideways from Rocket Recoil: slow enough never to skip through a wall
+const HEAT_FULL = 20; // degrees of recent kick for the full Wild Ride bonus
+// Rocket Recoil: the shove from one shot, in m/s, for a gun that climbs `deg` degrees a shot.
+// Flattened a little at the top, so full-auto guns shove you too.
+const shoveOf = (deg) => Math.min(70, 8 * deg ** 0.85);
+const MAX_SHOVE = 75; // m/s sideways, and
+const MAX_LIFT = 20; // upwards (Player moves in short hops, so this can't take you through a wall)
+const FRAME_FAST = 0.04; // guns with a shorter interval than this can fire more than once a frame
 const MAX_PITCH = 1.5; // radians: just short of straight up
 const SCOPED_FOV = 66;
 
@@ -63,6 +68,7 @@ export class Gun {
     this.owned = new Set(['marker']); // every gun you've held, fused guns included
     this.ammo = this.def.mag;
     this.cooldown = 0;
+    this.cooldownTotal = 1;
     this.reloading = 0; // seconds left; 0 = not reloading
     this.reloadTotal = 1;
     this.spin = 0; // 0..1, for spin-up guns
@@ -71,8 +77,9 @@ export class Gun {
     this.bloom = 0; // extra spread from recent shots
     this.burstLeft = 0; // shots still to come in the current burst
     this.burstTimer = 0;
+    this.primed = true; // a fresh hopper: the next shot is the gun's `opener`, if it has one
     this.emptyClick = 0;
-    this.draw = 0; // 0..1: how far a bow (or spear) is drawn back
+    this.draw = 0; // 0..1: how far a spear is drawn back
     this.shots = 0; // shots fired with this gun (the revolver's cylinder turns per shot)
     this.loaded = 0; // rounds loaded one by one (the cylinder turns per round too)
     this.quiet = 99; // seconds since the last shot (the silenced pistol's ambush)
@@ -106,6 +113,17 @@ export class Gun {
     return this.def.reload / this.game.stats.reload;
   }
 
+  /** Has a bolt to work after every shot (the model shows it; see Weapon.animateParts). */
+  get boltAction() {
+    return !!this.def.parts?.some((p) => p.role === 'bolt');
+  }
+
+  /** How many rats an auto-locking beam can chain through (Penetrator and Bank Shot add to it). */
+  get locks() {
+    const { def, game } = this;
+    return def.shot?.locks ? def.shot.locks + (def.pierce ?? 0) + game.stats.pierce + game.stats.bounce : 0;
+  }
+
   get rankMul() {
     return gunRankMul(this.rank);
   }
@@ -135,6 +153,7 @@ export class Gun {
     this.reloading = 0;
     this.spin = 0;
     this.burstLeft = 0;
+    this.primed = true;
     this.bloom = 0;
     this.draw = 0;
     this.shots = 0;
@@ -200,8 +219,8 @@ export class Gun {
    * One shot's recoil: pushes your aim up, and side to side in a pattern that's
    * the same every burst, so it can be learnt. The first shots climb hardest.
    */
-  kickView(big) {
-    const { def, game } = this;
+  kickView(big, def = this.def) {
+    const { game } = this;
     const { stats, player } = game;
     const [up, sway] = def.recoil;
     if (!up) return;
@@ -217,9 +236,9 @@ export class Gun {
     if (stats.rocket > 0 && !player.slide) {
       // Rocket Recoil: you're pushed the opposite way to the shot.
       game.camera.getWorldDirection(_dir);
-      const push = Math.min(7, up * (big ? 2 : 1) * 1.3) * stats.rocket;
+      const push = shoveOf(up * (big ? 2 : 1)) * stats.rocket;
       player.vel.addScaledVector(_dir, -push);
-      player.vel.y = Math.min(player.vel.y, 8);
+      player.vel.y = Math.min(player.vel.y, MAX_LIFT);
       const flat = Math.hypot(player.vel.x, player.vel.z);
       if (flat > MAX_SHOVE) {
         player.vel.x *= MAX_SHOVE / flat;
@@ -342,6 +361,7 @@ export class Gun {
             this.ammo = this.mag;
             sfx.reloaded();
           }
+          this.primed = true;
           if (def.hideEmpty) this.game.weapon.raise = 1; // a fresh spear comes up into view
           this.reloading = 0;
           if (stats.adrenaline > 0) this.adrenaline = ADRENALINE_TIME;
@@ -368,20 +388,30 @@ export class Gun {
       this.startReload();
       return;
     }
+    const opening = this.primed && def.opener;
     this.fire();
     if (!def.melee) this.ammo--; // a sword never runs out
     if (def.burst > 1) {
       this.burstLeft = def.burst - 1;
       this.burstTimer = def.burstGap;
     }
-    const interval = def.spinInterval ? THREE.MathUtils.lerp(def.interval, def.spinInterval, this.spin) : def.interval;
-    this.cooldown = interval / this.rate;
+    const interval = opening ? def.opener.interval : def.spinInterval ? THREE.MathUtils.lerp(def.interval, def.spinInterval, this.spin) : def.interval;
+    const late = Math.min(dt, -this.cooldown); // how long ago this shot was due
+    this.cooldown = this.cooldownTotal = interval / this.rate;
+    if (def.interval < FRAME_FAST) {
+      // Faster than the screen refreshes: keep time exactly, with several shots in a frame if need be.
+      for (this.cooldown -= late; this.cooldown <= 0 && this.ammo > 0; this.cooldown += this.cooldownTotal) {
+        this.fire();
+        this.ammo--;
+      }
+    }
+    if (this.boltAction && this.ammo > 0) sfx.bolt(this.cooldown);
     if (this.ammo === 0) setTimeout(() => this.startReload(), 150);
   }
 
   /**
-   * Bows and spears: hold to draw (or wind up), release to loose. A quick tap
-   * barely draws, so it flies slow and weak; a full draw hits hard and true.
+   * Spears: hold to wind up, release to throw. A quick tap barely winds up, so
+   * it flies slow and weak; a full wind-up hits hard and true.
    */
   updateCharge(dt, held) {
     const def = this.def;
@@ -421,28 +451,31 @@ export class Gun {
     const p = this.game.player;
     const a = this.game.weapon.ads;
     const move = Math.min(1, Math.hypot(p.vel.x, p.vel.z) / 5.5);
-    const air = p.onGround ? 0 : 1;
+    const air = p.onGround || this.game.stats.air > 0 ? 0 : 1; // Hang Time: steady in mid-air
     const penalty = def.spread * (move * (def.moveSpread ?? 1.2) + air * 2.5);
     const aimedBase = this.scoped ? def.spread * (def.scopeSpread ?? 0) : def.spread * (1 - (def.pellets > 1 ? 0.25 : 0.55));
     let base = def.spread + (aimedBase - def.spread) * a;
-    if (def.charge) base += (def.charge.spread ?? 0) * (1 - this.draw); // a half-drawn bow wobbles
+    if (def.charge) base += (def.charge.spread ?? 0) * (1 - this.draw); // a half-drawn throw wobbles
     return base + this.bloom * (1 - a * 0.5) + penalty * (1 - a * 0.3);
   }
 
   /**
    * Fires one shot. `echo` is the share of damage an Echo Chamber repeat does
-   * (0 for a real shot); `draw` is how far a bow was drawn.
+   * (0 for a real shot); `draw` is how far a spear was drawn; `opener`: this is
+   * the special first shot of a fresh hopper.
    */
-  fire({ echo = 0, draw = this.draw } = {}) {
+  fire({ echo = 0, draw = this.draw, opener = this.primed && !!this.def.opener } = {}) {
     const g = this.game;
     const s = g.stats;
-    const def = this.def;
+    const def = opener ? { ...this.def, ...this.def.opener } : this.def;
+    if (!echo) this.primed = false;
     const shotDef = def.shot ?? { kind: 'ball' };
     const cam = g.camera;
     cam.getWorldDirection(_dir);
     _origin.copy(g.weapon.muzzle).applyQuaternion(cam.quaternion).add(cam.position);
     // A gun in each hand: shots alternate between the two.
     if (def.dual && this.shots % 2) _origin.add(_p.set(def.dual, 0, 0).applyQuaternion(cam.quaternion));
+    if (def.drop) _origin.add(_p.set(0, -def.drop, 0).applyQuaternion(cam.quaternion)); // from under the barrel
     // Aim the barrel at what the crosshair is pointing at, ~25 m out. Scoped,
     // fire straight down the sight line.
     if (this.scoped) _origin.copy(cam.position).addScaledVector(_dir, 0.3);
@@ -453,6 +486,8 @@ export class Gun {
     let pierce = (def.pierce || 0) + s.pierce;
     if (g.player.onPaint) damage *= 1 + s.turfDamage;
     damage *= 1 + s.territory * g.coverage * 100;
+    damage *= 1 + s.still * g.effects.still;
+    if (!g.player.onGround) damage *= 1 + s.air;
     if (def.moveDamage && Math.hypot(g.player.vel.x, g.player.vel.z) > 2) damage *= 1 + def.moveDamage;
     if (s.lastDrop > 0 && !def.melee && this.ammo <= Math.ceil(this.mag * 0.25)) damage *= 1 + s.lastDrop;
     if (def.finalRound && !echo && this.ammo === 1) {
@@ -466,7 +501,7 @@ export class Gun {
     // Silenced pistol: the first shot after a quiet moment is a guaranteed crit.
     const ambush = !echo && def.ambush && this.quiet >= def.ambush;
     const crit = ambush || Math.random() < critChance(s) + (def.critBonus ?? 0);
-    if (crit) damage *= 2;
+    if (crit) damage *= 2 + s.critDamage;
     // The Big One: every few shots, a monster.
     let big = false;
     if (echo) damage *= echo;
@@ -477,7 +512,7 @@ export class Gun {
       if (big) damage *= s.bigOne;
       if (s.echo > 0) {
         const same = this.base;
-        g.effects.later(0.13, () => this.base === same && this.fire({ echo: s.echo, draw }));
+        g.effects.later(0.13, () => this.base === same && this.fire({ echo: s.echo, draw, opener }));
       }
     }
     if (def.melee) {
@@ -522,6 +557,7 @@ export class Gun {
       crit,
       width: (shotDef.width ?? 0.35) * (big ? 2 : 1),
       range: shotDef.range ?? 150,
+      locks: this.locks,
       // The weird shots (see projectiles.js).
       maxLife: shotDef.life,
       bounces: (shotDef.bounces ?? 0) + s.bounce,
@@ -539,6 +575,11 @@ export class Gun {
       roll: shotDef.roll,
       fuse: shotDef.fuse,
       children: shotDef.children && { ...shotDef.children, damage: damage * shotDef.children.damage },
+      clusters: shotDef.clusters && { ...shotDef.clusters, damage: damage * shotDef.clusters.damage },
+      boost: shotDef.boost,
+      blast: shotDef.blast,
+      contact: shotDef.contact,
+      dose: shotDef.dose && { ...shotDef.dose, dps: (shotDef.dose.dps * damage) / def.damage }, // grows with everything damage does
       boomerang: shotDef.boomerang,
       homing: shotDef.homing,
       wave: shotDef.wave,
@@ -561,9 +602,11 @@ export class Gun {
       // drawn from the muzzle (scoped: from just under the eye).
       _vis.copy(_origin);
       if (this.scoped) _vis.copy(cam.position).addScaledVector(_dir, 0.6).y -= 0.12;
+      const taken = new Set(); // extra beams lock on to other rats
       shot = (dir) => {
         jitter(dir);
-        g.beams.fire(cam.position, _beamDir.copy(_shot), _vis, opts);
+        if (shotDef.locks) g.beams.chain(cam.position, _beamDir.copy(_shot), _vis, opts, taken);
+        else g.beams.fire(cam.position, _beamDir.copy(_shot), _vis, opts);
       };
       _aim.copy(_dir);
     } else {
@@ -596,9 +639,10 @@ export class Gun {
     if (def.melee) return; // the swing has already moved the sword and made its noise
     if (!echo) {
       g.weapon.fire(def.kick * (big ? 1.8 : 1));
-      this.kickView(big);
+      this.kickView(big, def);
     }
     if (big) sfx.shoot('boom', crit);
+    else if (def.sound === 'blare') sfx.blare(this.riff, crit);
     else if (def.sound === 'sax') sfx.sax(this.riff, chord);
     else sfx.shoot(def.sound, crit);
   }

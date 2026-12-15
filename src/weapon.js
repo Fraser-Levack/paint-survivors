@@ -4,10 +4,34 @@ import { makeEyepiece, ScopeView } from './scope.js';
 
 const REST = new THREE.Vector3(0.2, -0.2, -0.42);
 const MODEL_SCALE = 0.042; // IronSmith units -> metres
+const GLASS = new THREE.SphereGeometry(1, 32, 20);
+const MAX_KICK = 2.8; // how hard the biggest guns can throw the model about
 const _pose = new THREE.Vector3();
 const _lens = new THREE.Vector3();
 const SCOPE_FILL = 0.74; // looking through a scope, the lens fills this much of the screen height
 const LENS_INSET = -0.03; // the lens sits just behind the model's eyepiece (model units), so no coarse mesh is in front of it
+
+/** A gun's see-through parts (`glass` in src/weapons.js): domes, tanks and tubes. */
+export function makeGlass(def) {
+  return (def.glass ?? []).map(({ at, size, color, opacity = 0.3 }) => {
+    const m = new THREE.Mesh(GLASS, new THREE.MeshStandardMaterial({ color, transparent: true, opacity, roughness: 0.08, depthWrite: false }));
+    m.position.set(...at);
+    m.scale.set(...size);
+    return m;
+  });
+}
+
+/** A rotor's separate rounds (`rounds: { model, count }`): copies of one model, spaced round its axis. */
+export function makeRounds(part, models, material) {
+  return Array.from({ length: part.rounds?.count ?? 0 }, (_, i) => {
+    const turn = new THREE.Group();
+    turn.rotation[part.axis] = -i * part.step;
+    const m = new THREE.Mesh(models[part.rounds.model], material);
+    m.position.set(-part.at[0], -part.at[1], -part.at[2]);
+    turn.add(m);
+    return turn;
+  });
+}
 
 /**
  * The first-person gun model. It lives in its own scene, drawn after the
@@ -38,6 +62,7 @@ export class Weapon {
     this.swing = 0; // katana: 1 at the start of a swing, eases to 0
     this.swingDir = 1;
     this.swingTime = 0.4;
+    this.bolting = 0; // 0..1: how far the bolt is open after a shot
     this.setModel(WEAPONS.marker);
   }
 
@@ -51,18 +76,15 @@ export class Weapon {
       this.holder.add(mesh);
       this.meshes[def.id] = mesh;
       if (def.parts) this.addParts(mesh, def);
-      if (def.attach) {
-        // A fused gun: the other parent strapped on.
-        const { model, pos, scale = 0.5, rot = [0, 0, 0] } = def.attach;
-        const extra = new THREE.Mesh(this.models[model], this.material);
-        extra.position.set(...pos);
-        extra.rotation.set(...rot);
-        extra.scale.setScalar(scale);
-        mesh.add(extra);
+      if (def.twin) {
+        const other = new THREE.Mesh(this.models[def.model], this.material);
+        other.position.z = def.twin;
+        mesh.add(other);
       }
+      for (const g of makeGlass(def)) mesh.add(g);
       if (def.scope) {
         const [x, y, r] = def.scope.eye;
-        const eyepiece = makeEyepiece(r, def.scope.reticle, this.scopeView.target.texture);
+        const eyepiece = makeEyepiece(r, def.scope, this.scopeView.target.texture);
         eyepiece.position.set(x + LENS_INSET, y, 0);
         mesh.add(eyepiece);
         mesh.userData.lens = eyepiece.userData.lens;
@@ -93,7 +115,7 @@ export class Weapon {
   /**
    * Moving parts, as separate IronSmith models in the gun's own coordinates:
    * a revolver cylinder (spins per shot, swings out to reload), a hammer
-   * (cocks back), a bow's arrow (drawn back) and its string.
+   * (cocks back), a rifle bolt (worked after each shot) and rotors (turn per shot).
    */
   addParts(mesh, def) {
     for (const part of def.parts) {
@@ -116,36 +138,33 @@ export class Weapon {
         pivot.add(m);
         mesh.add(pivot);
         mesh.userData.hammer = pivot;
-      } else if (part.role === 'arrow') {
+      } else if (part.role === 'bolt') {
         const g = new THREE.Group();
+        const [y, z] = part.axis;
+        g.position.set(0, y, z);
+        m.position.set(0, -y, -z);
         g.add(m);
         mesh.add(g);
-        mesh.userData.arrow = g;
+        mesh.userData.bolt = { group: g, throw: part.throw, open: 0 };
+      } else if (part.role === 'rotor') {
+        const g = new THREE.Group();
+        g.position.set(...part.at);
+        m.position.set(-part.at[0], -part.at[1], -part.at[2]);
+        g.add(m);
+        mesh.add(g);
+        const rounds = makeRounds(part, this.models, this.material);
+        for (const x of rounds) g.add(x);
+        (mesh.userData.rotors ||= []).push({ group: g, axis: part.axis, step: part.step, spin: part.spin ?? 0, turned: 0, angle: 0, rounds });
+      } else if (part.role === 'opener') {
+        mesh.add(m);
+        mesh.userData.opener = m;
       }
     }
-    if (def.bowString) {
-      const mat = new THREE.MeshBasicMaterial({ color: '#f4f1ea' });
-      const geo = new THREE.CylinderGeometry(0.035, 0.035, 1, 5);
-      const a = new THREE.Mesh(geo, mat);
-      const b = new THREE.Mesh(geo, mat);
-      mesh.add(a, b);
-      mesh.userData.string = [a, b];
-    }
-  }
-
-  /** Lays one string segment from p to q (model units, in the XY plane). */
-  stringSegment(seg, p, q, z) {
-    const dx = q[0] - p[0];
-    const dy = q[1] - p[1];
-    seg.position.set((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, z);
-    seg.scale.set(1, Math.hypot(dx, dy), 1);
-    seg.rotation.z = Math.atan2(-dx, dy);
   }
 
   /** Animates the moving parts for this frame. */
   animateParts(dt, gun) {
     const ud = this.current.userData;
-    const def = this.def;
     if (ud.cylinder) {
       const c = ud.cylinder;
       const target = (gun.shots + gun.loaded) * (Math.PI / 3);
@@ -156,18 +175,27 @@ export class Weapon {
       c.crane.rotation.x = -1.3 * c.out;
     }
     if (ud.hammer) ud.hammer.rotation.z = 0.6 * (1 - Math.min(1, this.kick * 1.4)); // cocked; snaps down on a shot
-    if (ud.arrow || ud.string) {
-      const bs = def.bowString;
-      const nockX = bs.nock - gun.draw * bs.pull;
-      if (ud.arrow) {
-        ud.arrow.position.x = -gun.draw * bs.pull;
-        ud.arrow.visible = gun.ammo > 0 && gun.reloading <= 0 && gun.cooldown <= 0.05;
-      }
-      if (ud.string) {
-        const nock = [nockX, bs.nockY];
-        this.stringSegment(ud.string[0], bs.top, nock, bs.z);
-        this.stringSegment(ud.string[1], nock, bs.bottom, bs.z);
-      }
+    if (ud.bolt) {
+      // After a shot: up, back, forward, down. Reloading, it stays open.
+      const t = gun.cooldown > 0 ? 1 - gun.cooldown / gun.cooldownTotal : 1;
+      const ramp = (a, b) => THREE.MathUtils.smoothstep(t, a, b);
+      const target = gun.reloading > 0 ? 1 : 0;
+      const b = ud.bolt;
+      b.open += (target - b.open) * Math.min(1, dt * 14);
+      const turn = Math.max(b.open, ramp(0.22, 0.34) - ramp(0.78, 0.9));
+      const slide = Math.max(b.open, ramp(0.34, 0.5) - ramp(0.6, 0.78));
+      b.group.rotation.x = -1.35 * turn;
+      b.group.position.x = -b.throw * slide;
+      this.bolting = Math.max(0, turn - b.open);
+    } else this.bolting = 0;
+    if (ud.opener) ud.opener.visible = gun.primed;
+    for (const r of ud.rotors ?? []) {
+      r.turned += r.spin * dt;
+      r.angle += (gun.shots * r.step + r.turned - r.angle) * Math.min(1, dt * 10);
+      // Rounds you can see: the next one to fire is at the top, and spent ones are gone.
+      const n = r.rounds.length;
+      r.rounds.forEach((x, i) => (x.visible = (((i - gun.shots) % n) + n) % n < gun.ammo));
+      r.group.rotation[r.axis] = r.angle;
     }
   }
 
@@ -219,7 +247,7 @@ export class Weapon {
     const dip = gun.reloading > 0 ? Math.sin(Math.min(1, t * 1.15) * Math.PI) : 0;
     const shake = gun.reloading > 0 ? Math.sin(t * 40) * 0.03 * dip : 0;
     const raise = this.raise * this.raise;
-    const k = this.kick * Math.min(1.6, this.kickStrength);
+    const k = this.kick * Math.min(MAX_KICK, this.kickStrength);
     // Aiming down sights: ease the gun to its aimed pose (and back).
     const target = gun.aiming && this.aimed && gun.reloading <= 0 ? 1 : 0;
     this.ads += (target - this.ads) * Math.min(1, dt * 14);
@@ -230,9 +258,16 @@ export class Weapon {
     this.holder.position.set(
       base.x + Math.cos(bob * 0.5) * 0.012 * steady,
       base.y + Math.abs(Math.sin(bob * 0.5)) * 0.012 * steady - dip * 0.08 - raise * 0.3,
-      base.z + k * 0.06 * kickKeep,
+      base.z + k * 0.05 * kickKeep,
     );
     this.holder.rotation.set(k * 0.12 * kickKeep + (-dip * 0.35 + shake - raise * 0.6) * (1 - a * 0.7), 0, dip * 0.5);
+    if (this.bolting) {
+      // Tipped over to work the bolt (you keep your eye in the scope).
+      const tip = this.bolting * (1 - a);
+      this.holder.rotation.z += tip * 0.35;
+      this.holder.rotation.x += tip * 0.1;
+      this.holder.position.y += tip * 0.02;
+    }
     this.current.rotation.y = Math.PI / 2 + 0.04 * (1 - a); // toed in at the hip, straight when aimed
     const def = this.def;
     if (def.melee) this.meleePose(dt, bob);

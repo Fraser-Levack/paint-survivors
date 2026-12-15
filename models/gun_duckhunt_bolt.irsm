@@ -1,0 +1,11 @@
+// export-res: 80
+// Duck Hunt's bolt, in the rifle's coordinates: turns about X on the axis y 0.45, z 0, then slides back.
+
+body = move(-0.425, 0.45, 0, rotateZ(90, cylinder(0.19, 2.55)))
+shroud = group(move(-1.875, 0.45, 0, rotateZ(90, cone(0.13, 0.25, 0.55))), move(-1.6, 0.45, 0, rotateZ(90, torus(0.22, 0.04))))
+handle = move(-1.1, 0.25, 0.4, rotateX(52, cylinder(0.085, 0.75)))
+knob = move(-1.1, 0, 0.72, sphere(0.18))
+
+material(metal, paint(#C7CCD4, body, handle))
+material(metal, paint(#3B3F47, shroud))
+material(plastic, paint(#FF9A1A, knob))

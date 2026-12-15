@@ -1,0 +1,14 @@
+// export-res: 80
+// The Splatabiner 98's bolt, in the rifle's coordinates: it turns about X on the axis y 0.42, z 0,
+// then slides back. The handle is bent down on the right (+Z), so it clears the scope when it's lifted.
+
+body = move(-0.325, 0.42, 0, rotateZ(90, cylinder(0.17, 2.35)))
+rib = move(-0.25, 0.59, 0, cube(1.7, 0.08, 0.12))
+shroud = group(move(-1.675, 0.42, 0, rotateZ(90, cone(0.12, 0.22, 0.55))), move(-2, 0.42, 0, rotateZ(90, cylinder(0.1, 0.2))))
+safety = group(move(-1.67, 0.705, 0, cube(0.1, 0.31, 0.1)), move(-1.67, 0.83, 0, cube(0.14, 0.14, 0.28)))
+handle = move(-0.95, 0.28, 0.32, rotateX(45, cylinder(0.075, 0.62)))
+knob = move(-0.95, 0.02, 0.58, sphere(0.15))
+
+material(metal, paint(#C7CCD4, body, handle, knob))
+material(metal, paint(#9AA3AE, rib))
+material(metal, paint(#3B3F47, shroud, safety))

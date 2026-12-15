@@ -234,8 +234,8 @@ stay visible around it. Mouse speed scales with the magnification.
 | Gun | Scope | Reticle |
 |---|---|---|
 | Sightliner | 1.6× carry scope | Illuminated red chevron with drop marks |
-| Peeper | 3× | Heavy posts, pointed bottom post |
-| Drip Feeder | 4× | Cyan ring and dot, paint-drop ticks |
+| Splatabiner 98 | 2.5× brass | Thick post with side bars |
+| Drip Feeder | 4×, tinted green | Cyan ring and dot, paint-drop ticks |
 | Long Drip | 6× | Duplex with mil-dots |
 
 Every other gun aims down its own sights on right-click (`sight` in
@@ -251,9 +251,9 @@ the aim.
 | Squirt Pistol | Toy ring sight with a pink dot |
 | Spritzer | Red-dot tube on a riser |
 | Bucket Blaster | Raised ghost ring and bead over the bucket |
-| Drencher | Holographic sight |
+| Drencher | AK irons: open notch and a hooded post |
 | Soaker Carbine | Peep aperture and hooded front post |
-| Triple Tap | Mini reflex sight (green dot) |
+| Triple Tap | Open ring with a green dot |
 | Firehose | Irons on the carry handle |
 
 | Gun | Role | Fire | Fires | Notes |
@@ -263,19 +263,19 @@ the aim.
 | Spritzer | SMG | Auto | A mist of droplets (short range) | ~15 shots/s, small splats |
 | Bucket Blaster | Pump shotgun | Semi | 10 paint shards | ×1.6 point-blank (~6 m); loads shell by shell |
 | Drencher | Assault rifle | Auto | Paint bolts | Fast, accurate, 1.9 dmg |
-| Long Drip | Sniper | Semi | An instant, wide paint beam | 18 dmg to every rat in its line, rains paint below it, headshots ×3, 6× scope |
+| Long Drip | Rail gun (Legendary) | Semi | An instant, very wide paint beam | 24 dmg to every rat in its line, rains paint below it, headshots ×3, 6× scope; kicks harder than anything |
 | Firehose | LMG | Auto | A paint stream | Spins up to ~22 shots/s, 120-ball drum, slows you a little |
 | Squirt Pistol | Cheap pistol (Common) | Semi | A water-pistol jet | Fast, quick reload, you move faster |
 | Soaker Carbine | Cheap rifle (Common) | Auto | Paint balloons (small splash) | 10 shots/s, a bit sloppy |
 | Triple Tap | Burst rifle (Common) | Semi | Spinning bolas (wider hits) | 3-round burst per click |
-| Peeper | Scout rifle (Uncommon) | Semi | Glowing needles with tracer tails | 5.8 dmg, very fast, pierces a rat, headshots ×3, 3× scope |
+| Splatabiner 98 | Bolt-action rifle (Uncommon) | Semi | Fast, flat shots | 13 dmg, headshots ×4, pierces 2; you work the bolt after every shot and load 5 rounds one by one, 2.5× scope |
 | Sightliner | Scoped rifle (Rare) | Auto | Thin paint bolts | 1.6× scope that cuts spread to 30% |
-| Drip Feeder | Auto-sniper (Legendary) | Semi | Heavy glowing slugs | 12 dmg as fast as you click, pierces 2, drips, 4× scope |
+| Drip Feeder | Dart rifle (Epic) | Semi | Syringes of paint | 4 dmg, then 16 more over 4 s; doses add up, hardly any kick, 4× scope |
 | Bubble Wand | Joke gun (Common) | Auto | Slow soap bubbles that float up and drift | Weak and short-ranged, but fills a doorway |
-| Quackzooka | Launcher (Uncommon) | Semi | Rubber ducks that bounce off walls 4 times | 7 dmg, ploughs through 3 rats, splash on every bounce; offset peep sight |
+| Quackzooka | Rocket launcher (Uncommon) | Semi | Rocket ducks that fly dead straight, start slow and keep speeding up | 13 dmg in a big blast, bounces off walls 4 times; offset peep sight |
 | Comeback Kid | Boomerang launcher (Uncommon) | Semi | A boomerang that curves out and flies back | Hits every rat both ways; catch it to get the shot back (3 in the launcher) |
 | The Decorator | Roller launcher (Rare) | Semi | Giant paint rollers that roll along the floor | Flattens every rat in its lane and paints a wide stripe; can't hit anything up a ledge |
-| Piñata Popper | Party blunderbuss (Epic) | Semi | A piñata that bursts into 14 candy shards | Bursts after a moment or on a rat; paints far too much |
+| Piñata Popper | Party blunderbuss (Epic) | Semi | A piñata that bursts into 42 candy shards and 4 baby piñatas, each with 14 more | Bursts after a moment or on a rat; paints far too much |
 | The Hive | Swarm gun (Legendary) | Auto | Paint bees that home in on the nearest rat | Barely needs aiming; probably too strong |
 | Buzzbox | Machine pistol (Common) | Auto | Small paintballs, 20 a second | Sprays wide, but barely loses accuracy on the move |
 | Wet Edge | Katana (Uncommon) | Hold | Slashes | Hits every rat in a 2.8 m arc for 9, knocks them back, cuts rat paintballs out of the air; never reloads, you run faster |
@@ -283,7 +283,6 @@ the aim.
 | Hush | Suppressed pistol (Uncommon) | Semi | Dark, quiet pellets | Headshots ×4; the first shot after a quiet moment is always a crit (the ring turns gold) |
 | Stink Mist | Pump sprayer (Uncommon) | Auto | Gas puffs that pass through rats and settle into clouds | Rats in a cloud take damage over time and slow to half speed |
 | Smooth Operator | Saxophone (Rare) | Auto | Weaving music notes that pierce 2 rats | Plays a riff as you fire; every 8th note is a 3-note chord |
-| Drawstring | Bow (Rare) | Hold and release | Arrows that stick in walls | Damage and speed grow with the draw: 12 at full, pierces a rat, headshots ×3 |
 | Javelin | Throwing spear (Rare) | Hold and release | A spear that skewers every rat in its path | 21 at a full wind-up, bursts where it lands; one at a time |
 
 **Accuracy and crosshairs.** Every gun has its own hip-fire crosshair
@@ -303,7 +302,9 @@ deal double damage, or the gun's own multiplier, with a red hit marker and a
 a streak on the floor rather than one big splat at the end.
 
 Guns are defined in `src/weapons.js` (models `models/gun_*.irsm`, muzzle
-positions and viewmodel offsets). Upgrades multiply the gun's stats, so they
+positions and viewmodel offsets). Models come out opaque, so see-through parts (a
+gumball dome, a syringe) are listed in `glass` and drawn by the game, and moving
+parts (cylinders, hammers, rifle bolts, spinning drums) are separate models in `parts`. Upgrades multiply the gun's stats, so they
 carry over when you swap guns.
 
 ### Rarity and rank
@@ -329,30 +330,37 @@ worth in total at rank n.
 ### Fusions (gun + gun)
 
 Picking up a gun that fuses with the one you're holding doesn't swap it: the two
-become a new gun, with one strapped to the other. The chance of being offered
+become a new gun, with a model of its own (`models/gun_<fusion id>.irsm`). The chance of being offered
 one grows as you take more cards. Fused guns don't fuse again.
 
 | Fusion | Made from | What it does |
 |---|---|---|
-| Gumball Machine | Splat Marker + Bubble Wand | Full-auto gumballs that bounce 5 times |
+| Gumball Machine | Splat Marker + Bubble Wand | Full-auto gumballs (5 a second) that bounce 5 times |
 | Trick Shot | Splat Marker + Six Shooter | Slugs ricochet from rat to rat |
 | Double Dribble | Squirt Pistol + Buzzbox | One in each hand, 22 jets a second |
 | Loud Whisper | Buzzbox + Hush | Silent full-auto, 1 in 3 shots crits |
 | Tidal Edge | Squirt Pistol + Wet Edge | Every slash throws a wave |
 | Swamp Breath | Bubble Wand + Stink Mist | Bubbles that burst into stink clouds |
-| Bath Time | Bubble Wand + Quackzooka | Ducks let off bubbles on every bounce |
+| Bath Time | Bubble Wand + Quackzooka | Rocket ducks let off bubbles on every bounce |
 | Pressure Washer | Spritzer + Bucket Blaster | A wall of spray that shoves rats back |
 | Party Popper | Soaker Carbine + Piñata Popper | Full-auto balloons full of candy shards |
 | Steamroller | Soaker Carbine + The Decorator | A roller that fires out of both sides |
 | Triple Threat | Triple Tap + Comeback Kid | 3 boomerangs a click |
-| Quiverful | Triple Tap + Drawstring | A fan of 5 arrows |
 | Prism | Triple Tap + Long Drip | Three beams that reflect off walls |
 | Flight of the Bumblebee | Smooth Operator + The Hive | Homing music |
+| Party Foul | Drencher + Piñata Popper | An assault rifle; the first shot after each reload is a piñata grenade |
+| Subwoofer | Hush + Sightliner | Subsonic auto rifle: slow, fat rounds that hit hard and shove |
+| Stick-Up | Javelin + Six Shooter | Rotary crossbow: 6 piercing javelins in a row, slow reload |
+| Duck Hunt | Splatabiner 98 + Quackzooka | Scoped anti-tank rifle: one shell over a metre wide, slow reload |
+| Silent Whisper | Smooth Operator + Hush | Machine pistol, 36 shots a second. Not silent |
+| The B.F.G. | Long Drip + The Hive | One huge beam that locks on and bends through up to 8 rats |
+| Trench Warfare | Drencher + Splatabiner 98 | Scoped, pan-fed automatic; near-instant rounds, light damage, headshots ×3 |
+| Dessert Eagle | Hand Cannon + Sightliner | 5 pinpoint rounds that blow up over 3.5 m, but only on hitting a rat |
 
 ### Synergies (gun + power-up)
 
 Every gun has one power-up that brings out something special in it (Splat Marker +
-Rapid Fire goes full-auto, Javelin + Extended Hopper carries 4). They switch on
+Rapid Fire goes full-auto at two thirds of the speed, Javelin + Extended Hopper carries 3 more). They switch on
 by themselves at any rank, and cards tell you when a pick would turn one on or
 off. A fused gun counts as both its parents, so it can have both their synergies.
 The pause screen lists what's on and what's one pick away. `synergies` in the
@@ -372,12 +380,18 @@ Fusions and synergies are plain data in `src/synergies.js`.
 - **Rare**: Penetrator, Bank Shot (shots bounce, even beams), Split Ends (hits
   break into shards), Paint Satellites (orbiting paint that also blocks shots),
   Feeding Frenzy (kills stack fire rate), Adrenaline, Last Drop, Landlord,
-  Territorial, Wild Ride.
+  Territorial, Wild Ride, Still Life (stand still to hit harder), Hang Time (hit harder
+  in mid-air), Personal Space (hit harder up close), The Long Game (hit harder far
+  away), Paint by Numbers (every 6th hit on a rat bursts), Splash Back (shards fly out
+  of you when you're hit).
 - **Epic**: Rocket Recoil, Chain Reaction (splatted rats explode), Static Paint (hits zap nearby
   rats), Smart Paint (shots bend towards rats), Old Faithful (your paint erupts
-  under rats), Spill Reload, Glass Cannon (much more damage, much less health).
+  under rats), Spill Reload, Glass Cannon (much more damage, much less health),
+  Overspray (leftover damage jumps to the next rat), Bubble Wrap (a bubble takes a hit
+  for you and grows back), Gold Leaf (more and bigger crits, and extra gems from them).
 - **Legendary**: Echo Chamber (every shot fires again), Second Coat (one extra
-  life), Second Helping (two more cards).
+  life), Second Helping (two more cards), Duck Squad (armed ducks that fight beside you),
+  Plughole (kills open a drain that drags rats in, then blows).
 
 Standing on your own paint always heals you and speeds you up; Home Turf,
 Slipstream, Paint Armour and Paint Siphon add to it, and Landlord and
@@ -398,9 +412,16 @@ the view settles back to where you were pointing. It's per shot, so anything tha
 makes you fire faster also makes the gun harder to hold. Aiming down sights cuts
 it by 30% (more through a scope).
 
+Guns are meant to feel very different here. The easy ones barely move (Squirt Pistol,
+Splat Marker, Hush, Spritzer: well under 1° a shot); the Drencher and Buzzbox climb about 15°
+in a second of holding the trigger; and the big single shots throw the view up 8–16°
+(Hand Cannon, Six Shooter, Splatabiner 98, Bucket Blaster, Long Drip).
+
 Recoil power-ups: Steady Hands (less of it), Sure Shot (a bonus for letting the gun
 settle before firing), Wild Ride (more recoil, but more damage the longer the gun
-bucks) and Rocket Recoil (shots shove you backwards; fire down to fly).
+bucks) and Rocket Recoil (shots launch you backwards, up to 70 m/s from the biggest guns;
+fire down to fly; `shoveOf` in `src/gun.js`). Above 12 m/s the air drags at you, so a
+launch is a hard shove of several metres rather than a trip across the map.
 
 ### Difficulty
 
@@ -530,7 +551,7 @@ Paint is a simple fluid. Everywhere it lives, it is stored as
 | `src/audio.js` | Procedural WebAudio sound effects and ambience |
 | `src/trains.js` | Train lines: schedule, modular cars, doors, colliders, riders |
 | `src/projectiles.js` | Everything guns fire that flies (balls, globs, bolts, needles, bolas...): gravity, drag, sub-stepped collision |
-| `src/beams.js` | Instant paint beams (Long Drip) |
+| `src/beams.js` | Instant paint beams (Long Drip), and the B.F.G.'s lock-on |
 | `src/melee.js` | Sword slashes (Wet Edge): arc hits, paint, parrying rat paintballs |
 | `src/clouds.js` | Lingering stink clouds (Stink Mist) |
 | `src/crosshair.js` | Per-gun hip-fire crosshairs sized to the current spread, hit markers |
@@ -539,7 +560,7 @@ Paint is a simple fluid. Everywhere it lives, it is stored as
 | `src/pickups.js` | XP gems and health jugs |
 | `src/upgrades.js` | Rarity, ranks, power-ups, working out the build, level-up hands |
 | `src/synergies.js` | Gun fusions and gun + power-up synergies |
-| `src/effects.js` | What the stranger power-ups do (explosions, zaps, satellites, geysers...) |
+| `src/effects.js` | What the stranger power-ups do (explosions, zaps, satellites, geysers, ducks, plugholes...) |
 | `src/weapons.js` | Gun definitions |
 | `src/gun.js` | Hopper, reloading, firing, crits, scope, reload power-ups |
 | `src/weapon.js` | First-person gun model: swap, recoil, reload animation |

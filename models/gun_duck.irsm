@@ -1,17 +1,18 @@
 // export-res: 190
-// "Quackzooka": a shoulder launcher that fires bouncing rubber ducks.
+// "Quackzooka": a shoulder launcher that fires rocket-powered rubber ducks.
 // Barrel +X, units are 10 cm. The muzzle is at (3.7, 0.5, 0).
 // Sight line: offset to the left (-Z) of the tube: z -0.95, y 1.1 (peep at x -1.0, post at x 2.6).
 
 // --- The tube: banded, with a flared bell and a rear exhaust.
 tube = difference(move(0.4, 0.5, 0, rotateZ(90, cylinder(0.42, 5.6))), move(3.0, 0.5, 0, rotateZ(90, cylinder(0.34, 1.6))))
-bell = difference(move(3.45, 0.5, 0, rotateZ(-90, cone(0.42, 0.62, 0.5))), move(3.5, 0.5, 0, rotateZ(-90, cone(0.34, 0.55, 0.6))))
-exhaust = difference(move(-2.6, 0.5, 0, rotateZ(90, cone(0.42, 0.56, 0.4))), move(-2.65, 0.5, 0, rotateZ(90, cone(0.32, 0.48, 0.5))))
+bell = difference(move(3.45, 0.5, 0, rotateZ(90, cone(0.42, 0.62, 0.5))), move(3.5, 0.5, 0, rotateZ(90, cone(0.34, 0.55, 0.6))))
+exhaust = difference(move(-2.6, 0.5, 0, rotateZ(-90, cone(0.42, 0.56, 0.4))), move(-2.65, 0.5, 0, rotateZ(-90, cone(0.32, 0.48, 0.5))))
+exhaustBore = move(-2.43, 0.5, 0, rotateZ(90, cylinder(0.4, 0.06)))
 bands = group(move(-1.8, 0.5, 0, rotateZ(90, torus(0.43, 0.06))), move(1.0, 0.5, 0, rotateZ(90, torus(0.43, 0.06))), move(2.6, 0.5, 0, rotateZ(90, torus(0.43, 0.06))))
 warning = intersection(scale(1, 1.03, 1.03, move(0.4, 0.5, 0, rotateZ(90, cylinder(0.42, 5.6)))), intersection(repeat(0.3, 0, 0, rotateZ(45, cube(0.1, 2, 2))), move(-0.4, 0.5, 0, cube(0.9, 2, 2))))
 
 // --- Grips, trigger, shoulder pad.
-grip = move(0.3, -0.35, 0, rotateZ(-12, cube(0.5, 1.0, 0.46)))
+grip = move(0.3, -0.35, 0, rotateZ(12, cube(0.5, 1.0, 0.46)))
 fgrip = move(1.6, -0.3, 0, cube(0.42, 0.9, 0.42))
 trigger = move(0.6, -0.05, 0, rotateZ(-10, cube(0.08, 0.22, 0.08)))
 tguard = move(0.65, -0.12, 0, cube(0.6, 0.06, 0.3))
@@ -19,9 +20,9 @@ pad = move(-1.2, 0.0, 0, cube(1.2, 0.25, 0.7))
 
 // --- The mascot: a rubber duck riding on top of the tube.
 duckBody = move(-0.4, 1.12, 0, scale(1.25, 0.85, 1, sphere(0.32)))
-duckTail = move(-0.78, 1.25, 0, rotateZ(40, cone(0.12, 0.25)))
+duckTail = move(-0.78, 1.25, 0, rotateZ(-40, cone(0.12, 0.25)))
 duckHead = move(-0.12, 1.48, 0, sphere(0.2))
-duckBeak = move(0.12, 1.44, 0, rotateZ(-90, cone(0.09, 0.22)))
+duckBeak = move(0.12, 1.44, 0, rotateZ(90, cone(0.09, 0.22)))
 duckEyes = group(move(-0.02, 1.55, 0.15, sphere(0.04)), move(-0.02, 1.55, -0.15, sphere(0.04)))
 duckWing = move(-0.4, 1.12, -0.3, scale(1, 0.6, 0.3, sphere(0.2)))
 
@@ -33,7 +34,7 @@ frontArm = move(2.6, 0.9, -0.95, cube(0.1, 0.34, 0.08))
 frontPost = move(2.6, 1.11, -0.95, cube(0.06, 0.1, 0.05))
 
 material(plastic, paint(#2BB3A3, tube, bell))
-material(plastic, paint(#23252B, exhaust, bands, grip, fgrip, trigger, tguard, pad, bracket, peepArm, peep, frontArm))
+material(plastic, paint(#23252B, exhaust, exhaustBore, bands, grip, fgrip, trigger, tguard, pad, bracket, peepArm, peep, frontArm))
 material(plastic, paint(#FFD23F, warning, duckBody, duckTail, duckHead, duckWing))
 material(plastic, paint(#FF7A1A, duckBeak))
 material(plastic, paint(#16131C, duckEyes))

@@ -439,8 +439,9 @@ class Game {
       sfx.clang(p);
       this.particles.burst(p, STEEL, 6, 4, -1, enemy.baseY);
     } else sfx.splat(p);
+    enemy.goldHit = !!b.crit; // if this is what finishes it off (Gold Leaf)
     const close = b.life < b.closeTime ? b.closeMul : 1; // point-blank bonus (shotgun)
-    this.enemies.damage(enemy, b.damage * (head ? b.headMul : 1) * close * through);
+    this.enemies.damage(enemy, b.damage * (head ? b.headMul : 1) * close * through * this.effects.reachMul(enemy));
     this.effects.onHit(enemy, b, p);
     if (b.crit || head) this.particles.burst(p, b.crit ? CRIT_GOLD : HEAD_RED, 14, 5, -1, enemy.baseY);
     if (head) sfx.headshot(p);
@@ -460,6 +461,8 @@ class Game {
 
   /** Enemy paint gets you, at `pos`, travelling along `vel`. */
   hurtPlayer(damage, pos, vel) {
+    if (!this.dev.god && this.player.safe <= 0 && this.effects.popBubble()) return;
+    this.effects.splashBack();
     this.player.damage(damage * (this.player.onPaint ? 1 - this.stats.turfArmor : 1));
     // A splat on the visor for every few points of damage, so rapid fire and
     // lasers don't blind you with a full-sized one per hit.

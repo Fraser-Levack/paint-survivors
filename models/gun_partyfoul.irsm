@@ -1,0 +1,56 @@
+// export-res: 190
+// "Party Foul" (Drencher + Pinata Popper): a papier-mache AK with a pinata launcher slung under the barrel.
+// Barrel +X, units are 10 cm. Muzzle at (6.5, 0.3, 0). The loaded pinata is a separate model (gun_partyfoul_nade).
+// Sight line y 1.32: notch at x 1.75, bead at x 5.75.
+
+// --- Receiver wrapped in rows of paper fringe.
+receiver = move(0.075, 0.22, 0, smooth_intersection(0.06, cube(3.35, 30, 30), smooth_intersection(0.06, cube(30, 0.88, 30), cube(30, 30, 0.6))))
+fringe0 = difference(move(0.05, 0.5, 0, cube(3.3, 0.17, 0.7)), intersection(repeat(0.2, 0, 0, cube(0.05, 9, 9)), move(0, 0.435, 0, cube(4, 0.11, 2))))
+fringe1 = difference(move(0.05, 0.3, 0, cube(3.3, 0.17, 0.7)), intersection(repeat(0.2, 0, 0, cube(0.05, 9, 9)), move(0, 0.235, 0, cube(4, 0.11, 2))))
+fringe2 = difference(move(0.05, 0.1, 0, cube(3.3, 0.17, 0.7)), intersection(repeat(0.2, 0, 0, cube(0.05, 9, 9)), move(0, 0.035, 0, cube(4, 0.11, 2))))
+fringe3 = difference(move(0.05, -0.1, 0, cube(3.3, 0.17, 0.7)), intersection(repeat(0.2, 0, 0, cube(0.05, 9, 9)), move(0, -0.165, 0, cube(4, 0.11, 2))))
+cover = intersection(move(0.025, 0.66, 0, rotateZ(90, cylinder(0.3, 3.15))), move(0, 0.9, 0, cube(4, 0.6, 2)))
+coverRibs = intersection(repeat(0.4, 0, 0, rotateZ(20, cube(0.12, 9, 9))), intersection(move(0.025, 0.66, 0, rotateZ(90, cylinder(0.32, 3.05))), move(0, 0.9, 0, cube(4, 0.6, 2))))
+charge = group(move(1.05, 0.72, 0.34, rotateZ(90, cylinder(0.07, 0.3))), move(1.05, 0.72, 0.475, rotateX(90, cylinder(0.06, 0.45))))
+rearSight = group(move(2, 0.76, 0, cube(0.8, 0.52, 0.5)), difference(move(1.75, 1.19, 0, cube(0.12, 0.38, 0.5)), move(1.5, 1.42, 0, cube(1, 0.36, 0.14))))
+
+// --- Barrel as a candy-striped paper straw, with a bead sight and party-horn muzzle.
+straw = move(3.85, 0.3, 0, rotateZ(90, cylinder(0.17, 4.3)))
+strawStripes = intersection(repeat(0.42, 0, 0, rotateZ(32, cube(0.16, 9, 9))), move(3.975, 0.3, 0, rotateZ(90, cylinder(0.185, 3.05))))
+gas = group(move(3.45, 0.72, 0, rotateZ(90, cylinder(0.13, 2.3))), move(4.6, 0.54, 0, cube(0.3, 0.5, 0.26)))
+frontSight = group(move(5.75, 0.3, 0, rotateZ(90, cylinder(0.24, 0.4))), move(5.75, 0.83, 0, cylinder(0.045, 0.86)))
+bead = move(5.75, 1.32, 0, sphere(0.065))
+horn = difference(move(6.225, 0.3, 0, rotateZ(90, cone(0.19, 0.36, 0.55))), move(6.325, 0.3, 0, rotateZ(90, cone(0.1, 0.3, 0.45))))
+
+// --- The launcher: a fat tube with a ribbed grip, leaf hinge and confetti rings.
+launcher = difference(move(3.5, -0.35, 0, rotateZ(90, cylinder(0.44, 2.8))), move(4.4, -0.35, 0, rotateZ(90, cylinder(0.36, 1.6))))
+launchRings = group(difference(move(2.4, -0.35, 0, rotateZ(90, cylinder(0.48, 0.18))), move(2.4, -0.35, 0, rotateZ(90, cylinder(0.4, 2)))), difference(move(3.4, -0.35, 0, rotateZ(90, cylinder(0.48, 0.18))), move(3.4, -0.35, 0, rotateZ(90, cylinder(0.4, 2)))), difference(move(4.8, -0.35, 0, rotateZ(90, cylinder(0.48, 0.18))), move(4.8, -0.35, 0, rotateZ(90, cylinder(0.4, 2)))))
+launchBack = group(move(2.05, -0.35, 0, rotateZ(90, cylinder(0.36, 0.2))), move(3.35, 0.1, 0, cube(2.3, 0.2, 0.28)))
+launchTrigger = group(difference(move(1.825, -0.575, 0, cube(0.55, 0.55, 0.18)), move(1.825, -0.535, 0, cube(0.39, 0.47, 2))), move(1.85, -0.5, 0, rotateZ(-12, cube(0.07, 0.28, 0.1))))
+confetti = group(move(2.7, -0.206, -0.395, sphere(0.07)), move(3.05, -0.57, -0.358, sphere(0.07)), move(2.9, -0.35, -0.42, sphere(0.07)), move(3.75, -0.149, -0.369, sphere(0.07)), move(4, -0.474, -0.401, sphere(0.07)), move(4.4, -0.206, -0.395, sphere(0.07)), move(4.5, -0.587, -0.347, sphere(0.07)))
+
+// --- Banana magazine: an actual banana. Grip, trigger, stock with a bow on it.
+banana = smooth_union(0.14, smooth_union(0.14, smooth_union(0.14, smooth_union(0.14, move(1.05, -0.45, 0, rotateZ(-6, scale(0.36, 0.36, 0.25, sphere(1)))), move(1.12, -0.85, 0, rotateZ(-14, scale(0.33, 0.36, 0.23, sphere(1))))), move(1.25, -1.25, 0, rotateZ(-24, scale(0.3, 0.36, 0.21, sphere(1))))), move(1.47, -1.62, 0, rotateZ(-35, scale(0.27, 0.36, 0.19, sphere(1))))), move(1.75, -1.92, 0, rotateZ(-46, scale(0.24, 0.36, 0.17, sphere(1)))))
+bananaTip = group(move(1.97, -2.12, 0, sphere(0.12)), move(1.075, -0.25, 0, rotateZ(90, cylinder(0.2, 0.65))))
+grip = smooth_union(0.08, move(-0.95, -0.75, 0, rotateZ(20, cube(0.5, 1.15, 0.42))), move(-1.13, -1.2, 0, rotateZ(20, cube(0.6, 0.3, 0.46))))
+tguard = difference(move(0.075, -0.41, 0, cube(1.25, 0.42, 0.22)), move(0.075, -0.325, 0, cube(1.09, 0.45, 2)))
+trigger = move(-0.1, -0.36, 0, rotateZ(-14, cube(0.09, 0.32, 0.1)))
+stock = smooth_difference(0.1, smooth_difference(0.1, move(-2.9, -0.275, 0, cube(2.8, 1.45, 0.44)), move(-0.027, -10.158, 0, rotateZ(-16.699, cube(20, 20, 2.44)))), move(-4.21, 10.179, 0, rotateZ(172.472, cube(20, 20, 2.44))))
+wrap0 = intersection(move(-2.1, -0.1, 0, rotateZ(-6, cube(0.34, 3, 2))), smooth_difference(0.1, smooth_difference(0.1, move(-2.875, -0.285, 0, cube(2.95, 1.53, 0.5)), move(-0.076, -10.22, 0, rotateZ(-16.253, cube(20, 20, 2.5)))), move(-4.119, 10.217, 0, rotateZ(172.851, cube(20, 20, 2.5)))))
+wrap1 = intersection(move(-2.85, -0.1, 0, rotateZ(-6, cube(0.34, 3, 2))), smooth_difference(0.1, smooth_difference(0.1, move(-2.875, -0.285, 0, cube(2.95, 1.53, 0.5)), move(-0.076, -10.22, 0, rotateZ(-16.253, cube(20, 20, 2.5)))), move(-4.119, 10.217, 0, rotateZ(172.851, cube(20, 20, 2.5)))))
+wrap2 = intersection(move(-3.6, -0.1, 0, rotateZ(-6, cube(0.34, 3, 2))), smooth_difference(0.1, smooth_difference(0.1, move(-2.875, -0.285, 0, cube(2.95, 1.53, 0.5)), move(-0.076, -10.22, 0, rotateZ(-16.253, cube(20, 20, 2.5)))), move(-4.119, 10.217, 0, rotateZ(172.851, cube(20, 20, 2.5)))))
+butt = move(-4.36, -0.46, 0, cube(0.12, 1.12, 0.48))
+tassels = group(move(-4.3, -1.25, -0.14, rotateZ(-8, cube(0.07, 0.5, 0.07))), move(-4.3, -1.25, 0, cube(0.07, 0.5, 0.07)), move(-4.3, -1.25, 0.14, rotateZ(8, cube(0.07, 0.5, 0.07))))
+
+material(plastic, paint(#FF4F9A, receiver, confetti, wrap0, tassels))
+material(plastic, paint(#FFD23F, fringe0, coverRibs, horn, launchTrigger, banana, trigger, wrap1))
+material(plastic, paint(#3FF0FF, fringe1, launcher, stock))
+material(plastic, paint(#FF7A1A, fringe2, launchRings, wrap2))
+material(plastic, paint(#43C463, fringe3))
+material(plastic, paint(#7B2FE0, cover, gas, grip, butt))
+material(metal, paint(#C7CCD4, charge))
+material(plastic, paint(#23252B, rearSight, frontSight, launchBack, tguard))
+material(plastic, paint(#F4F1EA, straw))
+material(plastic, paint(#E3262E, strawStripes))
+material(neon, paint(#FFD23F, bead))
+material(plastic, paint(#5B3A24, bananaTip))

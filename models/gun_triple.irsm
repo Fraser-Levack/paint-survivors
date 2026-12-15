@@ -1,0 +1,44 @@
+// export-res: 180
+// "Triple Threat" (Triple Tap + Comeback Kid): a three-railed repeating crossbow, loaded with a fan of boomerangs.
+// Barrel +X, units are 10 cm. The muzzle is at (4.0, 0.8, 0). Sight line: y 1.6 (notch at x -0.9, bead at x 2.0).
+
+// --- Hardwood tiller with teal cheek plates.
+tiller = smooth_union(0.1, move(0.3, 0.275, 0, smooth_intersection(0.08, cube(3.8, 30, 30), smooth_intersection(0.08, cube(30, 0.55, 30), cube(30, 30, 0.6)))), smooth_difference(0.1, smooth_difference(0.1, move(-2.5, -0.125, 0, cube(2.2, 1.25, 0.44)), move(0.917, -9.748, 0, rotateZ(-19.983, cube(20, 20, 2.44)))), move(-3.405, 10.359, 0, rotateZ(174.806, cube(20, 20, 2.44)))))
+butt = move(-3.65, -0.22, 0, cube(0.14, 1.12, 0.5))
+cheeks = move(0.1, 0.27, 0, smooth_intersection(0.05, cube(2.4, 30, 30), smooth_intersection(0.05, cube(30, 0.38, 30), cube(30, 30, 0.72))))
+cheekPins = group(move(-0.85, 0.27, 0, rotateX(90, cylinder(0.07, 0.78))), move(0.1, 0.27, 0, rotateX(90, cylinder(0.07, 0.78))), move(1.05, 0.27, 0, rotateX(90, cylinder(0.07, 0.78))))
+
+// --- Three launch rails fanning out, each with a boomerang on it.
+rails = group(move(1.4, 0.62, 0, rotateY(-24, move(1.25, 0, 0, cube(2.5, 0.12, 0.26)))), move(1.4, 0.62, 0, rotateY(0, move(1.25, 0, 0, cube(2.5, 0.12, 0.26)))), move(1.4, 0.62, 0, rotateY(24, move(1.25, 0, 0, cube(2.5, 0.12, 0.26)))))
+hub = group(move(1.4, 0.57, 0, cylinder(0.42, 0.34)), move(1.4, 0.75, 0, cylinder(0.2, 0.1)))
+boomA = move(3.75, 1, 0, rotateY(0, group(rotateY(52, move(-0.637, 0, 0, group(cube(1.36, 0.1, 0.289), move(-0.68, 0, 0, cylinder(0.145, 0.1))))), rotateY(-52, move(-0.637, 0, 0, group(cube(1.36, 0.1, 0.289), move(-0.68, 0, 0, cylinder(0.145, 0.1))))), cylinder(0.17, 0.1))))
+boomB = move(3.547, 0.8, 0.956, rotateY(24, group(rotateY(52, move(-0.6, 0, 0, group(cube(1.28, 0.1, 0.272), move(-0.64, 0, 0, cylinder(0.136, 0.1))))), rotateY(-52, move(-0.6, 0, 0, group(cube(1.28, 0.1, 0.272), move(-0.64, 0, 0, cylinder(0.136, 0.1))))), cylinder(0.16, 0.1))))
+boomC = move(3.547, 0.8, -0.956, rotateY(-24, group(rotateY(52, move(-0.6, 0, 0, group(cube(1.28, 0.1, 0.272), move(-0.64, 0, 0, cylinder(0.136, 0.1))))), rotateY(-52, move(-0.6, 0, 0, group(cube(1.28, 0.1, 0.272), move(-0.64, 0, 0, cylinder(0.136, 0.1))))), cylinder(0.16, 0.1))))
+boomTips = group(move(3.75, 1, 0, rotateY(0, group(rotateY(52, move(-1.207, 0, 0, group(cube(0.255, 0.12, 0.306), move(0.297, 0, 0, cube(0.068, 0.12, 0.306))))), rotateY(-52, move(-1.207, 0, 0, group(cube(0.255, 0.12, 0.306), move(0.297, 0, 0, cube(0.068, 0.12, 0.306)))))))), move(3.547, 0.8, 0.956, rotateY(24, group(rotateY(52, move(-1.136, 0, 0, group(cube(0.24, 0.12, 0.288), move(0.28, 0, 0, cube(0.064, 0.12, 0.288))))), rotateY(-52, move(-1.136, 0, 0, group(cube(0.24, 0.12, 0.288), move(0.28, 0, 0, cube(0.064, 0.12, 0.288)))))))), move(3.547, 0.8, -0.956, rotateY(-24, group(rotateY(52, move(-1.136, 0, 0, group(cube(0.24, 0.12, 0.288), move(0.28, 0, 0, cube(0.064, 0.12, 0.288))))), rotateY(-52, move(-1.136, 0, 0, group(cube(0.24, 0.12, 0.288), move(0.28, 0, 0, cube(0.064, 0.12, 0.288)))))))))
+nocks = group(move(3.75, 0.88, 0, cylinder(0.07, 0.44)), move(3.547, 0.78, 0.956, cylinder(0.07, 0.24)), move(3.547, 0.78, -0.956, cylinder(0.07, 0.24)))
+
+// --- Curved prod with paint-dipped tips and a taut string.
+prod = intersection(difference(move(-0.2, 0.61, 0, cylinder(2.62, 0.22)), move(-0.2, 0.5, 0, cylinder(2.46, 1))), move(2.45, 0.5, 0, cube(3.1, 1, 6)))
+prodTips = group(move(1.02, 0.62, -2.24, sphere(0.16)), move(1.02, 0.62, 2.24, sphere(0.16)))
+string = move(1.01, 0.62, 0, cube(0.06, 0.06, 4.4))
+
+// --- Grip, trigger, sights.
+grip = move(-0.9, -0.6, 0, rotateZ(16, cube(0.5, 1.2, 0.42)))
+gripWrap = intersection(repeat(0, 0.18, 0, rotateZ(16, cube(9, 0.08, 9))), move(-0.92, -0.65, 0, rotateZ(16, cube(0.54, 0.95, 0.46))))
+tguard = difference(move(-0.2, -0.05, 0, rotateX(90, torus(0.36, 0.06))), move(0, 0.29, 0, cube(2, 0.62, 2)))
+trigger = move(-0.3, -0.16, 0, rotateZ(-12, cube(0.09, 0.3, 0.1)))
+rear = difference(move(-0.9, 1.1, 0, cube(0.12, 1.2, 0.32)), group(move(-1, 1.775, 0, cube(2, 0.45, 0.12)), move(-1, 1.05, 0, cube(2, 0.7, 0.18))))
+front = move(2, 1.075, 0, cylinder(0.035, 0.95))
+bead = move(2, 1.6, 0, sphere(0.05))
+
+material(plastic, paint(#9C4A1C, tiller))
+material(plastic, paint(#23252B, butt, rails, nocks, grip, tguard, rear, front))
+material(plastic, paint(#128C8C, cheeks, hub, prod))
+material(plastic, paint(#FFD23F, cheekPins, trigger))
+material(plastic, paint(#FFB020, boomA))
+material(plastic, paint(#FF4F9A, boomB))
+material(plastic, paint(#3FF0FF, boomC))
+material(plastic, paint(#FFFFFF, boomTips))
+material(plastic, paint(#FF7A1A, prodTips, gripWrap))
+material(plastic, paint(#F4F1EA, string))
+material(neon, paint(#FFB020, bead))

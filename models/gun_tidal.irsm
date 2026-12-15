@@ -1,0 +1,37 @@
+// export-res: 330
+// "Tidal Edge" (Squirt Pistol + Wet Edge): a sword whose blade is a breaking wave.
+// Blade along +X, units are 10 cm. The guard is at x 0.1, the tip at x ~14.5 and the handle runs back to x -5.6, like the Wet Edge.
+
+// --- Blade: a curved sheet of deep water, its edge glowing, currents running along it.
+blade = difference(intersection(difference(move(0.4, 60, 0, rotateX(90, cylinder(60.55, 0.2))), move(0.4, 60, 0, rotateX(90, cylinder(59.45, 4)))), move(7.55, 1.5, 0, cube(14.1, 7, 2))), move(17.275, -3.222, 0, rotateZ(-37.776, cube(12, 12, 2))))
+edge = difference(intersection(difference(move(0.4, 60, 0, rotateX(90, cylinder(60.62, 0.12))), move(0.4, 60, 0, rotateX(90, cylinder(60.4, 4)))), move(7.45, 1.5, 0, cube(13.7, 7, 2))), move(17.275, -3.222, 0, rotateZ(-37.776, cube(12, 12, 2))))
+currents = difference(intersection(group(difference(move(0.4, 60, 0, rotateX(90, cylinder(60.2, 0.25))), move(0.4, 60, 0, rotateX(90, cylinder(60.12, 4)))), difference(move(0.4, 60, 0, rotateX(90, cylinder(59.93, 0.25))), move(0.4, 60, 0, rotateX(90, cylinder(59.86, 4))))), move(7, 1.5, 0, cube(12.4, 7, 2))), move(17.275, -3.222, 0, rotateZ(-37.776, cube(12, 12, 2))))
+
+// --- Breakers curling forward along the spine, biggest at the guard, each with a foam lip.
+waves = group(difference(intersection(move(2.2, 0.477, 0, rotateX(90, cylinder(1, 0.28))), move(2.2, 1.377, 0, cube(4, 2.2, 2))), move(2.62, 0.777, 0, rotateX(90, cylinder(0.66, 2)))), difference(intersection(move(4.6, 0.599, 0, rotateX(90, cylinder(0.92, 0.262))), move(4.6, 1.499, 0, cube(4, 2.2, 2))), move(4.986, 0.875, 0, rotateX(90, cylinder(0.607, 2)))), difference(intersection(move(6.9, 0.806, 0, rotateX(90, cylinder(0.8, 0.236))), move(6.9, 1.706, 0, cube(4, 2.2, 2))), move(7.236, 1.046, 0, rotateX(90, cylinder(0.528, 2)))), difference(intersection(move(9, 1.075, 0, rotateX(90, cylinder(0.68, 0.21))), move(9, 1.975, 0, cube(4, 2.2, 2))), move(9.286, 1.279, 0, rotateX(90, cylinder(0.449, 2)))), difference(intersection(move(10.9, 1.385, 0, rotateX(90, cylinder(0.55, 0.181))), move(10.9, 2.285, 0, cube(4, 2.2, 2))), move(11.131, 1.55, 0, rotateX(90, cylinder(0.363, 2)))), difference(intersection(move(12.5, 1.694, 0, rotateX(90, cylinder(0.42, 0.152))), move(12.5, 2.594, 0, cube(4, 2.2, 2))), move(12.676, 1.82, 0, rotateX(90, cylinder(0.277, 2)))))
+crests = group(intersection(difference(move(2.2, 0.477, 0, rotateX(90, cylinder(1.02, 0.32))), move(2.3, 0.437, 0, rotateX(90, cylinder(0.97, 2)))), move(1.45, 1.477, 0, cube(2.5, 2, 2))), intersection(difference(move(4.6, 0.599, 0, rotateX(90, cylinder(0.938, 0.299))), move(4.692, 0.562, 0, rotateX(90, cylinder(0.892, 2)))), move(3.83, 1.599, 0, cube(2.46, 2, 2))), intersection(difference(move(6.9, 0.806, 0, rotateX(90, cylinder(0.816, 0.268))), move(6.98, 0.774, 0, rotateX(90, cylinder(0.776, 2)))), move(6.1, 1.806, 0, cube(2.4, 2, 2))), intersection(difference(move(9, 1.075, 0, rotateX(90, cylinder(0.694, 0.237))), move(9.068, 1.048, 0, rotateX(90, cylinder(0.66, 2)))), move(8.17, 2.075, 0, cube(2.34, 2, 2))), intersection(difference(move(10.9, 1.385, 0, rotateX(90, cylinder(0.561, 0.203))), move(10.955, 1.363, 0, rotateX(90, cylinder(0.533, 2)))), move(10.038, 2.385, 0, cube(2.275, 2, 2))), intersection(difference(move(12.5, 1.694, 0, rotateX(90, cylinder(0.428, 0.169))), move(12.542, 1.678, 0, rotateX(90, cylinder(0.407, 2)))), move(11.605, 2.694, 0, cube(2.21, 2, 2))))
+foam = group(move(2.655, 1.334, -0.036, sphere(0.17)), move(2.849, 1.198, -0.034, sphere(0.2)), move(3.004, 1.02, 0.053, sphere(0.18)), move(3.099, 0.841, -0.054, sphere(0.14)), move(5.019, 1.386, -0.048, sphere(0.159)), move(5.197, 1.262, -0.023, sphere(0.186)), move(5.34, 1.098, -0.013, sphere(0.168)), move(5.427, 0.933, 0.036, sphere(0.131)), move(7.264, 1.492, 0.038, sphere(0.142)), move(7.419, 1.383, -0.039, sphere(0.166)), move(7.543, 1.24, -0.041, sphere(0.15)), move(7.619, 1.097, -0.003, sphere(0.118)), move(9.31, 1.658, 0.001, sphere(0.125)), move(9.441, 1.566, 0.039, sphere(0.146)), move(9.547, 1.444, -0.038, sphere(0.132)), move(9.612, 1.322, 0.013, sphere(0.105)), move(11.15, 1.856, -0.003, sphere(0.107)), move(11.257, 1.781, 0.039, sphere(0.124)), move(11.342, 1.683, -0.05, sphere(0.113)), move(11.395, 1.584, -0.039, sphere(0.09)), move(12.691, 2.054, 0.058, sphere(0.089)), move(12.773, 1.997, 0.022, sphere(0.101)), move(12.838, 1.922, 0.024, sphere(0.093)), move(12.878, 1.847, -0.041, sphere(0.076)))
+spray = group(move(3.45, 1.477, 0.1, sphere(0.08)), move(3.63, 1.257, -0.1, sphere(0.08)), move(5.75, 1.527, 0.1, sphere(0.075)), move(5.93, 1.307, -0.1, sphere(0.075)), move(7.9, 1.626, 0.1, sphere(0.068)), move(8.08, 1.406, -0.1, sphere(0.068)), move(9.85, 1.787, 0.1, sphere(0.061)), move(10.03, 1.567, -0.1, sphere(0.061)), move(11.588, 1.98, 0.1, sphere(0.053)), move(11.768, 1.76, -0.1, sphere(0.053)), move(13.025, 2.172, 0.1, sphere(0.045)), move(13.205, 1.952, -0.1, sphere(0.045)))
+
+// --- Guard: a scallop shell; handle: net rope over driftwood; a pearl for a pommel.
+shell = scale(1, 1, 0.85, move(0.11, 0, 0, rotateZ(90, cylinder(0.95, 0.22))))
+shellRibs = group(move(0.11, 0, 0, rotateX(0, move(0, 0.5, 0, cube(0.32, 0.95, 0.1)))), move(0.11, 0, 0, rotateX(30, move(0, 0.5, 0, cube(0.32, 0.95, 0.1)))), move(0.11, 0, 0, rotateX(60, move(0, 0.5, 0, cube(0.32, 0.95, 0.1)))), move(0.11, 0, 0, rotateX(90, move(0, 0.5, 0, cube(0.32, 0.95, 0.1)))), move(0.11, 0, 0, rotateX(120, move(0, 0.5, 0, cube(0.32, 0.95, 0.1)))), move(0.11, 0, 0, rotateX(150, move(0, 0.5, 0, cube(0.32, 0.95, 0.1)))), move(0.11, 0, 0, rotateX(180, move(0, 0.5, 0, cube(0.32, 0.95, 0.1)))), move(0.11, 0, 0, rotateX(210, move(0, 0.5, 0, cube(0.32, 0.95, 0.1)))), move(0.11, 0, 0, rotateX(240, move(0, 0.5, 0, cube(0.32, 0.95, 0.1)))), move(0.11, 0, 0, rotateX(270, move(0, 0.5, 0, cube(0.32, 0.95, 0.1)))), move(0.11, 0, 0, rotateX(300, move(0, 0.5, 0, cube(0.32, 0.95, 0.1)))), move(0.11, 0, 0, rotateX(330, move(0, 0.5, 0, cube(0.32, 0.95, 0.1)))))
+collar = move(0.5, 0.02, 0, cube(0.6, 0.96, 0.34))
+handle = scale(1, 1, 0.8, move(-2.65, 0, 0, rotateZ(90, cylinder(0.33, 5.3))))
+rope = intersection(repeat(0.3, 0, 0, rotateZ(18, cube(0.17, 9, 9))), scale(1, 1, 0.8, move(-2.65, 0, 0, rotateZ(90, cylinder(0.385, 4.9)))))
+pommelCup = move(-5.45, 0, 0, rotateZ(90, cone(0.42, 0.32, 0.4)))
+pearl = move(-5.8, 0, 0, sphere(0.34))
+
+material(plastic, paint(#1467B8, blade))
+material(neon, paint(#FF7A1A, edge))
+material(plastic, paint(#4FC3F0, currents))
+material(plastic, paint(#1E8FD6, waves))
+material(plastic, paint(#8FE3FF, crests))
+material(plastic, paint(#FFFFFF, foam))
+material(plastic, paint(#BDEFFF, spray))
+material(plastic, paint(#FFB38A, shell))
+material(plastic, paint(#FF8A6B, shellRibs))
+material(plastic, paint(#E2B13C, collar, pommelCup))
+material(plastic, paint(#5B3A24, handle))
+material(plastic, paint(#E8D9A8, rope))
+material(plastic, paint(#F6F1FF, pearl))

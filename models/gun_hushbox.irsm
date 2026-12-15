@@ -1,0 +1,45 @@
+// export-res: 170
+// "Loud Whisper" (Buzzbox + Hush): a machine pistol built inside a recording booth. Acoustic foam on every side and a silencer the size of a drainpipe.
+// Barrel +X, units are 10 cm. Muzzle at (6.3, 0.5, 0). Sight line: y 1.35 (aperture at x -1.3, post at x 2.2).
+
+// --- Receiver wrapped in pyramid foam.
+receiver = move(0.25, 0.5, 0, smooth_intersection(0.06, cube(3.7, 30, 30), smooth_intersection(0.06, cube(30, 1, 30), cube(30, 30, 0.6))))
+foam = group(move(-1.25, 0.27, -0.36, rotateX(90, rotateY(45, cone(0.25, 0.04, 0.2)))), move(-1.25, 0.27, 0.36, rotateX(-90, rotateY(45, cone(0.25, 0.04, 0.2)))), move(-1.25, 0.63, -0.36, rotateX(90, rotateY(45, cone(0.25, 0.04, 0.2)))), move(-1.25, 0.63, 0.36, rotateX(-90, rotateY(45, cone(0.25, 0.04, 0.2)))), move(-0.89, 0.27, -0.36, rotateX(90, rotateY(45, cone(0.25, 0.04, 0.2)))), move(-0.89, 0.27, 0.36, rotateX(-90, rotateY(45, cone(0.25, 0.04, 0.2)))), move(-0.89, 0.63, -0.36, rotateX(90, rotateY(45, cone(0.25, 0.04, 0.2)))), move(-0.89, 0.63, 0.36, rotateX(-90, rotateY(45, cone(0.25, 0.04, 0.2)))), move(-0.53, 0.27, -0.36, rotateX(90, rotateY(45, cone(0.25, 0.04, 0.2)))), move(-0.53, 0.27, 0.36, rotateX(-90, rotateY(45, cone(0.25, 0.04, 0.2)))), move(-0.53, 0.63, -0.36, rotateX(90, rotateY(45, cone(0.25, 0.04, 0.2)))), move(-0.53, 0.63, 0.36, rotateX(-90, rotateY(45, cone(0.25, 0.04, 0.2)))), move(-0.17, 0.27, -0.36, rotateX(90, rotateY(45, cone(0.25, 0.04, 0.2)))), move(-0.17, 0.27, 0.36, rotateX(-90, rotateY(45, cone(0.25, 0.04, 0.2)))), move(-0.17, 0.63, -0.36, rotateX(90, rotateY(45, cone(0.25, 0.04, 0.2)))), move(-0.17, 0.63, 0.36, rotateX(-90, rotateY(45, cone(0.25, 0.04, 0.2)))), move(0.19, 0.27, -0.36, rotateX(90, rotateY(45, cone(0.25, 0.04, 0.2)))), move(0.19, 0.27, 0.36, rotateX(-90, rotateY(45, cone(0.25, 0.04, 0.2)))), move(0.19, 0.63, -0.36, rotateX(90, rotateY(45, cone(0.25, 0.04, 0.2)))), move(0.19, 0.63, 0.36, rotateX(-90, rotateY(45, cone(0.25, 0.04, 0.2)))), move(0.55, 0.27, -0.36, rotateX(90, rotateY(45, cone(0.25, 0.04, 0.2)))), move(0.55, 0.27, 0.36, rotateX(-90, rotateY(45, cone(0.25, 0.04, 0.2)))), move(0.55, 0.63, -0.36, rotateX(90, rotateY(45, cone(0.25, 0.04, 0.2)))), move(0.55, 0.63, 0.36, rotateX(-90, rotateY(45, cone(0.25, 0.04, 0.2)))), move(0.91, 0.27, -0.36, rotateX(90, rotateY(45, cone(0.25, 0.04, 0.2)))), move(0.91, 0.27, 0.36, rotateX(-90, rotateY(45, cone(0.25, 0.04, 0.2)))), move(0.91, 0.63, -0.36, rotateX(90, rotateY(45, cone(0.25, 0.04, 0.2)))), move(0.91, 0.63, 0.36, rotateX(-90, rotateY(45, cone(0.25, 0.04, 0.2)))), move(1.27, 0.27, -0.36, rotateX(90, rotateY(45, cone(0.25, 0.04, 0.2)))), move(1.27, 0.27, 0.36, rotateX(-90, rotateY(45, cone(0.25, 0.04, 0.2)))), move(1.27, 0.63, -0.36, rotateX(90, rotateY(45, cone(0.25, 0.04, 0.2)))), move(1.27, 0.63, 0.36, rotateX(-90, rotateY(45, cone(0.25, 0.04, 0.2)))))
+foamTop = group(move(-0.75, 1.06, 0, cone(0.24, 0.04, 0.16)), move(-0.39, 1.06, 0, cone(0.24, 0.04, 0.16)), move(-0.03, 1.06, 0, cone(0.24, 0.04, 0.16)), move(0.33, 1.06, 0, cone(0.24, 0.04, 0.16)), move(0.69, 1.06, 0, cone(0.24, 0.04, 0.16)), move(1.05, 1.06, 0, cone(0.24, 0.04, 0.16)), move(1.41, 1.06, 0, cone(0.24, 0.04, 0.16)))
+edge = group(move(0.25, 0.035, 0, cube(3.74, 0.07, 0.68)), move(0.25, 0.965, 0, cube(3.74, 0.07, 0.68)))
+onAir = move(1.675, 0.5, -0.36, smooth_intersection(0.04, cube(0.65, 30, 30), smooth_intersection(0.04, cube(30, 0.44, 30), cube(30, 30, 0.12))))
+onAirLamp = move(1.675, 0.5, -0.42, cube(0.53, 0.3, 0.04))
+
+// --- Silencer: a fat knurled can with three collars and a soft lip.
+can = move(4.1, 0.5, 0, rotateZ(90, cylinder(0.42, 4)))
+knurl = intersection(repeat(0.16, 0, 0, cube(0.07, 9, 9)), group(move(3.05, 0.5, 0, rotateZ(90, cylinder(0.45, 1.1))), move(5.05, 0.5, 0, rotateZ(90, cylinder(0.45, 1.1)))))
+collars = group(move(2.3, 0.5, 0, rotateZ(90, cylinder(0.48, 0.2))), move(4.05, 0.5, 0, rotateZ(90, cylinder(0.48, 0.2))), move(5.85, 0.5, 0, rotateZ(90, cylinder(0.48, 0.2))))
+glowBands = group(move(3.85, 0.5, 0, rotateZ(90, torus(0.44, 0.03))), move(4.25, 0.5, 0, rotateZ(90, torus(0.44, 0.03))))
+lip = difference(move(6.15, 0.5, 0, rotateZ(90, cone(0.42, 0.34, 0.3))), move(6.3, 0.5, 0, rotateZ(90, cylinder(0.16, 0.4))))
+bore = move(6.1, 0.5, 0, rotateZ(90, cylinder(0.16, 0.1)))
+
+// --- Grip with a headphone cushion for a stock, curved magazine, trigger.
+grip = move(-0.55, -0.6, 0, rotateZ(10, cube(0.52, 1.3, 0.42)))
+gripLines = intersection(repeat(0, 0.14, 0, rotateZ(10, cube(9, 0.05, 9))), move(-0.56, -0.65, 0, rotateZ(10, cube(0.56, 1, 0.46))))
+mag = smooth_union(0.06, move(0.95, -0.4, 0, rotateZ(-4, cube(0.5, 0.8, 0.34))), move(1.06, -1.05, 0, rotateZ(-14, cube(0.5, 0.7, 0.34))))
+magTape = group(move(1, -0.72, 0, rotateZ(-8, cube(0.54, 0.12, 0.38))), move(1.1, -1.2, 0, rotateZ(-14, cube(0.54, 0.12, 0.38))))
+tguard = difference(move(0.21, -0.24, 0, cube(1.02, 0.52, 0.2)), move(0.21, -0.11, 0, cube(0.86, 0.62, 2)))
+trigger = move(0.1, -0.2, 0, rotateZ(-12, cube(0.08, 0.28, 0.09)))
+wire = group(move(-2.2, 0.82, -0.2, rotateZ(90, cylinder(0.05, 1.4))), move(-2.2, 0.82, 0.2, rotateZ(90, cylinder(0.05, 1.4))), move(-2.2, 0.2, 0, rotateZ(90, cylinder(0.05, 1.4))))
+cushion = move(-3.025, 0.45, 0, rotateZ(90, cylinder(0.52, 0.25)))
+cushionRing = move(-3.15, 0.45, 0, rotateZ(90, torus(0.38, 0.16)))
+
+// --- Sights.
+rear = difference(move(-1.3, 1.25, 0, cube(0.12, 0.5, 0.34)), move(-1, 1.35, 0, rotateZ(90, cylinder(0.075, 2))))
+frontHood = difference(move(2.2, 1.175, 0, cube(0.16, 0.65, 0.34)), move(2.5, 1.3, 0, cube(1, 0.6, 0.24)))
+frontPost = move(2.2, 1.15, 0, cube(0.04, 0.4, 0.05))
+
+material(plastic, paint(#17161F, receiver, can, grip, cushion))
+material(plastic, paint(#4B2E83, foam, gripLines, cushionRing))
+material(plastic, paint(#6A45B0, foamTop, collars))
+material(plastic, paint(#2A2833, edge, onAir, knurl, lip, mag, tguard, rear, frontHood))
+material(neon, paint(#FF2A3A, onAirLamp))
+material(neon, paint(#A45CFF, glowBands, frontPost))
+material(plastic, paint(#050507, bore))
+material(plastic, paint(#A45CFF, magTape, trigger))
+material(metal, paint(#9AA3AE, wire))

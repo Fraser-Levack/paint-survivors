@@ -1,0 +1,14 @@
+// export-res: 90
+// The Steamroller's front drum, in the gun's coordinates: it rolls about Z at (3.6, -0.05).
+
+drum = difference(move(3.6, -0.05, 0, rotateX(90, cylinder(0.8, 1.52))), group(move(3.6, -0.05, -1.34, rotateX(90, cylinder(0.66, 1.32))), move(3.6, -0.05, 1.34, rotateX(90, cylinder(0.66, 1.32)))))
+tyres = group(difference(move(3.6, -0.05, -0.7, rotateX(90, cylinder(0.83, 0.12))), move(3.6, -0.05, 0, rotateX(90, cylinder(0.7, 4)))), difference(move(3.6, -0.05, 0.7, rotateX(90, cylinder(0.83, 0.12))), move(3.6, -0.05, 0, rotateX(90, cylinder(0.7, 4)))))
+splats = group(move(3.757, 0.724, -0.3, rotateZ(11.459, scale(1, 0.2, 1, sphere(0.2)))), move(4.304, 0.308, 0.25, rotateZ(63.025, scale(1, 0.2, 1, sphere(0.26)))), move(4.239, -0.515, -0.2, rotateZ(126.051, scale(1, 0.2, 1, sphere(0.24)))), move(3.633, -0.839, 0.35, rotateZ(177.617, scale(1, 0.2, 1, sphere(0.18)))), move(3.002, -0.566, -0.35, rotateZ(229.183, scale(1, 0.2, 1, sphere(0.26)))), move(2.842, 0.174, 0.1, rotateZ(286.479, scale(1, 0.2, 1, sphere(0.22)))), move(3.165, 0.609, 0.4, rotateZ(326.586, scale(1, 0.2, 1, sphere(0.16)))))
+spokes = group(move(3.6, -0.05, 0, rotateZ(0, cube(0.12, 1.5, 1.3))), move(3.6, -0.05, 0, rotateZ(60, cube(0.12, 1.5, 1.3))), move(3.6, -0.05, 0, rotateZ(120, cube(0.12, 1.5, 1.3))))
+hub = move(3.6, -0.05, 0, rotateX(90, cylinder(0.17, 1.6)))
+
+material(plastic, paint(#FF7A1A, drum))
+material(plastic, paint(#3B3F47, tyres))
+material(plastic, paint(#FFD23F, splats))
+material(plastic, paint(#D8342B, spokes))
+material(plastic, paint(#E2B13C, hub))

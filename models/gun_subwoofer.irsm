@@ -1,0 +1,61 @@
+// export-res: 180
+// "Subwoofer" (Hush + Sightliner): a bullpup built around a speaker cabinet, with a barrel-thick suppressor.
+// Barrel +X, units are 10 cm. The muzzle is at (6.5, 0.2, 0).
+// Scope eyepiece (the game adds the eyecup and lens): cup at x -0.9, y 1.15, r 0.29.
+
+// --- Cabinet body in black, with corner guards.
+cabinet = smooth_union(0.12, move(-1.075, 0.02, 0, smooth_intersection(0.12, cube(3.35, 30, 30), smooth_intersection(0.12, cube(30, 1.28, 30), cube(30, 30, 0.92)))), move(1.25, 0.15, 0, smooth_intersection(0.12, cube(2.1, 30, 30), smooth_intersection(0.12, cube(30, 0.9, 30), cube(30, 30, 0.76)))))
+corners = group(move(-2.66, -0.53, 0, smooth_intersection(0.06, cube(0.28, 30, 30), smooth_intersection(0.06, cube(30, 0.28, 30), cube(30, 30, 1)))), move(-2.66, 0.57, 0, smooth_intersection(0.06, cube(0.28, 30, 30), smooth_intersection(0.06, cube(30, 0.28, 30), cube(30, 30, 1)))), move(0.51, -0.53, 0, smooth_intersection(0.06, cube(0.28, 30, 30), smooth_intersection(0.06, cube(30, 0.28, 30), cube(30, 30, 1)))), move(0.51, 0.57, 0, smooth_intersection(0.06, cube(0.28, 30, 30), smooth_intersection(0.06, cube(30, 0.28, 30), cube(30, 30, 1)))))
+
+// --- A woofer and a tweeter on each side.
+surroundL = move(-1.55, 0, -0.49, rotateX(90, torus(0.47, 0.07)))
+coneL = move(-1.55, 0, -0.46, rotateX(90, cylinder(0.44, 0.04)))
+coneRingsL = group(move(-1.55, 0, -0.48, rotateX(90, torus(0.34, 0.02))), move(-1.55, 0, -0.48, rotateX(90, torus(0.25, 0.02))))
+capL = move(-1.55, 0, -0.48, scale(0.17, 0.17, 0.1, sphere(1)))
+tweeterRingL = move(-0.45, 0.2, -0.48, rotateX(90, torus(0.2, 0.05)))
+tweeterL = move(-0.45, 0.2, -0.46, scale(0.15, 0.15, 0.09, sphere(1)))
+portL = move(-0.45, -0.33, -0.458, rotateX(90, cylinder(0.13, 0.035)))
+surroundR = move(-1.55, 0, 0.49, rotateX(90, torus(0.47, 0.07)))
+coneR = move(-1.55, 0, 0.46, rotateX(90, cylinder(0.44, 0.04)))
+coneRingsR = group(move(-1.55, 0, 0.48, rotateX(90, torus(0.34, 0.02))), move(-1.55, 0, 0.48, rotateX(90, torus(0.25, 0.02))))
+capR = move(-1.55, 0, 0.48, scale(0.17, 0.17, 0.1, sphere(1)))
+tweeterRingR = move(-0.45, 0.2, 0.48, rotateX(90, torus(0.2, 0.05)))
+tweeterR = move(-0.45, 0.2, 0.46, scale(0.15, 0.15, 0.09, sphere(1)))
+portR = move(-0.45, -0.33, 0.458, rotateX(90, cylinder(0.13, 0.035)))
+eqA = group(move(0.815, 0, 0, cube(0.13, 0.2, 0.84)), move(1.015, 0.11, 0, cube(0.13, 0.42, 0.84)), move(1.215, 0.05, 0, cube(0.13, 0.3, 0.84)), move(1.415, 0.16, 0, cube(0.13, 0.52, 0.84)), move(1.615, 0.08, 0, cube(0.13, 0.36, 0.84)), move(1.815, -0.01, 0, cube(0.13, 0.18, 0.84)))
+
+// --- Barrel: a fat can with deep rings that glow from inside, like a bass wave.
+can = difference(move(4.325, 0.2, 0, rotateZ(90, cylinder(0.44, 4.25))), group(move(6.4, 0.2, 0, rotateZ(90, cylinder(0.2, 0.4))), difference(move(3, 0.2, 0, rotateZ(90, cylinder(0.6, 0.18))), move(3, 0.2, 0, rotateZ(90, cylinder(0.33, 2)))), difference(move(3.4, 0.2, 0, rotateZ(90, cylinder(0.6, 0.18))), move(3.4, 0.2, 0, rotateZ(90, cylinder(0.33, 2)))), difference(move(3.9, 0.2, 0, rotateZ(90, cylinder(0.6, 0.18))), move(3.9, 0.2, 0, rotateZ(90, cylinder(0.33, 2)))), difference(move(4.5, 0.2, 0, rotateZ(90, cylinder(0.6, 0.18))), move(4.5, 0.2, 0, rotateZ(90, cylinder(0.33, 2)))), difference(move(5.2, 0.2, 0, rotateZ(90, cylinder(0.6, 0.18))), move(5.2, 0.2, 0, rotateZ(90, cylinder(0.33, 2))))))
+waves = group(move(3, 0.2, 0, rotateZ(90, cylinder(0.355, 0.16))), move(3.4, 0.2, 0, rotateZ(90, cylinder(0.355, 0.16))), move(3.9, 0.2, 0, rotateZ(90, cylinder(0.355, 0.16))), move(4.5, 0.2, 0, rotateZ(90, cylinder(0.355, 0.16))), move(5.2, 0.2, 0, rotateZ(90, cylinder(0.355, 0.16))))
+cap = group(difference(move(6.4, 0.2, 0, rotateZ(90, cylinder(0.47, 0.2))), move(6.5, 0.2, 0, rotateZ(90, cylinder(0.24, 1)))), difference(move(2.325, 0.2, 0, rotateZ(90, cylinder(0.48, 0.25))), move(2.5, 0.2, 0, rotateZ(90, cylinder(0.3, 1)))))
+bore = move(6.185, 0.2, 0, rotateZ(90, cylinder(0.21, 0.07)))
+
+// --- Carry scope on a rail.
+scope = group(move(0.4, 1.15, 0, rotateZ(90, cylinder(0.27, 2.2))), difference(move(-0.75, 1.15, 0, rotateZ(90, cylinder(0.35, 0.3))), move(-0.915, 1.15, 0, rotateZ(90, cylinder(0.29, 0.17)))), difference(move(1.6, 1.15, 0, rotateZ(90, cylinder(0.34, 0.4))), move(1.775, 1.15, 0, rotateZ(90, cylinder(0.28, 0.25)))))
+scopeLens = move(1.64, 1.15, 0, rotateZ(90, cylinder(0.28, 0.08)))
+scopeRings = group(move(-0.35, 1.15, 0, rotateZ(90, torus(0.28, 0.04))), move(1.2, 1.15, 0, rotateZ(90, torus(0.28, 0.04))))
+rail = group(move(0.45, 0.69, 0, cube(2.1, 0.18, 0.4)), move(-0.2, 0.825, 0, cube(0.4, 0.25, 0.24)), move(1.1, 0.825, 0, cube(0.4, 0.25, 0.24)))
+volume = group(move(0.4, 1.15, -0.31, rotateX(90, cylinder(0.14, 0.22))), move(0.4, 1.45, 0, cylinder(0.12, 0.14)))
+
+// --- Grip, trigger, magazine, foregrip, butt.
+grip = move(0.35, -0.95, 0, rotateZ(14, cube(0.5, 1.1, 0.42)))
+fgrip = move(1.8, -0.75, 0, rotateZ(-4, cube(0.42, 1, 0.4)))
+fgripRings = intersection(repeat(0, 0.2, 0, cube(9, 0.07, 9)), move(1.8, -0.78, 0, rotateZ(-4, cube(0.46, 0.75, 0.44))))
+tguard = difference(move(1.025, -0.535, 0, cube(1.15, 0.57, 0.2)), move(1.025, -0.42, 0, cube(0.99, 0.64, 2)))
+trigger = move(0.85, -0.45, 0, rotateZ(-12, cube(0.08, 0.32, 0.1)))
+mag = move(-1.3, -1, 0, rotateZ(-8, cube(0.62, 0.95, 0.42)))
+magBase = move(-1.22, -1.5, 0, rotateZ(-8, cube(0.72, 0.12, 0.5)))
+butt = move(-2.845, 0, 0, cube(0.21, 1.4, 0.88))
+
+material(plastic, paint(#1B1C26, cabinet))
+material(plastic, paint(#4A4E5C, corners))
+material(plastic, paint(#6E3BFF, surroundL, tweeterRingL, surroundR, tweeterRingR, cap, scopeRings, fgripRings, mag))
+material(plastic, paint(#33364A, coneL, coneR))
+material(plastic, paint(#14151C, coneRingsL, coneRingsR, rail, tguard, magBase, butt))
+material(neon, paint(#FF7A1A, capL, capR))
+material(plastic, paint(#C7CCD4, tweeterL, tweeterR, volume))
+material(plastic, paint(#050508, portL, portR, bore))
+material(neon, paint(#3FF0FF, eqA))
+material(plastic, paint(#262836, can, scope, grip, fgrip))
+material(neon, paint(#A04DFF, waves, scopeLens))
+material(plastic, paint(#FF7A1A, trigger))

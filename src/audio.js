@@ -16,7 +16,14 @@ const SHOT_VOICES = {
   thunk: { gap: 0.05, gain: 0.8, f0: 110, f1: 45, dur: 0.18, n0: 900, n1: 300, ndur: 0.14, noise: 0.7, tail: 0.15 },
   whoosh: { gap: 0.05, gain: 0.5, f0: 300, f1: 120, dur: 0.08, n0: 800, n1: 2600, ndur: 0.3, noise: 0.7 },
   silenced: { gap: 0.03, gain: 0.22, f0: 160, f1: 70, dur: 0.05, n0: 1200, n1: 500, ndur: 0.05, noise: 0.5 },
-  bowstring: { gap: 0.05, gain: 0.5, f0: 140, f1: 90, dur: 0.1, n0: 2500, n1: 900, ndur: 0.08, noise: 0.35 },
+  kar98: { gap: 0.05, gain: 1, f0: 210, f1: 45, dur: 0.14, n0: 5200, n1: 1100, ndur: 0.1, noise: 1.1, tail: 0.6 },
+  dart: { gap: 0.04, gain: 0.5, f0: 420, f1: 160, dur: 0.05, n0: 1600, n1: 4200, ndur: 0.1, noise: 0.5 },
+  rocket: { gap: 0.05, gain: 0.8, f0: 480, f1: 200, dur: 0.16, n0: 500, n1: 2400, ndur: 0.45, noise: 0.9, tail: 0.25 },
+  subsonic: { gap: 0.04, gain: 0.6, f0: 105, f1: 36, dur: 0.15, n0: 700, n1: 260, ndur: 0.07, noise: 0.45 },
+  crossbow: { gap: 0.05, gain: 0.65, f0: 340, f1: 95, dur: 0.09, n0: 900, n1: 2600, ndur: 0.18, noise: 0.7 },
+  trench: { gap: 0.03, gain: 0.7, f0: 250, f1: 60, dur: 0.06, n0: 4800, n1: 1500, ndur: 0.06, noise: 0.95, tail: 0.12 },
+  antitank: { gap: 0.05, gain: 1.3, f0: 130, f1: 26, dur: 0.42, n0: 3600, n1: 240, ndur: 0.32, noise: 1.2, tail: 0.9 },
+  bfg: { gap: 0.05, gain: 1.1, f0: 620, f1: 42, dur: 0.6, n0: 500, n1: 5200, ndur: 0.5, noise: 0.6, tail: 0.8 },
   throw: { gap: 0.05, gain: 0.55, f0: 200, f1: 90, dur: 0.06, n0: 600, n1: 1800, ndur: 0.25, noise: 0.6 },
   mist: { gap: 0.03, gain: 0.3, f0: 90, f1: 70, dur: 0.03, n0: 4200, n1: 2600, ndur: 0.12, noise: 0.6 },
   buzz: { gap: 0.03, gain: 0.35, f0: 220, f1: 180, dur: 0.07, n0: 600, n1: 400, ndur: 0.06, noise: 0.4 },
@@ -238,6 +245,30 @@ export class Sfx {
     this.track(n, 0.12);
   }
 
+  /** The Silent Whisper: a horn section falling down the stairs. Loud, and detuned on purpose. */
+  blare(i, crit = false) {
+    this.shoot('heavy', crit);
+    if (!this.ok('blare', 0.045)) return;
+    const c = this.ctx;
+    const t = c.currentTime;
+    const out = this.out(null, 0.75);
+    const riff = [0, 7, 3, 10, 5, 12, 6, 15];
+    const base = 311.13 * Math.pow(2, riff[(i >> 1) % riff.length] / 12);
+    for (const k of [1, 1.012, 0.502]) {
+      const o = c.createOscillator();
+      o.type = 'sawtooth';
+      o.frequency.setValueAtTime(base * k * 0.94, t);
+      o.frequency.exponentialRampToValueAtTime(base * k, t + 0.02);
+      const lp = c.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 3400;
+      const g = c.createGain();
+      this.env(g.gain, t, 0.006, 0.4, 0.1);
+      o.connect(lp).connect(g).connect(out);
+      this.track(o, 0.14);
+    }
+  }
+
   /** A sword swing: a fast sweep of airy noise. */
   swish() {
     if (!this.ok('swish', 0.05)) return;
@@ -263,7 +294,18 @@ export class Sfx {
     this.arp([2637, 3520], 0.03, 'triangle', 0.2, 0.25);
   }
 
-  /** Drawing a bow: the string creaks as it bends. */
+  /** Working a rifle's bolt, in time with the model (`time`: seconds until the next shot). */
+  bolt(time) {
+    if (!this.ok('bolt', 0.1)) return;
+    const out = this.out(null, 0.45);
+    const t = this.ctx.currentTime;
+    this.click(out, t + time * 0.26, 1500, 0.5);
+    this.click(out, t + time * 0.46, 900, 0.8);
+    this.click(out, t + time * 0.7, 1100, 0.7);
+    this.click(out, t + time * 0.86, 2000, 0.6);
+  }
+
+  /** Winding up a throw: a creak. */
   draw() {
     if (!this.ok('draw', 0.2)) return;
     const c = this.ctx;

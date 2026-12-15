@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { makeGlass, makeRounds } from './weapon.js';
 
 // Gun icons, photographed from the real models: side on, flat lit, on a
 // transparent ground, with a black edge like a die-cut sticker so they sit
@@ -52,29 +53,23 @@ export class GunIcons {
       return m;
     };
     add(def.model);
-    for (const part of def.parts ?? []) add(part.model);
-    if (def.bowString) {
-      const { top, bottom } = def.bowString;
-      const string = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, top[1] - bottom[1], 6), new THREE.MeshBasicMaterial({ color: '#222' }));
-      string.position.set(top[0], (top[1] + bottom[1]) / 2, 0);
-      root.add(string);
+    for (const part of def.parts ?? []) {
+      add(part.model);
+      for (const x of makeRounds(part, this.models, this.material)) {
+        x.position.set(...part.at);
+        root.add(x);
+      }
     }
-    if (def.attach) {
-      const { model, pos, scale = 0.5, rot = [0, 0, 0] } = def.attach;
-      const extra = add(model);
-      extra.position.set(...pos);
-      // Strapped on behind the gun from this side? Lift it out so it can be seen.
-      if (pos[2] < -0.5) extra.position.y += 1.3;
-      extra.rotation.set(...rot);
-      extra.scale.setScalar(scale);
-    }
+    // One in each hand: the second above and behind, so both can be seen.
+    if (def.twin) add(def.model).position.set(-1.6, 1.5, def.twin);
+    for (const g of makeGlass(def)) root.add(g);
     return root;
   }
 
   photograph(def) {
     if (!this.renderer) this.setup();
     const gun = this.assemble(def);
-    // Long thin things (the sword, the spear, the bow) fill the frame better at a slant.
+    // Long thin things (the sword, the spear) fill the frame better at a slant.
     const size = new THREE.Box3().setFromObject(gun).getSize(new THREE.Vector3());
     if (size.x / size.y > 4.5) gun.rotation.z = 0.3;
     else if (size.y > size.x) gun.rotation.z = -1.1;

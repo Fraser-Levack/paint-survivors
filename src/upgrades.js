@@ -1,5 +1,5 @@
 import { recoilPerSecond, WEAPONS, WEAPON_LIST, weaponSummary } from './weapons.js';
-import { SYNERGIES, activeSynergies, fusionOf, gunIs, partnersOf, recipe } from './synergies.js';
+import { activeSynergies, fusionOf, partnersOf, recipe, synergiesOf } from './synergies.js';
 
 // The two words that matter:
 //
@@ -285,12 +285,48 @@ export const UPGRADES = [
       s.wildRide += 0.3 * n;
     },
   },
+  {
+    id: 'still', name: 'Still Life', rarity: 2, max: 3,
+    desc: 'Stand still and your damage builds up over a second and a half. Move and it drains away. For people who like a good spot.',
+    value: (n) => `up to +${pct(0.35 * n)} damage`,
+    set: (s, n) => (s.still += 0.35 * n),
+  },
+  {
+    id: 'hangtime', name: 'Hang Time', rarity: 2, max: 3,
+    desc: 'Hit harder while your feet are off the ground, and jumping no longer spoils your aim.',
+    value: (n) => `+${pct(0.3 * n)} damage in the air`,
+    set: (s, n) => (s.air += 0.3 * n),
+  },
+  {
+    id: 'personal', name: 'Personal Space', rarity: 2, max: 3,
+    desc: 'Hit rats within 6 metres of you harder, and knock them back.',
+    value: (n) => `+${pct(0.3 * n)} damage up close`,
+    set: (s, n) => (s.near += 0.3 * n),
+  },
+  {
+    id: 'longgame', name: 'The Long Game', rarity: 2, max: 3, needs: 'shots',
+    desc: 'The further away a rat is, the harder you hit it, up to 40 metres.',
+    value: (n) => `+${pct(0.15 * n)} damage per 10 m`,
+    set: (s, n) => (s.far += 0.15 * n),
+  },
+  {
+    id: 'numbers', name: 'Paint by Numbers', rarity: 2, max: 3,
+    desc: 'Every 6th hit on the same rat bursts, hurting it and anything beside it. Made for fast guns.',
+    value: (n) => `${5 * n} damage burst`,
+    set: (s, n) => (s.combo += 5 * n),
+  },
+  {
+    id: 'splashback', name: 'Splash Back', rarity: 2, max: 3,
+    desc: 'When you get hit, shards of your paint fly out of you in every direction.',
+    value: (n) => `${plural(6 + 6 * n, 'shard')}, 3 damage each`,
+    set: (s, n) => (s.thorns += 6 + 6 * n),
+  },
 
   // ---- Epic
   {
     id: 'rocket', name: 'Rocket Recoil', rarity: 3, max: 2, needs: 'recoil',
-    desc: 'Your gun kicks you as well: every shot shoves you backwards. Fire at the floor in mid-air to fly.',
-    value: (n) => ['', 'a good shove', 'a huge shove'][n],
+    desc: 'Your gun kicks you as well: every shot launches you backwards, and the harder it kicks the further you go. Fire at the floor to fly.',
+    value: (n) => ['', 'a huge shove', 'cleared for launch'][n],
     set: (s, n) => (s.rocket += 0.5 + 0.5 * n),
   },
   {
@@ -332,8 +368,41 @@ export const UPGRADES = [
       s.hpMul -= 0.2 * n;
     },
   },
+  {
+    id: 'overspray', name: 'Overspray', rarity: 3, max: 2,
+    desc: 'Damage a rat didn\'t need jumps to the nearest one, and can keep jumping. Made for guns that hit far too hard.',
+    value: (n) => `${pct(0.5 * n)} of what's left over`,
+    set: (s, n) => (s.overkill += 0.5 * n),
+  },
+  {
+    id: 'bubblewrap', name: 'Bubble Wrap', rarity: 3, max: 3,
+    desc: 'A bubble takes a hit for you, then pops and blows nearby rats back. It grows again by itself.',
+    value: (n) => `back in ${14 - 3 * n} s`,
+    set: (s, n) => (s.bubble = 14 - 3 * n),
+  },
+  {
+    id: 'goldleaf', name: 'Gold Leaf', rarity: 3, max: 3,
+    desc: 'More critical hits, and they hit harder. Rats finished off by one drop an extra gem.',
+    value: (n) => `+${8 * n}% crits, ${(2 + 0.5 * n).toFixed(1)}× damage`,
+    set: (s, n) => {
+      s.crit += 0.08 * n;
+      s.critDamage += 0.5 * n;
+    },
+  },
 
   // ---- Legendary
+  {
+    id: 'ducks', name: 'Duck Squad', rarity: 4, max: 3,
+    desc: 'An armed rubber duck hovers at your shoulder and shoots rats by itself. Gets better with your damage and gun rank.',
+    value: (n) => plural(n, 'duck'),
+    set: (s, n) => (s.ducks += n),
+  },
+  {
+    id: 'plughole', name: 'Plughole', rarity: 4, max: 2,
+    desc: 'Every so many kills, a plughole opens under the rat you splatted, drags everything nearby into it, then blows.',
+    value: (n) => `every ${14 - 4 * n} kills`,
+    set: (s, n) => (s.drain = 14 - 4 * n),
+  },
   {
     id: 'echo', name: 'Echo Chamber', rarity: 4, max: 2,
     desc: 'Every shot fires again a moment later, for free.',
@@ -407,6 +476,19 @@ export function baseStats() {
     trail: 0,
     landlord: 0,
     territory: 0,
+    // Ways to play (see src/effects.js and Gun.fire).
+    still: 0, // damage, at full, for standing still
+    air: 0, // damage in mid-air
+    near: 0, // damage to rats close to you
+    far: 0, // damage per 10 m of distance
+    combo: 0, // damage of the burst on every 6th hit on the same rat
+    thorns: 0, // shards let off when you're hit
+    overkill: 0, // share of leftover damage passed on
+    bubble: 0, // seconds for Bubble Wrap to grow back (0 = none)
+    crit: 0, // extra chance
+    critDamage: 0, // extra multiplier
+    ducks: 0,
+    drain: 0, // kills per plughole (0 = none)
     // Player.
     speed: 6.5,
     maxHp: 100,
@@ -428,6 +510,7 @@ export function computeBuild(ranks, gunDef) {
   if (synergies.length) {
     // A private copy for the synergies to edit.
     def = { ...gunDef, shot: structuredClone(gunDef.shot) };
+    if (def.opener) def.opener = structuredClone(def.opener);
     if (def.melee) def.melee = { ...def.melee };
     if (def.charge) def.charge = { ...def.charge };
     for (const x of synergies) x.mod(def, stats);
@@ -436,8 +519,8 @@ export function computeBuild(ranks, gunDef) {
   return { stats, def, synergies };
 }
 
-/** Critical-hit chance from luck. */
-export const critChance = (s) => 0.03 + s.luck * 0.03;
+/** Critical-hit chance, from luck and Gold Leaf. */
+export const critChance = (s) => 0.03 + s.luck * 0.03 + s.crit;
 
 /** How many cards to offer. */
 export const cardCount = (s) => (s.luck >= 3 ? 4 : 3);
@@ -474,7 +557,7 @@ export function rollHand(stats, ranks, gun) {
   const flies = !def.melee || !!def.slashShot;
   const useful = (u) => !(u.needs === 'ammo' && def.melee) && !(u.needs === 'shots' && !flies) && !(u.needs === 'recoil' && recoilPerSecond(def) < 1.5);
   const left = (r) => UPGRADES.filter((u) => u.rarity === r && (ranks[u.id] || 0) < u.max && useful(u) && !hand.some((c) => c.id === u.id));
-  const likes = (u) => 1 + (ranks[u.id] ? 0.6 : 0) + (SYNERGIES.some((x) => x.up === u.id && gunIs(def, x.gun)) && !ranks[u.id] ? 1.5 : 0);
+  const likes = (u) => 1 + (ranks[u.id] ? 0.6 : 0) + (synergiesOf(def).some((x) => x.up === u.id) && !ranks[u.id] ? 1.5 : 0);
   let gunOffered = false;
 
   for (let k = cardCount(stats); k > 0; k--) {
@@ -527,7 +610,7 @@ function rollGunCard(rolled, ranks, gun) {
 
 export function upgradeCard(u, ranks, gunDef) {
   const rank = ranks[u.id] || 0;
-  const syn = rank ? [] : SYNERGIES.filter((x) => x.up === u.id && gunIs(gunDef, x.gun));
+  const syn = rank ? [] : synergiesOf(gunDef).filter((x) => x.up === u.id);
   return {
     id: u.id,
     kind: 'upgrade',

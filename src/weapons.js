@@ -16,35 +16,46 @@
 //              relief (metres from eye to rear sight; pistols are held out)
 //   view       optional viewmodel position tweak; kick: how hard the model jumps
 //   recoil     [climb, sway]: degrees each shot pushes your aim up, and side to
-//              side (see Gun.kickView). Fast guns add up: 20 shots/s at 0.5 is 10 degrees/s
+//              side (see Gun.kickView). Fast guns add up: 20 shots/s at 0.5 is 10 degrees/s.
+//              Handling is meant to be a real difference between guns: easy ones stay
+//              under about 6 degrees/s, hard ones (the big single shots, the Drencher,
+//              the Buzzbox) are several times that
 //   auto       true: fires while the button is held; false: semi-auto, one shot per click
 //   headMul    headshot damage multiplier (default 2)
 //   drip       spurt shots shed paint every `drip` metres, painting a streak along
 //              the shot's path (dripRadius: size of those splats)
 //   scope      a modelled scope, looked through on right-click: mag (magnification),
-//              reticle ('duplex', 'post', 'chevron' or 'circle') and eye [x, y, r]
+//              reticle ('duplex', 'post', 'chevron', 'circle' or 'pinpoint') and eye [x, y, r]
 //              = the eyepiece's lens cup in model units (centre and radius);
+//              tint: colours the view [r, g, b]; brass: a brass eyepiece, not rubber;
 //              scopeSpread: share of the hip spread kept while scoped (default 0)
 //   burst      shots per trigger pull, burstGap seconds apart
 //   closeTime  point-blank window in seconds of flight; closeMul: damage inside it
 //   rarity     how hard the gun is to find (0 common .. 4 legendary); fixed per gun
 //   shot       what it fires: kind (ball, spray, glob, balloon, bolt, shard, stream,
-//              needle, slug, bola or beam; see src/projectiles.js and src/beams.js),
+//              needle, slug, dart, bola or beam; see src/projectiles.js and src/beams.js),
 //              size, drag, splash (area damage radius), hitRadius (extra reach);
-//              beams: width and range. The weird guns also use: life (seconds
+//              beams: width, range and locks (auto-aims, and bends through this many rats). The weird guns also use: life (seconds
 //              before it vanishes), lift (floats up), bounces (off walls), roll
 //              (along the floor), fuse + children (bursts into other shots;
-//              children.damage is a share of the gun's damage), boomerang
+//              children.damage is a share of the gun's damage), clusters (the same,
+//              for bigger pieces that burst again), boost (a rocket: flies straight,
+//              its speed growing by `rate` per second up to max), dose (keeps hurting
+//              the rat for `time` seconds after it hits, each one adding dps), boomerang
 //              (comes back; catching it refunds the shot), homing (turn rate)
 //   crosshair  hip-fire crosshair style (see src/crosshair.js)
 //   melee      a sword: { range (m), arc (cosine of the half angle) }; never runs out
-//   charge     hold to draw/wind up, release to fire: { time (s to full), min (least
+//   charge     hold to wind up, release to throw: { time (s to full), min (least
 //              draw that fires), minDamage, minSpeed (at the least draw), spread
 //              (extra spread when not fully drawn), pullBack (m the gun moves back) }
-//   bowString  the bow's string, drawn by the game: top/bottom tips, nock x/y,
-//              pull (model units at full draw), z
 //   parts      moving parts as separate models: role 'cylinder' (axis, swing),
-//              'hammer' (pivot) or 'arrow'
+//              'hammer' (pivot), 'bolt' (axis [y, z], throw: turns up and slides back
+//              after each shot and while reloading) or 'rotor' (at, axis 'x' or 'z',
+//              step: radians turned per shot; spin: radians per second, always; rounds:
+//              { model, count }: rounds you can see in it, which go as you fire them)
+//              or 'opener' (there while the `opener` is loaded)
+//   glass      see-through domes and tubes drawn by the game (IronSmith's models are
+//              opaque): [{ at, size [x, y, z], color, opacity }], ellipsoids
 //   hideEmpty  the model disappears while empty (a thrown spear)
 //   ambush     seconds of quiet after which the next shot is a guaranteed crit
 //
@@ -54,10 +65,12 @@
 //   slashShot  a sword swing also throws a fan of shots: { count, fan, damage (share) }
 //   critBonus  added crit chance; moveDamage: bonus damage while moving
 //   finalRound damage multiplier for the last round in the hopper (it pierces all)
+//   opener     the first shot after every reload is this instead: { shot, interval, damage,
+//              speed, ... }, anything here replaces the gun's own; drop: metres below the barrel
 //   refillOnKill  share of the hopper refilled per kill; shellCount: shells per load
 //   shot.*     ricochet (jumps to this many more rats), bouncy (speed kept per
 //              bounce), bounceGain / pierceGain (damage gained per bounce / rat),
-//              freeze (seconds a hit rat is stuck), knock (push, m/s), popGas (leaves
+//              blast (goes off like a rocket), contact (metres: a blast, but only on hitting a rat), freeze (seconds a hit rat is stuck), knock (push, m/s), popGas (leaves
 //              a stink cloud), bounceChildren, shed ({ every (m), ...shots }),
 //              collect (picks up XP gems)
 //
@@ -85,7 +98,7 @@ export const WEAPONS = {
     mag: 30,
     reload: 1.6,
     kick: 1,
-    recoil: [0.5, 0.15],
+    recoil: [0.4, 0.12],
     sound: 'marker',
     rarity: 0,
   },
@@ -114,8 +127,8 @@ export const WEAPONS = {
     mag: 8,
     reload: 1.2,
     pierce: 1,
-    kick: 2.2,
-    recoil: [3, 0.5],
+    kick: 2.8,
+    recoil: [8, 1.2],
     sound: 'heavy',
     rarity: 1,
   },
@@ -141,7 +154,7 @@ export const WEAPONS = {
     mag: 50,
     reload: 1.7,
     kick: 0.5,
-    recoil: [0.45, 0.3],
+    recoil: [0.35, 0.25],
     sound: 'light',
     rarity: 0,
   },
@@ -170,8 +183,8 @@ export const WEAPONS = {
     mag: 7,
     reload: 0.38,
     shellReload: true,
-    kick: 2.6,
-    recoil: [5, 0.8],
+    kick: 3.4,
+    recoil: [13, 1.8],
     sound: 'boom',
     rarity: 1,
   },
@@ -181,10 +194,10 @@ export const WEAPONS = {
     crosshair: 'rifle',
     bloom: 0.009, bloomMax: 0.06, recover: 5,
     name: 'Drencher',
-    role: 'Fast, accurate and hard-hitting.',
+    role: 'Hits harder than any other full-auto, and kicks like a mule. Tap it, or hang on.',
     model: 'gun_rifle',
-    sight: { kind: 'Holographic sight', line: [-0.25, 1.58, 0], fov: 56, optic: true },
-    muzzle: [6.12, 0.25],
+    sight: { kind: 'Notch and hooded post', line: [1.75, 1.32, 0], fov: 56, relief: 0.3 },
+    muzzle: [6.5, 0.3],
     view: [0.18, -0.2, -0.54],
     auto: true,
     interval: 0.11,
@@ -196,27 +209,27 @@ export const WEAPONS = {
     gravity: 3.5,
     mag: 30,
     reload: 2.0,
-    kick: 1.1,
-    recoil: [0.75, 0.3],
+    kick: 1.7,
+    recoil: [1.7, 0.75],
     sound: 'rifle',
     rarity: 2,
   },
   sniper: {
     id: 'sniper',
-    shot: { kind: 'beam', width: 0.4, range: 160 },
+    shot: { kind: 'beam', width: 0.6, range: 160 },
     crosshair: 'corners',
     bloom: 0.06, recover: 2.5, moveSpread: 2.5,
     name: 'Long Drip',
-    role: 'Fires an instant, wide paint beam that hits every rat in its line and rains paint below it. Headshots ×3. Right-click to scope.',
+    role: 'A paint railgun. Fires an instant beam over a metre wide that goes through every rat in its line and rains paint below it. Headshots ×3. 6× scope.',
     model: 'gun_sniper',
-    muzzle: [8.3, 0.35],
+    muzzle: [8.6, 0.35],
     view: [0.18, -0.2, -0.58],
     auto: false,
     headMul: 3,
     drip: 0.9,
     dripRadius: 0.38,
-    interval: 1.1,
-    damage: 18,
+    interval: 1.2,
+    damage: 24,
     pellets: 1,
     splat: 0.7,
     spread: 0.07, // from the hip; perfectly accurate when scoped
@@ -225,11 +238,11 @@ export const WEAPONS = {
     mag: 5,
     reload: 2.4,
     pierce: 99,
-    kick: 3,
-    recoil: [6, 0.8],
+    kick: 3.8,
+    recoil: [16, 2],
     scope: { mag: 6, reticle: 'duplex', eye: [-1.6, 1.4, 0.34] },
     sound: 'sniper',
-    rarity: 3,
+    rarity: 4,
   },
   lmg: {
     id: 'lmg',
@@ -255,8 +268,8 @@ export const WEAPONS = {
     mag: 120,
     reload: 3.4,
     moveMul: 0.88,
-    kick: 0.7,
-    recoil: [0.45, 0.35],
+    kick: 1.1,
+    recoil: [0.85, 0.8],
     sound: 'light',
     rarity: 3,
   },
@@ -284,7 +297,7 @@ export const WEAPONS = {
     reload: 0.9,
     moveMul: 1.06,
     kick: 0.6,
-    recoil: [0.35, 0.15],
+    recoil: [0.25, 0.1],
     sound: 'light',
     rarity: 0,
   },
@@ -309,8 +322,8 @@ export const WEAPONS = {
     gravity: 4.5,
     mag: 35,
     reload: 1.8,
-    kick: 0.8,
-    recoil: [0.65, 0.35],
+    kick: 1.1,
+    recoil: [1.2, 0.6],
     sound: 'rifle',
     rarity: 0,
   },
@@ -337,40 +350,40 @@ export const WEAPONS = {
     gravity: 4,
     mag: 30,
     reload: 1.7,
-    kick: 0.9,
-    recoil: [0.8, 0.3],
+    kick: 1.2,
+    recoil: [1.3, 0.4],
     sound: 'rifle',
     rarity: 0,
   },
   // ---- Scoped
-  scout: {
-    id: 'scout',
-    shot: { kind: 'needle' },
-    crosshair: 'corners',
-    bloom: 0.03, recover: 3.5, moveSpread: 2,
-    name: 'Peeper',
-    role: 'A light scoped rifle. Quick shots, pierces a rat, headshots ×3. Right-click to scope.',
-    model: 'gun_scout',
-    muzzle: [7.55, 0.3],
-    view: [0.18, -0.2, -0.56],
+  kar98: {
+    id: 'kar98',
+    shot: { kind: 'needle', size: 1.5 },
+    parts: [{ model: 'gun_kar98_bolt', role: 'bolt', axis: [0.42, 0], throw: 1.15 }],
+    crosshair: 'post',
+    bloom: 0.05, recover: 3, moveSpread: 2,
+    name: 'Splatabiner 98',
+    role: 'A bolt-action from your grandad\'s war. One heavy ball at a time that pierces 2 rats, then work the bolt. Headshots ×4. Loads round by round. 2.5× scope.',
+    model: 'gun_kar98',
+    muzzle: [8.4, 0.42],
+    view: [0.18, -0.19, -0.5],
     auto: false,
-    scope: { mag: 3, reticle: 'post', eye: [-0.95, 0.95, 0.25] },
-    headMul: 3,
-    interval: 0.6,
-    damage: 5.8,
+    scope: { mag: 2.5, reticle: 'post', eye: [-1.3, 1.2, 0.24], brass: true },
+    headMul: 4,
+    interval: 1.15,
+    damage: 13,
     pellets: 1,
-    splat: 0.6,
-    spread: 0.04,
+    splat: 0.9,
+    spread: 0.035,
     speed: 170,
     gravity: 0.6,
-    mag: 10,
-    reload: 1.8,
-    pierce: 1,
-    drip: 1.4,
-    dripRadius: 0.28,
-    kick: 1.8,
-    recoil: [2.6, 0.4],
-    sound: 'heavy',
+    mag: 5,
+    reload: 0.45,
+    shellReload: true,
+    pierce: 2,
+    kick: 3.4,
+    recoil: [11, 1.4],
+    sound: 'kar98',
     rarity: 1,
   },
   aug: {
@@ -402,34 +415,35 @@ export const WEAPONS = {
   },
   autosniper: {
     id: 'autosniper',
-    shot: { kind: 'slug', size: 1.2 },
-    crosshair: 'corners',
-    bloom: 0.04, bloomMax: 0.16, recover: 3, moveSpread: 2,
+    shot: { kind: 'dart', size: 1, stick: true, hitRadius: 0.08, dose: { dps: 4, time: 4 } },
+    crosshair: 'drip',
+    bloom: 0.02, bloomMax: 0.08, recover: 4, moveSpread: 1.2,
     name: 'Drip Feeder',
-    role: 'Semi-auto sniper: 12 damage as fast as you can click, pierces 2 rats, paints streaks. Right-click to scope.',
+    role: 'Fires syringes of paint as fast as you can click, with hardly any kick. Each one leaves a drip in the rat: 16 damage over 4 seconds, and they all add up. Tag a crowd and watch it melt. 4× scope.',
     model: 'gun_autosniper',
-    muzzle: [7.9, 0.35],
-    view: [0.19, -0.21, -0.58],
+    muzzle: [6.6, 0.3],
+    glass: [
+      { at: [3.7, 0.3, 0], size: [1.5, 0.5, 0.5], color: '#dffaff', opacity: 0.22 }, // the syringe
+      { at: [1.5, 1.27, -0.75], size: [0.42, 0.66, 0.22], color: '#dffaff', opacity: 0.25 }, // the drip bag
+    ],
+    view: [0.18, -0.2, -0.5],
     auto: false,
-    scope: { mag: 4, reticle: 'circle', eye: [-1.5, 1.55, 0.38] },
-    headMul: 2.5,
-    interval: 0.3,
-    damage: 12,
+    scope: { mag: 4, reticle: 'circle', eye: [-1.2, 1.5, 0.36], tint: [0.55, 1.05, 0.95] },
+    headMul: 2,
+    interval: 0.2,
+    damage: 4,
     pellets: 1,
-    splat: 0.65,
-    spread: 0.08,
-    speed: 140,
-    gravity: 0.8,
-    mag: 15,
-    reload: 2.9,
-    pierce: 2,
-    drip: 1.1,
-    dripRadius: 0.32,
-    moveMul: 0.9,
-    kick: 2.4,
-    recoil: [3, 0.6],
-    sound: 'sniper',
-    rarity: 4,
+    splat: 0.5,
+    spread: 0.05,
+    speed: 95,
+    gravity: 1.2,
+    mag: 14,
+    reload: 2.2,
+    pierce: 0,
+    kick: 0.9,
+    recoil: [1.5, 0.25],
+    sound: 'dart',
+    rarity: 3,
   },
 
   // ---- The weird ones. Some are bad on purpose, some are a bit much.
@@ -462,42 +476,46 @@ export const WEAPONS = {
   },
   duck: {
     id: 'duck',
-    shot: { kind: 'duck', size: 2.6, bounces: 4, life: 5, splash: 1.3, hitRadius: 0.15 },
+    shot: { kind: 'duck', size: 2.8, bounces: 4, bouncy: 0.55, life: 6, splash: 2.4, hitRadius: 0.25, boost: { rate: 2.1, max: 60 } },
     crosshair: 'duck',
     bloom: 0.05, bloomMax: 0.12, recover: 2,
     name: 'Quackzooka',
-    role: 'Lobs rubber ducks that bounce off walls up to 4 times, ploughing through rats and splashing on every bounce. Bank shots round corners.',
+    role: 'Fires rocket-powered rubber ducks. They leave slowly, fly dead straight and keep picking up speed, exploding on every rat and off every wall for up to 4 bounces.',
     model: 'gun_duck',
     sight: { kind: 'Offset peep', line: [-1.0, 1.1, -0.95], fov: 60, relief: 0.2 },
     muzzle: [3.7, 0.5],
     view: [0.2, -0.2, -0.5],
     auto: false,
     interval: 0.7,
-    damage: 7,
+    damage: 13,
     pellets: 1,
-    splat: 0.9,
-    spread: 0.03,
-    speed: 24,
-    gravity: 9,
+    splat: 1.2,
+    spread: 0.012,
+    speed: 6,
+    gravity: 0,
     mag: 4,
     reload: 2.4,
     pierce: 3,
     moveMul: 0.94,
-    kick: 2.6,
-    recoil: [3.5, 0.6],
-    sound: 'quack',
+    kick: 3.2,
+    recoil: [9, 1.5],
+    sound: 'rocket',
     rarity: 1,
   },
   pinata: {
     id: 'pinata',
     shot: {
-      kind: 'pinata', size: 2.2, fuse: 0.55, splash: 1.4,
-      children: { kind: 'shard', count: 14, speed: 17, size: 0.9, damage: 0.45, splat: 0.45 },
+      kind: 'pinata', size: 2.2, fuse: 0.55, splash: 1.8,
+      children: { kind: 'shard', count: 42, speed: 18, size: 1, damage: 0.4, splat: 0.45, cone: 4, bounces: 1 },
+      clusters: {
+        kind: 'pinata', count: 4, speed: 10, size: 1.3, damage: 0.5, splat: 0.6, gravity: 9, cone: 4, fuse: 0.4,
+        children: { kind: 'shard', count: 14, speed: 15, size: 0.9, damage: 0.8, splat: 0.4, cone: 4 },
+      },
     },
     crosshair: 'star',
     bloom: 0.06, bloomMax: 0.12, recover: 2,
     name: 'Piñata Popper',
-    role: 'Fires a piñata that bursts after a moment (or on a rat) into 14 candy shards. Lands far more paint than it should.',
+    role: 'Fires a piñata that bursts into 42 bouncing candy shards and 4 baby piñatas, which burst into 14 more each. There will be paint on the ceiling.',
     model: 'gun_pinata',
     sight: { kind: 'Notch and bead', line: [-0.5, 1.33, 0], fov: 62 },
     muzzle: [4.2, 0.55],
@@ -512,8 +530,8 @@ export const WEAPONS = {
     gravity: 7,
     mag: 5,
     reload: 2.6,
-    kick: 2.2,
-    recoil: [3, 0.5],
+    kick: 2.8,
+    recoil: [8.5, 1.4],
     sound: 'thunk',
     rarity: 3,
   },
@@ -567,8 +585,8 @@ export const WEAPONS = {
     reload: 3,
     pierce: 99,
     moveMul: 0.92,
-    kick: 1.8,
-    recoil: [2.5, 0.4],
+    kick: 2.4,
+    recoil: [6, 1],
     sound: 'thunk',
     rarity: 2,
   },
@@ -599,7 +617,7 @@ export const WEAPONS = {
     rarity: 4,
   },
 
-  // ---- Odd arsenal: a sword, an instrument, a bow, a spear, and some classics.
+  // ---- Odd arsenal: a sword, an instrument, a spear, and some classics.
 
   katana: {
     id: 'katana',
@@ -650,35 +668,6 @@ export const WEAPONS = {
     kick: 0.5,
     recoil: [0.35, 0.35],
     sound: 'sax',
-    rarity: 2,
-  },
-  bow: {
-    id: 'bow',
-    shot: { kind: 'arrow', size: 1.5, stick: true, hitRadius: 0.05 },
-    charge: { time: 0.8, min: 0.15, minDamage: 0.25, minSpeed: 0.4, spread: 0.08 },
-    bowString: { top: [-1.7, 6.2], bottom: [-1.7, -6.2], nock: -1.7, nockY: 0.9, pull: 3.2, z: -0.18 },
-    parts: [{ model: 'gun_bow_arrow', role: 'arrow' }],
-    crosshair: 'bow',
-    name: 'Drawstring',
-    role: 'A recurve bow. Hold to draw, release to loose: a full draw hits for 12, flies fast and pierces a rat (headshots ×3). Arrows stick in the walls.',
-    model: 'gun_bow',
-    muzzle: [4.7, 0.9],
-    view: [0.06, -0.08, -0.5],
-    auto: false,
-    interval: 0.3,
-    damage: 12,
-    pellets: 1,
-    splat: 0.7,
-    spread: 0.004,
-    speed: 75,
-    gravity: 7,
-    mag: 12,
-    reload: 1.8,
-    pierce: 1,
-    headMul: 3,
-    kick: 0.6,
-    recoil: [0.8, 0.2],
-    sound: 'bowstring',
     rarity: 2,
   },
   spear: {
@@ -736,8 +725,8 @@ export const WEAPONS = {
     shellReload: true,
     pierce: 1,
     headMul: 2.5,
-    kick: 2.4,
-    recoil: [3.4, 0.6],
+    kick: 3,
+    recoil: [10, 1.6],
     sound: 'heavy',
     rarity: 1,
   },
@@ -765,7 +754,7 @@ export const WEAPONS = {
     headMul: 4,
     ambush: 1.2,
     kick: 0.5,
-    recoil: [0.8, 0.15],
+    recoil: [0.5, 0.1],
     sound: 'silenced',
     rarity: 1,
   },
@@ -791,8 +780,8 @@ export const WEAPONS = {
     mag: 32,
     reload: 1.3,
     moveMul: 1.08,
-    kick: 0.45,
-    recoil: [0.5, 0.45],
+    kick: 0.8,
+    recoil: [1, 1],
     sound: 'light',
     rarity: 0,
   },
@@ -831,15 +820,16 @@ export function recoilPerSecond(w) {
 }
 
 function recoilWord(w) {
-  const r = recoilPerSecond(w);
-  return r < 1.5 ? 'no' : r < 4 ? 'low' : r < 7 ? 'medium' : 'high';
+  // One huge kick is as hard to handle as a lot of little ones.
+  const r = Math.max(recoilPerSecond(w), w.recoil[0] * (w.burst ?? 1) * 1.2);
+  return r < 1.5 ? 'no' : r < 6 ? 'low' : r < 10 ? 'medium' : r < 17 ? 'high' : 'brutal';
 }
 
 /** A short stat line for weapon cards. */
 export function weaponSummary(w) {
   if (w.melee) return `Melee · Dmg ${w.damage} · ${(1 / w.interval).toFixed(1)} swings/s · ${w.melee.range} m reach`;
   const optic = ` · ${recoilWord(w)} recoil${w.scope ? ` · ${w.scope.mag}× scope` : w.sight ? ` · ${w.sight.kind}` : ''}`;
-  if (w.charge) return `Hold to ${w.id === 'spear' ? 'wind up' : 'draw'} · Dmg up to ${w.damage} · ${w.mag === 1 ? 'one at a time' : `Quiver ${w.mag}`}`;
+  if (w.charge) return `Hold to wind up · Dmg up to ${w.damage} · ${w.mag === 1 ? 'one at a time' : `Carries ${w.mag}`}`;
   if (w.burst > 1) return `${w.auto ? 'Auto' : 'Semi-auto'} · ${w.burst}-round burst · Dmg ${w.damage} · Hopper ${w.mag}${optic}`;
   const rate = w.spinInterval ? `${Math.round(1 / w.interval)}→${Math.round(1 / w.spinInterval)}` : `${(1 / w.interval).toFixed(1).replace(/\.0$/, '')}`;
   const dmg = w.pellets > 1 ? `${w.pellets}×${w.damage}` : `${w.damage}`;

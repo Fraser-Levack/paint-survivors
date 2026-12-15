@@ -457,6 +457,10 @@ export class Hud {
     if (stats.wildRide > 0 && gun.heat > 0.1) notes.push(['wildride', `Wild Ride +${Math.round(stats.wildRide * gun.heat * 100)}%`]);
     if (g.effects.frenzy > 0) notes.push(['frenzy', `Frenzy ×${g.effects.frenzy}`]);
     if (stats.bigOne > 0 && gun.shots % stats.bigEvery === stats.bigEvery - 1) notes.push(['bigone', 'Big One ready']);
+    if (gun.def.opener && gun.primed) notes.push(['popcorn', 'Piñata loaded']);
+    if (stats.still > 0 && g.effects.still > 0.05) notes.push(['still', `Still Life +${Math.round(stats.still * g.effects.still * 20) * 5}%`]);
+    if (stats.air > 0 && !player.onGround) notes.push(['hangtime', 'Hang Time']);
+    if (stats.bubble > 0) notes.push(['bubblewrap', g.effects.bubbleIn > 0 ? `Bubble in ${Math.ceil(g.effects.bubbleIn)} s` : 'Bubble ready']);
     for (const x of g.synergies) notes.push(['star', x.name, 'synergy']);
     this.set('notes', notes.join('|'), () => {
       e.notes.innerHTML = notes.map(([i, text, kind = '']) => `<span class="note ${kind}">${icon(i)}${text}</span>`).join('');

@@ -1,0 +1,36 @@
+// export-res: 210
+// "Trick Shot" (Splat Marker + Six Shooter): an exhibition revolver. Octagonal gold-inlaid barrel, a big spinning loop lever and an ivory grip with an ace up its sleeve.
+// Barrel +X, units are 10 cm. Muzzle (0.85 bore) at (5.7, 0.85, 0). Sight line: y 1.27 (notch at x -0.4, blade at x 5.4).
+// The cylinder (gun_trickshot_cyl) and hammer (gun_revolver_hammer) are separate and move: same axes as the Six Shooter.
+
+// --- Frame round the cylinder window.
+frame = difference(smooth_union(0.1, move(0.3, 0.47, 0, cube(1.8, 1.5, 0.54)), move(-0.5, -0.15, 0, rotateZ(30, cube(0.7, 0.6, 0.5)))), move(0.4, 0.5, 0, cube(1.3, 1.08, 2)))
+shield = move(-0.42, 0.47, 0, cube(0.16, 1.14, 0.6))
+strapInlay = group(move(0.425, 1.22, 0, cube(1.45, 0.04, 0.12)), move(0.325, -0.18, 0, cube(1.65, 0.08, 0.57)), move(1.12, 0.2, 0, rotateX(90, cylinder(0.06, 0.58))), move(-0.46, 0.55, 0, rotateX(90, cylinder(0.06, 0.62))))
+rear = difference(move(-0.41, 1.28, 0, cube(0.18, 0.16, 0.34)), move(-0.5, 1.375, 0, cube(1, 0.25, 0.11)))
+
+// --- Octagonal barrel with gold bands and scroll inlay, an underbarrel tube, blade sight.
+barrel = intersection(move(3.35, 0.85, 0, cube(4.5, 0.5, 0.5)), move(3.35, 0.85, 0, rotateX(45, cube(4.5, 0.5, 0.5))))
+bands = intersection(group(move(1.25, 1, 0, cube(0.2, 2, 2)), move(2.3, 1, 0, cube(0.1, 2, 2)), move(4.3, 1, 0, cube(0.1, 2, 2)), move(5.45, 1, 0, cube(0.24, 2, 2))), intersection(move(3.4, 0.85, 0, cube(4.6, 0.56, 0.56)), move(3.35, 0.85, 0, rotateX(45, cube(4.7, 0.56, 0.56)))))
+scroll = group(move(2.62, 0.85, -0.25, rotateX(90, torus(0.12, 0.03))), move(2.62, 0.85, 0.25, rotateX(90, torus(0.12, 0.03))), move(2.98, 0.85, -0.25, rotateX(90, torus(0.12, 0.03))), move(2.98, 0.85, 0.25, rotateX(90, torus(0.12, 0.03))), move(3.34, 0.85, -0.25, rotateX(90, torus(0.12, 0.03))), move(3.34, 0.85, 0.25, rotateX(90, torus(0.12, 0.03))), move(3.7, 0.85, -0.25, rotateX(90, torus(0.12, 0.03))), move(3.7, 0.85, 0.25, rotateX(90, torus(0.12, 0.03))), move(4.06, 0.85, -0.25, rotateX(90, torus(0.12, 0.03))), move(4.06, 0.85, 0.25, rotateX(90, torus(0.12, 0.03))))
+bore = move(5.595, 0.85, 0, rotateZ(90, cylinder(0.12, 0.07)))
+crown = move(5.62, 0.85, 0, rotateZ(90, torus(0.18, 0.05)))
+tube = move(2.9, 0.42, 0, rotateZ(90, cylinder(0.15, 3.4)))
+tubeEnds = group(move(4.6, 0.42, 0, sphere(0.15)), move(3, 0.45, 0, rotateZ(90, cylinder(0.19, 0.2))))
+blade = move(5.4, 1.16, 0, cube(0.2, 0.16, 0.06))
+bladeTip = move(5.4, 1.27, 0, sphere(0.05))
+
+// --- The loop lever, trigger, and an ivory birdshead grip with the ace of diamonds on each side.
+loop = group(difference(scale(1.25, 1, 1, move(-0.15, -0.95, 0, rotateX(90, torus(0.52, 0.075)))), move(-0.15, -0.45, 0, cube(1.5, 0.3, 2))), move(0.31, -0.525, 0, cube(0.18, 0.65, 0.14)), move(-0.635, -0.525, 0, cube(0.17, 0.65, 0.14)))
+trigger = move(-0.02, -0.4, 0, rotateZ(-16, cube(0.09, 0.36, 0.1)))
+grip = smooth_union(0.14, smooth_union(0.14, move(-1.02, -0.5, 0, rotateZ(34, cube(0.5, 0.9, 0.42))), move(-1.36, -1.05, 0, rotateZ(18, cube(0.52, 0.7, 0.44)))), move(-1.5, -1.4, 0, scale(0.34, 0.22, 0.22, sphere(1))))
+diamonds = group(move(-1.2, -0.86, -0.25, rotateZ(64, cube(0.27, 0.27, 0.05))), move(-1.2, -0.86, 0.25, rotateZ(64, cube(0.27, 0.27, 0.05))))
+gripPin = move(-0.95, -0.42, 0, rotateX(90, cylinder(0.07, 0.48)))
+
+material(plastic, paint(#1C2A4A, frame, shield, barrel, tubeEnds))
+material(plastic, paint(#E2B13C, strapInlay, bands, scroll, tube, loop, trigger, gripPin))
+material(plastic, paint(#101216, rear, bore, blade))
+material(plastic, paint(#FF7A1A, crown))
+material(neon, paint(#FF7A1A, bladeTip))
+material(plastic, paint(#F4EDDC, grip))
+material(plastic, paint(#E3262E, diamonds))

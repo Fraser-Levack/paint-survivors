@@ -1,0 +1,41 @@
+// export-res: 150
+// "Double Dribble" (Squirt Pistol + Buzzbox): a chrome-nosed atomic ray gun that squirts. One for each hand.
+// Barrel +X, units are 10 cm. Muzzle at (3.3, 0.55, 0). Sight line: y 1.25 (fin notch at x -1.3, ring at x 2.3).
+
+// --- Teardrop body with a tail fin and porthole.
+body = smooth_union(0.25, move(0.2, 0.5, 0, scale(1.35, 0.5, 0.42, sphere(1))), move(1.4, 0.55, 0, rotateZ(90, cone(0.4, 0.22, 1.6))))
+belt = intersection(scale(1.01, 1.03, 1.04, body), group(move(0.58, 0.5, 0, cube(0.16, 3, 2)), move(0.82, 0.5, 0, cube(0.08, 3, 2))))
+fin = smooth_difference(0.04, smooth_difference(0.04, smooth_difference(0.04, move(-0.95, 0.92, 0, cube(0.9, 0.84, 0.14)), move(4.195, 9.645, 0, rotateZ(-149.036, cube(20, 20, 2.14)))), move(-7.84, -6.708, 0, rotateZ(41.987, cube(20, 20, 2.14)))), move(5.3, -7.35, 0, rotateZ(-36.87, cube(20, 20, 2.14))))
+sideFins = group(move(-0.9, 0.45, -0.2, rotateX(80, smooth_difference(0.03, smooth_difference(0.03, smooth_difference(0.03, smooth_difference(0.03, move(-0.05, 0.175, 0, cube(1.1, 0.55, 0.1)), move(3.736, 9.48, 0, rotateZ(-157.751, cube(20, 20, 2.1)))), move(-10.474, -1.139, 0, rotateZ(81.87, cube(20, 20, 2.1)))), move(-5.336, -8.682, 0, rotateZ(29.745, cube(20, 20, 2.1)))), move(1.564, -9.949, 0, rotateZ(-8.13, cube(20, 20, 2.1)))))), move(-0.9, 0.45, 0.2, rotateX(-80, smooth_difference(0.03, smooth_difference(0.03, smooth_difference(0.03, smooth_difference(0.03, move(-0.05, 0.175, 0, cube(1.1, 0.55, 0.1)), move(3.736, 9.48, 0, rotateZ(-157.751, cube(20, 20, 2.1)))), move(-10.474, -1.139, 0, rotateZ(81.87, cube(20, 20, 2.1)))), move(-5.336, -8.682, 0, rotateZ(29.745, cube(20, 20, 2.1)))), move(1.564, -9.949, 0, rotateZ(-8.13, cube(20, 20, 2.1)))))))
+porthole = move(-0.05, 0.52, 0, rotateX(90, cylinder(0.24, 0.92)))
+portGlow = move(-0.05, 0.52, 0, rotateX(90, cylinder(0.17, 0.98)))
+rearBulb = move(-1.25, 0.5, 0, scale(0.3, 0.24, 0.24, sphere(1)))
+
+// --- Emitter: three shrinking discs on a chrome stem, with a bulb on the end.
+stem = move(2.5, 0.55, 0, rotateZ(90, cylinder(0.1, 1.2)))
+discs = group(move(2.15, 0.55, 0, rotateZ(90, cylinder(0.42, 0.1))), move(2.5, 0.55, 0, rotateZ(90, cylinder(0.33, 0.1))), move(2.82, 0.55, 0, rotateZ(90, cylinder(0.25, 0.1))))
+discRims = group(move(2.15, 0.55, 0, rotateZ(90, torus(0.42, 0.04))), move(2.5, 0.55, 0, rotateZ(90, torus(0.33, 0.04))), move(2.82, 0.55, 0, rotateZ(90, torus(0.25, 0.04))))
+tip = difference(move(3.12, 0.55, 0, scale(0.2, 0.16, 0.16, sphere(1))), move(3.35, 0.55, 0, rotateZ(90, cylinder(0.07, 0.3))))
+
+// --- Water bottle slung under the nose, hose, grip, trigger, sights.
+bottle = smooth_union(0.08, move(1.325, -0.22, 0, rotateZ(90, cylinder(0.27, 1.15))), move(0.75, -0.22, 0, sphere(0.27)))
+bottleWave = intersection(scale(1, 1, 1.04, bottle), intersection(repeat(0.3, 0, 0, rotateZ(0, cube(0.12, 9, 9))), move(1.15, -0.15, 0, cube(1.3, 0.7, 2))))
+cap = move(1.98, -0.22, 0, rotateZ(90, cylinder(0.16, 0.2)))
+hose = move(2.05, 0.1, 0, intersection(rotateX(90, torus(0.32, 0.06)), move(0.5, 0, 0, cube(1, 2, 2))))
+grip = smooth_union(0.1, move(-0.35, -0.5, 0, rotateZ(16, cube(0.5, 1.2, 0.4))), move(-0.55, -1.1, 0, scale(0.36, 0.16, 0.26, sphere(1))))
+gripRings = intersection(repeat(0, 0.2, 0, rotateZ(16, cube(9, 0.07, 9))), move(-0.37, -0.55, 0, rotateZ(16, cube(0.54, 0.85, 0.45))))
+tguard = difference(move(0.2, -0.12, 0, rotateX(90, torus(0.34, 0.06))), move(-0.19, 0.2, 0, cube(1.62, 0.6, 2)))
+trigger = move(0.12, -0.14, 0, rotateZ(-12, cube(0.09, 0.3, 0.11)))
+rear = difference(move(-1.3, 1.18, 0, cube(0.12, 0.36, 0.28)), move(-1, 1.37, 0, cube(2, 0.26, 0.1)))
+front = group(move(2.15, 1.045, 0, cylinder(0.035, 0.19)), move(2.15, 1.25, 0, rotateZ(90, torus(0.11, 0.035))))
+frontDot = move(2.15, 1.25, 0, sphere(0.035))
+
+material(plastic, paint(#12B5C9, body))
+material(plastic, paint(#FFD23F, belt, rearBulb, cap, hose, trigger, rear, front))
+material(plastic, paint(#FF3D8B, fin, sideFins, discs, gripRings))
+material(metal, paint(#D7DCE3, porthole, stem, discRims, tguard))
+material(neon, paint(#3FFF8A, portGlow))
+material(plastic, paint(#FF7A1A, tip, bottle))
+material(plastic, paint(#FFB060, bottleWave))
+material(plastic, paint(#F4F1EA, grip))
+material(neon, paint(#FF4F9A, frontDot))

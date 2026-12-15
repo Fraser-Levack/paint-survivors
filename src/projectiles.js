@@ -15,10 +15,12 @@ import { sfx } from './audio.js';
 //   stream   a stretched droplet; fired fast, they read as a jet
 //   needle   a thin, very fast glowing dart with a long tracer tail
 //   slug     a heavy glowing slug with a tracer tail
+//   sub      a fat, slow, glowing round (Subwoofer)
+//   shell    a huge anti-tank slug, as wide as a doorway (Duck Hunt)
 //   bola     three linked balls spinning round each other (hits a wider area)
 //
 // The weird ones (their behaviour comes from the gun's `shot` options):
-//   duck       a rubber duck that bounces off walls (bounces), squeaking
+//   duck       a rubber duck on a rocket: gathers speed (boost), explodes and bounces (bounces)
 //   roller     a paint roller that rolls along the floor painting a stripe (roll)
 //   bubble     a soap bubble that floats up and drifts (negative gravity, drag)
 //   pinata     bursts into candy shards after a moment or on impact (fuse, children)
@@ -27,7 +29,7 @@ import { sfx } from './audio.js';
 //   note       a glowing music note that weaves side to side (wave)
 //   pellet     a small, dark, quiet pellet (silenced pistol)
 //   mist       a puff of stink gas: passes through rats, becomes a cloud (gas; see clouds.js)
-//   arrow      the bow's arrow (its model); sticks in walls (stick)
+//   dart       a syringe of paint: leaves a drip in the rat (dose); sticks in walls (stick)
 //   spear      a thrown spear (its model); sticks in walls (stick)
 //   gum        a bouncy gumball in a candy colour (Gumball Machine)
 //   toxic      a green bubble full of stink gas (Swamp Breath)
@@ -35,7 +37,7 @@ import { sfx } from './audio.js';
 // Any shot can also bounce, ricochet from rat to rat, bend towards rats (seek)
 // or let off other shots, from power-ups, synergies and fusions.
 
-const MAX_SHOTS = 260; // with this many in the air, shots stop letting off drips, shards and the like
+const MAX_SHOTS = 420; // with this many in the air, shots stop letting off drips, shards and the like
 const STEP = 0.2; // max metres travelled between collision checks
 const Z = new THREE.Vector3(0, 0, 1);
 const _prev = new THREE.Vector3();
@@ -43,6 +45,8 @@ const _mid = new THREE.Vector3();
 const _drip = new THREE.Vector3();
 const _dir = new THREE.Vector3();
 const WATER_SPLASH = new THREE.Color('#d8f4ff');
+const FLAME = new THREE.Color('#ffb020');
+const SMOKE = new THREE.Color('#b9bcc6');
 
 const SPHERE = new THREE.SphereGeometry(0.07, 12, 9);
 // A capsule along +Z with its front tip at the origin and its tail at z = -2:
@@ -60,6 +64,8 @@ const KINDS = {
   stream: { streak: 0.32, width: 0.07 },
   needle: { streak: 1.8, width: 0.035, glow: true },
   slug: { streak: 0.9, width: 0.11, glow: true },
+  sub: { streak: 0.42, width: 0.15, glow: true },
+  shell: { streak: 1.5, width: 0.62, glow: true },
   bola: { bola: true },
   duck: { model: 'duck', face: true },
   roller: { model: 'roller' },
@@ -72,7 +78,7 @@ const KINDS = {
   note: { model: 'note', glow: true },
   pellet: { streak: 0.16, width: 0.045, dark: true },
   mist: { model: 'mist' },
-  arrow: { model: 'arrow', face: true },
+  dart: { model: 'dart', face: true },
   spear: { model: 'spear', face: true },
 };
 
@@ -91,7 +97,7 @@ export class Projectiles {
     this.scene = scene;
     this.list = [];
     this.pools = {};
-    this.stuck = []; // arrows and spears left in walls
+    this.stuck = []; // darts and spears left in walls
     this.materials = {};
     this.glowMaterials = {};
     for (const team of [TEAM.PLAYER, TEAM.ENEMY]) {
@@ -139,7 +145,26 @@ export class Projectiles {
       const eyeR = this.part(S, '#16131c', -0.025, 0.09, 0.09);
       eyeL.scale.setScalar(0.1);
       eyeR.scale.setScalar(0.1);
-      g.add(body, head, beak, tail, eyeL, eyeR);
+      // Strapped to a rocket: a tube with a nose, fins and a flame that flickers.
+      const tube = this.part(new THREE.CylinderGeometry(0.03, 0.03, 0.2, 12).rotateX(Math.PI / 2), '#e8402c', 0, -0.07, -0.01);
+      const nose = this.part(new THREE.ConeGeometry(0.03, 0.06, 12).rotateX(Math.PI / 2), '#ffffff', 0, -0.07, 0.12);
+      const nozzle = this.part(new THREE.CylinderGeometry(0.02, 0.032, 0.03, 12).rotateX(Math.PI / 2), '#3b3f47', 0, -0.07, -0.12);
+      const strap = this.part(new THREE.TorusGeometry(0.068, 0.006, 6, 20), '#23252b', 0, -0.03, 0);
+      g.add(body, head, beak, tail, eyeL, eyeR, tube, nose, nozzle, strap);
+      for (let i = 0; i < 3; i++) {
+        const a = -Math.PI / 2 + (i * Math.PI * 2) / 3;
+        const fin = this.part(new THREE.BoxGeometry(0.045, 0.006, 0.05), '#ffd23f', Math.cos(a) * 0.045, -0.07 + Math.sin(a) * 0.045, -0.09);
+        fin.rotation.z = a;
+        g.add(fin);
+      }
+      const flame = new THREE.Group();
+      flame.position.set(0, -0.07, -0.13);
+      for (const [r, l, c] of [[0.03, 0.22, '#ff7a1a'], [0.017, 0.13, '#fff2a0']]) {
+        const cone = new THREE.Mesh(new THREE.ConeGeometry(r, l, 10).rotateX(-Math.PI / 2).translate(0, 0, -l / 2), (FIXED[`flame${c}`] ||= new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.85, depthWrite: false })));
+        flame.add(cone);
+      }
+      g.add(flame);
+      g.userData.flame = flame;
     } else if (name === 'roller') {
       // The frame stays upright; the roller spins on its axle (local X).
       const spin = new THREE.Group();
@@ -232,15 +257,18 @@ export class Projectiles {
       puff2.position.set(0.05, 0.03, 0);
       puff2.scale.setScalar(0.7);
       g.add(puff, puff2);
-    } else if (name === 'arrow' || name === 'spear') {
-      // The bow's arrow / the spear itself, from its IronSmith model, turned so
-      // its tip is at the origin pointing along +Z.
-      const key = name === 'arrow' ? 'gun_bow_arrow' : 'gun_spear';
-      const geo = (this.modelGeo ||= {})[key] ||= (() => {
-        const tip = name === 'arrow' ? [-4.7, -0.9, 0.18] : [-10.6, 0, 0];
-        const out = this.game.models[key].clone().translate(...tip).rotateY(-Math.PI / 2);
-        return out.scale(0.042, 0.042, 0.042);
-      })();
+    } else if (name === 'dart') {
+      // A syringe, needle first, its tip at the origin.
+      const steel = this.part(new THREE.CylinderGeometry(0.004, 0.004, 0.09, 6).rotateX(Math.PI / 2), '#c7ccd4', 0, 0, -0.045);
+      const dose = this.part(new THREE.CylinderGeometry(0.019, 0.019, 0.11, 12).rotateX(Math.PI / 2), null, 0, 0, -0.145, true);
+      const capA = this.part(new THREE.CylinderGeometry(0.024, 0.016, 0.02, 12).rotateX(Math.PI / 2), '#f4f1ea', 0, 0, -0.09);
+      const capB = this.part(new THREE.CylinderGeometry(0.028, 0.028, 0.012, 12).rotateX(Math.PI / 2), '#f4f1ea', 0, 0, -0.2);
+      const tuft = this.part(new THREE.ConeGeometry(0.026, 0.07, 8).rotateX(Math.PI / 2), '#3ff0ff', 0, 0, -0.24);
+      g.add(steel, dose, capA, capB, tuft);
+    } else if (name === 'spear') {
+      // The spear itself, from its IronSmith model, turned so its tip is at the
+      // origin pointing along +Z.
+      const geo = (this.spearGeo ||= this.game.models.gun_spear.clone().translate(-10.6, 0, 0).rotateY(-Math.PI / 2).scale(0.042, 0.042, 0.042));
       g.add(new THREE.Mesh(geo, this.game.material));
     } else if (name === 'bee') {
       const body = this.part(S, null, 0, 0, 0, true);
@@ -365,11 +393,17 @@ export class Projectiles {
       rollPaint: 0,
       fuse: opts.fuse ?? 0, // pinatas: burst after this many seconds
       children: opts.children ?? null, // ...into these
+      clusters: opts.clusters ?? null, // ...and these, which burst again
+      contact: opts.contact ?? 0, // metres of blast on hitting a rat (walls don't set it off)
+      blast: !!opts.blast, // goes off like a rocket wherever it hits
+      boost: opts.boost ?? null, // rockets: speed grows by `rate` per second, up to `max`
+      puff: 0,
+      dose: opts.dose ?? null, // syringes: keeps hurting the rat ({ dps, time })
       boomerang: !!opts.boomerang, // flies out and comes back
       homing: opts.homing ?? 0, // bees: turn rate (radians/s) toward the nearest rat
       wave: opts.wave ?? null, // notes: weave side to side ({ amp, freq }, phase 0 or PI)
       wavePhase: opts.wavePhase ?? 0,
-      stick: !!opts.stick, // arrows and spears stay stuck in walls for a while
+      stick: !!opts.stick, // darts and spears stay stuck in walls for a while
       gas: opts.gas ?? null, // stink puffs: become a cloud ({ dps, radius, life })
       dead: false, // cut out of the air (katana): removed next update
       speed: vel.length(),
@@ -406,7 +440,12 @@ export class Projectiles {
       else if (m === 'boomerang') mesh.userData.spin.rotation.y = b.life * 30;
       else if (m === 'bee') mesh.userData.wings.rotation.z = Math.sin(b.life * 90) * 0.5;
       else if (look.tumble) mesh.rotation.set(b.life * 7 + b.phase, b.life * 5, b.life * 3);
-      else if (m === 'duck') mesh.rotateZ(Math.sin(b.life * 18) * 0.35);
+      else if (m === 'duck') {
+        // A lazy roll that spins up as it gathers speed; the flame grows with it.
+        const v = b.vel.length();
+        mesh.rotateZ(b.life * 2 + b.dist * 0.35);
+        mesh.userData.flame.scale.set(1, 1, (0.5 + v / 22) * (0.8 + Math.random() * 0.4));
+      }
       else if (m === 'note') {
         mesh.rotation.set(0, b.life * 5 + b.phase, Math.sin(b.life * 10) * 0.3);
       } else if (m === 'mist') mesh.scale.setScalar(size * (1 + b.life * 5));
@@ -458,6 +497,10 @@ export class Projectiles {
         b.dist += b.vel.length() * h;
         b.vel.y -= b.gravity * h;
         if (b.drag) b.vel.multiplyScalar(Math.exp(-b.drag * h));
+        if (b.boost) {
+          const v = b.vel.length();
+          if (v < b.boost.max) b.vel.multiplyScalar(Math.min(b.boost.max / v, Math.exp(b.boost.rate * h)));
+        }
         if (b.roll) this.rollAlong(b, h);
         hit = this.collide(b, _prev);
         if (b.shed && !hit) {
@@ -474,6 +517,12 @@ export class Projectiles {
             this.dropDrip(b);
           }
         }
+      }
+      if (b.boost && !hit && (b.puff -= dt) <= 0) {
+        // A trail of sparks and smoke.
+        b.puff = 0.025;
+        const p = b.mesh.position;
+        this.game.particles.burst(p, b.life % 0.1 < 0.05 ? FLAME : SMOKE, 2, 0.9, -1, p.y - 2);
       }
       if (b.fuse && !hit && b.life >= b.fuse) {
         this.burstCluster(b);
@@ -542,7 +591,11 @@ export class Projectiles {
     } else if (b.team === TEAM.PLAYER) {
       const enemy = b.gas ? null : g.enemies.hitTest(p, b.hits, b.hitRadius);
       if (enemy) {
+        const { splash } = b;
+        b.splash += b.contact;
         g.onEnemyHit(enemy, b);
+        if (b.boost || b.blast || b.contact) this.boom(b);
+        b.splash = splash;
         if (b.children) this.burstCluster(b);
         if (b.look.pops) sfx.glub(p, 2.2);
         if (b.ricochet > 0 && this.ricochet(b, enemy)) return false;
@@ -581,6 +634,7 @@ export class Projectiles {
         p.addScaledVector(_dir.copy(b.vel).normalize(), 0.1);
       }
       g.onWorldHit(b);
+      if (b.boost || b.blast) this.boom(b);
       if (b.children) this.burstCluster(b);
       return true;
     }
@@ -609,8 +663,20 @@ export class Projectiles {
     b.bounces--;
     g.onWorldHit(b);
     b.damage *= 1 + b.bounceGain;
+    if (b.boost || b.blast) this.boom(b);
     if (b.kind === 'duck') sfx.squeak(p, 0.42 + Math.random() * 0.1);
     if (b.bounceChildren) this.scatterFrom(p, b.vel, b.bounceChildren, { crit: b.crit });
+  }
+
+  /** A rocket going off (the damage is its splash; see Game.onWorldHit): a flash, a ring and flying paint. */
+  boom(b) {
+    const g = this.game;
+    const p = b.mesh.position;
+    const floor = g.world.floorBelow(p.x, p.y + 0.05, p.z);
+    g.effects.ring(p.x, p.y, p.z, b.splash);
+    g.particles.burst(p, FLAME, 16, 7, -1, floor);
+    g.particles.burst(p, TEAM_COLOR[b.team], 24, 6, b.team, floor);
+    sfx.splat(p, true);
   }
 
   /** Rollers: hug the floor, paint a stripe, fall off edges. */
@@ -742,8 +808,9 @@ export class Projectiles {
   /**
    * Lets off a spray of smaller shots from `pos`, roughly along `vel`.
    * c: kind, count, speed, size, damage, splat, cone (0: straight on; 4: every
-   * which way), and optionally gravity, drag, life and hitRadius. `skip` is a
-   * rat they can't hit (the one they came out of).
+   * which way), and optionally gravity, drag, life, hitRadius, bounces, and a
+   * fuse and children of their own (children.damage: a share of theirs). `skip`
+   * is a rat they can't hit (the one they came out of).
    */
   scatterFrom(pos, vel, c, { crit = false, skip = null } = {}) {
     if (this.crowded) return;
@@ -763,6 +830,9 @@ export class Projectiles {
         drag: c.drag,
         maxLife: c.life,
         hitRadius: c.hitRadius,
+        bounces: c.bounces,
+        fuse: c.fuse && c.fuse * (0.8 + Math.random() * 0.5),
+        children: c.children && { ...c.children, damage: c.damage * c.children.damage },
         crit,
         skip,
         child: true,
@@ -806,6 +876,7 @@ export class Projectiles {
     const g = this.game;
     const p = b.mesh.position;
     this.scatterFrom(p, b.vel, c, { crit: b.crit });
+    if (b.clusters) this.scatterFrom(p, b.vel, b.clusters, { crit: b.crit });
     const colors = [0xff4f9a, 0xffd23f, 0x3ff0ff, 0x43c463];
     for (const col of colors) g.particles.burst(p, new THREE.Color(col), c.count > 8 ? 8 : 3, 5, -1, g.world.floorBelow(p.x, p.y + 0.05, p.z));
     sfx.splat(p, c.count > 8);

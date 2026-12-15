@@ -201,7 +201,7 @@ export class Crosshair {
         }
         this.dot(0, 0, 1.4, '#cff4ff');
         break;
-      case 'duck': // Quackzooka: a lob arc (it drops) with a duck-yellow dot
+      case 'duck': // Quackzooka: a launch cradle with a duck-yellow dot
         this.arc(r + 8, Math.PI * 0.15, Math.PI * 0.85, '#ffd23f', 2.5);
         this.cross(r, 6, 2, [2]);
         this.dot(0, 0, 2.2, '#ffd23f');
@@ -247,9 +247,19 @@ export class Crosshair {
         this.dot(0, 0, 1.5);
         break;
       }
-      case 'bow': // Drawstring: an arrowhead that closes as you draw, and a draw meter
-      case 'spear': {
-        const k = style === 'bow' ? 1 : 1.3;
+      case 'post': // Splatabiner 98: an old-fashioned post and side bars
+        this.line(0, 2, 0, r + 12, '#e8d9a8', 3);
+        this.line(-(r + 12), 0, -r, 0, '#e8d9a8', 2);
+        this.line(r, 0, r + 12, 0, '#e8d9a8', 2);
+        break;
+      case 'drip': // Drip Feeder: a drop, its tip at the aim point
+        this.arc(5, -Math.PI * 0.12, Math.PI * 1.12, '#3ff0ff', 2, 0, 12);
+        this.line(-4.7, 10, 0, 0, '#3ff0ff', 2);
+        this.line(4.7, 10, 0, 0, '#3ff0ff', 2);
+        this.cross(r + 4, 6, 2, [0, 2]);
+        break;
+      case 'spear': { // Javelin: a spearhead that closes as you wind up, and a meter
+        const k = 1.3;
         this.line(-(r + 4) * k, r + 4, 0, 0, '#fff', 2);
         this.line((r + 4) * k, r + 4, 0, 0, '#fff', 2);
         this.line(0, 4, 0, r + 14, '#fff', 2);

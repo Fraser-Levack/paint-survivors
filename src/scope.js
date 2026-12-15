@@ -5,7 +5,7 @@ import * as THREE from 'three';
 // scope's magnification and drawn on the lens with that scope's reticle, so the
 // gun and the room stay visible around it (no black ring).
 
-const RETICLES = { duplex: 0, post: 1, chevron: 2, circle: 3 };
+const RETICLES = { duplex: 0, post: 1, chevron: 2, circle: 3, pinpoint: 4 };
 
 const vertexShader = /* glsl */ `
 varying vec2 vUv;
@@ -20,6 +20,7 @@ const fragmentShader = /* glsl */ `
 uniform sampler2D map;
 uniform float live;
 uniform int reticle;
+uniform vec3 tint;
 varying vec2 vUv;
 
 float aa;
@@ -36,7 +37,7 @@ void main() {
   aa = fwidth(r) * 0.9;
   vec3 c;
   if (live > 0.5) {
-    c = texture2D(map, vUv).rgb * vec3(0.93, 0.98, 1.0);
+    c = texture2D(map, vUv).rgb * tint;
   } else {
     // Unlit glass: dark blue with a soft highlight.
     c = mix(vec3(0.02, 0.05, 0.09), vec3(0.18, 0.32, 0.45), smoothstep(0.9, -0.6, p.x + p.y) * 0.6);
@@ -72,6 +73,13 @@ void main() {
       glow = max(glow, band(abs(p.y + 0.24), 0.0035) * range(ax, 0.0, 0.06));
       glow = max(glow, band(abs(p.y + 0.34), 0.0035) * range(ax, 0.0, 0.045));
       glow = max(glow, band(abs(p.y + 0.44), 0.0035) * range(ax, 0.0, 0.03));
+    } else if (reticle == 4) {
+      // Pinpoint: hairlines that stop short of a tiny red dot.
+      glowColor = vec3(2.4, 0.2, 0.2);
+      glow = max(glow, band(r, 0.009));
+      ink = max(ink, band(ax, 0.0025) * range(ay, 0.05, 2.0));
+      ink = max(ink, band(ay, 0.0025) * range(ax, 0.05, 2.0));
+      ink = max(ink, band(abs(r - 0.3), 0.0025));
     } else {
       // Circle-dot: a cyan ring and dot, paint-drop ticks, and fine black
       // lines out to the edge.
@@ -94,6 +102,7 @@ void main() {
   #include <colorspace_fragment>
 }`;
 
+const brass = new THREE.MeshStandardMaterial({ color: '#b08a3c', roughness: 0.35, side: THREE.DoubleSide });
 const rubber = new THREE.MeshStandardMaterial({ color: '#303139', roughness: 0.75, side: THREE.DoubleSide });
 
 /**
@@ -102,17 +111,18 @@ const rubber = new THREE.MeshStandardMaterial({ color: '#303139', roughness: 0.7
  * here rather than in the model because it's seen from a few centimetres
  * away, where the exported mesh is too coarse.
  */
-export function makeEyepiece(radius, reticle, map) {
+export function makeEyepiece(radius, { reticle, tint = [0.93, 0.98, 1], brass: old = false }, map) {
   const group = new THREE.Group();
-  const lens = makeLens(radius, reticle, map);
+  const lens = makeLens(radius, reticle, tint, map);
+  const casing = old ? brass : rubber;
   group.add(lens);
   const cup = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, 0.14, 48, 1, true), rubber);
   cup.rotation.z = Math.PI / 2;
   cup.position.x = -0.07;
-  const housing = new THREE.Mesh(new THREE.CylinderGeometry(radius + 0.075, radius + 0.075, 0.44, 48, 1, true), rubber);
+  const housing = new THREE.Mesh(new THREE.CylinderGeometry(radius + 0.075, radius + 0.075, 0.44, 48, 1, true), casing);
   housing.rotation.z = Math.PI / 2;
   housing.position.x = 0.08;
-  const eyecup = new THREE.Mesh(new THREE.TorusGeometry(radius + 0.03, 0.045, 12, 48), rubber);
+  const eyecup = new THREE.Mesh(new THREE.TorusGeometry(radius + 0.03, 0.045, 12, 48), casing);
   eyecup.rotation.y = Math.PI / 2;
   eyecup.position.x = -0.14;
   group.add(cup, housing, eyecup);
@@ -121,12 +131,13 @@ export function makeEyepiece(radius, reticle, map) {
 }
 
 /** The lens disc: radius in model units, facing -X (the eye). */
-function makeLens(radius, reticle, map) {
+function makeLens(radius, reticle, tint, map) {
   const material = new THREE.ShaderMaterial({
     uniforms: {
       map: { value: map },
       live: { value: 0 },
       reticle: { value: RETICLES[reticle] ?? 0 },
+      tint: { value: new THREE.Vector3(...tint) },
     },
     vertexShader,
     fragmentShader,

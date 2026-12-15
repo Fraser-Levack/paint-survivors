@@ -28,7 +28,7 @@ railTeeth = intersection(repeat(0.2, 0, 0, cube(0.08, 0.06, 0.34)), move(0.6, 1.
 reflex = move(0.85, 1.35, 0, rotateZ(90, torus(0.3, 0.05)))
 reflexFoot = move(0.85, 1.03, 0, cube(0.12, 0.08, 0.2))
 reflexDot = move(0.85, 1.35, 0, sphere(0.04))
-reflexGlass = move(0.86, 1.35, 0, rotateZ(90, cylinder(0.27, 0.01)))
+// (No glass: IronSmith's models are opaque in the game, so a pane would block the view.)
 
 // --- Grip, windowed mag, trigger, stock with a cheek piece.
 grip = move(-0.7, -0.75, 0, rotateZ(-16, cube(0.54, 1.25, 0.5)))
@@ -49,5 +49,4 @@ material(metal, paint(#4A4E56, b1, b2, b3))
 material(plastic, paint(#FF7A1A, tips, mag, magBalls))
 material(plastic, paint(#16131C, bores))
 material(plastic, paint(#F2F2F2, dialMarks))
-material(plastic, paint(#9FE8B0, reflexGlass))
 material(neon, paint(#3FFF6A, reflexDot))

@@ -1,0 +1,15 @@
+// export-res: 90
+// The Party Foul's loaded pinata, in the gun's coordinates: a donkey's head poking out of the launcher.
+
+head = smooth_union(0.12, move(4.75, -0.33, 0, scale(0.4, 0.3, 0.28, sphere(1))), move(5.2, -0.42, 0, scale(0.26, 0.2, 0.2, sphere(1))))
+bands = intersection(smooth_union(0.12, move(4.75, -0.33, 0, scale(0.42, 0.32, 0.3, sphere(1))), move(5.2, -0.42, 0, scale(0.28, 0.22, 0.22, sphere(1)))), group(move(4.79, 0, 0, cube(0.14, 4, 2)), move(5.18, 0, 0, cube(0.12, 4, 2))))
+bandsB = intersection(smooth_union(0.12, move(4.75, -0.33, 0, scale(0.42, 0.32, 0.3, sphere(1))), move(5.2, -0.42, 0, scale(0.28, 0.22, 0.22, sphere(1)))), move(4.98, 0, 0, cube(0.12, 4, 2)))
+ears = group(move(4.8, 0.02, -0.15, rotateX(-22, rotateZ(-18, scale(0.07, 0.24, 0.05, sphere(1))))), move(4.8, 0.02, 0.15, rotateX(22, rotateZ(-18, scale(0.07, 0.24, 0.05, sphere(1))))))
+eyes = group(move(5, -0.2, -0.17, sphere(0.065)), move(5, -0.2, 0.17, sphere(0.065)))
+nose = group(move(5.43, -0.38, -0.08, sphere(0.035)), move(5.43, -0.38, 0.08, sphere(0.035)))
+
+material(plastic, paint(#FF4F9A, head))
+material(plastic, paint(#FFD23F, bands))
+material(plastic, paint(#3FF0FF, bandsB))
+material(plastic, paint(#43C463, ears))
+material(plastic, paint(#16131C, eyes, nose))
